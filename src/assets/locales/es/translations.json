@@ -1436,11 +1436,11 @@
 				"description": "Lo que encontró una revisión con IA al comparar las reglas de la empresa con la normativa.",
 				"actions": {
 					"read": "Ver avisos",
-					"run": "Lanzar una revisión"
+					"run": "Decidir sobre avisos"
 				},
 				"actionHints": {
 					"read": "Ver la página de avisos y su última revisión",
-					"run": "Iniciar una revisión con Revisar ahora"
+					"run": "Marcar un aviso como no aplicable o para más tarde"
 				}
 			},
 			"leave_request": {
@@ -2782,7 +2782,7 @@
 			},
 			"advisories": {
 				"name": "Avisos normativos",
-				"description": "Avisos con IA sobre las reglas de la empresa, y lanzar una revisión"
+				"description": "Avisos con IA sobre las reglas de la empresa, y decidir sobre ellos"
 			},
 			"settingsCompany": {
 				"name": "Datos de la empresa",
@@ -6951,22 +6951,6 @@
 		"showFewer": "Mostrar menos"
 	},
 	"advisories": {
-		"refusals": {
-			"industryNotSet": "Elige primero el sector en Perfil de la empresa.",
-			"noRegulations": "Aún no hay normativa para tu perfil. Prueba mañana.",
-			"runOpen": "Ya hay una revisión en curso.",
-			"coolingDown_one": "Revisado hace poco. Vuelve a intentarlo en {{count}} minuto.",
-			"coolingDown_other": "Revisado hace poco. Vuelve a intentarlo en {{count}} minutos.",
-			"coolingDownSoon": "Revisado hace poco. Vuelve a intentarlo pronto.",
-			"switchedOff": "Las revisiones están desactivadas aquí.",
-			"forbidden": "Ya no puedes lanzar revisiones.",
-			"stillUpdating": "Los accesos aún se están actualizando tras un cambio reciente. Inténtalo de nuevo en unos segundos.",
-			"failed": "No pudimos iniciar la revisión. Inténtalo de nuevo."
-		},
-		"run": {
-			"started": "Revisión iniciada.",
-			"button": "Revisar ahora"
-		},
 		"source": {
 			"label": "Fuente",
 			"open": "Abrir",
@@ -7004,13 +6988,15 @@
 			}
 		},
 		"check": {
-			"NO_CHANGE": "Revisado el {{date}} · Sin cambios desde el {{since}}",
-			"RUN_STARTED": "Revisado el {{date}} · Hay cambios, revisión iniciada",
-			"RUN_ALREADY_OPEN": "Revisado el {{date}} · Revisión ya en curso",
-			"TOO_MANY_RULES": "Revisado el {{date}} · Demasiadas reglas para comparar",
-			"NO_REGULATIONS_TO_COMPARE": "Revisado el {{date}} · Aún no hay normativa",
-			"RESEARCH_NOT_DONE": "Revisado el {{date}} · Normativa aún no lista",
-			"UNKNOWN": "Revisado el {{date}}",
+			"daily": "Revisión diaria desde las {{time}}",
+			"dailyNoTime": "Revisión diaria",
+			"NO_CHANGE": "{{date}}, sin cambios",
+			"RUN_STARTED": "{{date}}, hay cambios, revisión iniciada",
+			"RUN_ALREADY_OPEN": "{{date}}, revisión ya en curso",
+			"TOO_MANY_RULES": "{{date}}, demasiadas reglas para comparar",
+			"NO_REGULATIONS_TO_COMPARE": "{{date}}, aún no hay normativa",
+			"RESEARCH_NOT_DONE": "{{date}}, normativa aún no lista",
+			"UNKNOWN": "{{date}}",
 			"never": "Aún sin revisar"
 		},
 		"notice": {
@@ -7034,7 +7020,7 @@
 			"noRegulations": "Aún no hay normativa para tu perfil.",
 			"researching": "Investigando la normativa para tu perfil. Tarda unos minutos.",
 			"noAdvisories": "La última revisión no dejó avisos.",
-			"notCheckedYet": "Aún no hay revisiones."
+			"notCheckedYet": "La primera revisión se hará sola cuando termine la investigación."
 		},
 		"counts": {
 			"label": "Cómo estás",

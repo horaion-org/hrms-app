@@ -180,37 +180,11 @@ export type CheckLine = {
 	result: AdvisoryCheckResult;
 	/** The day it checked, an ISO date. */
 	checkedOn: string;
-	/** For a check that found no change: when the run it compared with ended. */
-	since: string | undefined;
 };
 
-/**
- * The latest check's line, or undefined before the first daily check.
- * "No changes since" names the end of the latest succeeded run, which is
- * what the check compared with; without that run it reads plainly.
- */
-export const checkLineOf = (advisories: Advisories): CheckLine | undefined => {
-	const check = advisories.latestCheck;
-	if (check === null) return undefined;
-	if (check.result !== "NO_CHANGE")
-		return {
-			result: check.result,
-			checkedOn: check.checkedOn,
-			since: undefined,
-		};
-	const since = advisories.run?.finishedAt ?? undefined;
-	return since === undefined
-		? { result: "UNKNOWN", checkedOn: check.checkedOn, since: undefined }
-		: { result: "NO_CHANGE", checkedOn: check.checkedOn, since };
-};
-
-/** Whole minutes to wait from a 429's Retry-After seconds, rounded up and at least one. */
-export const minutesToWait = (
-	retryAfterSeconds: number | undefined
-): number | undefined =>
-	retryAfterSeconds === undefined
-		? undefined
-		: Math.max(1, Math.ceil(retryAfterSeconds / 60));
+/** The latest check's line, or undefined before the first daily check. */
+export const checkLineOf = (advisories: Advisories): CheckLine | undefined =>
+	advisories.latestCheck ?? undefined;
 
 const ISO_DATE_LENGTH = "YYYY-MM-DD".length;
 

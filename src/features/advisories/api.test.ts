@@ -8,7 +8,6 @@ import {
 	fetchAdvisories,
 	isOpenRun,
 	setAdvisoryDecision,
-	startAdvisoryRun,
 	type Advisories,
 	type Advisory,
 	type AdvisoryRun,
@@ -281,18 +280,6 @@ describe("advisories client", () => {
 		await clearAdvisoryDecision("c-1", "dec-1");
 
 		expect(calls).toHaveLength(1);
-	});
-
-	it("starts a run with an empty POST and reads the pending run", async () => {
-		const calls = stubApi({
-			[`POST ${ADVISORIES}/runs`]: {
-				status: 202,
-				body: envelope(PENDING_RUN),
-			},
-		});
-
-		expect(await startAdvisoryRun("c-1")).toEqual(PENDING_RUN);
-		expect(calls[0]).toMatchObject({ method: "POST", body: undefined });
 	});
 });
 

@@ -2662,11 +2662,11 @@
 				"description": "What an AI check found when comparing the company’s rules with the regulations.",
 				"actions": {
 					"read": "See advisories",
-					"run": "Run a check"
+					"run": "Decide on advisories"
 				},
 				"actionHints": {
 					"read": "See the advisories page and its latest check",
-					"run": "Start a check with Check now"
+					"run": "Mark a finding as not applicable to us, or for later"
 				}
 			},
 			"leave_request": {
@@ -3541,7 +3541,7 @@
 			},
 			"advisories": {
 				"name": "Regulation advisories",
-				"description": "AI advisories on the company’s rules, and running a check"
+				"description": "AI advisories on the company’s rules, and deciding on them"
 			},
 			"settingsCompany": {
 				"name": "Company details",
@@ -6951,22 +6951,6 @@
 		"showFewer": "Show fewer"
 	},
 	"advisories": {
-		"refusals": {
-			"industryNotSet": "Set your industry in Company profile first.",
-			"noRegulations": "No regulations found for your profile yet. Try tomorrow.",
-			"runOpen": "A check is already running.",
-			"coolingDown_one": "Checked recently. Try again in {{count}} minute.",
-			"coolingDown_other": "Checked recently. Try again in {{count}} minutes.",
-			"coolingDownSoon": "Checked recently. Try again soon.",
-			"switchedOff": "Checks are switched off here.",
-			"forbidden": "You can no longer run checks.",
-			"stillUpdating": "Access is still being updated after a recent change. Try again in a few seconds.",
-			"failed": "We couldn’t start the check. Please try again."
-		},
-		"run": {
-			"started": "Check started.",
-			"button": "Check now"
-		},
 		"source": {
 			"label": "Source",
 			"open": "Open",
@@ -7004,13 +6988,15 @@
 			}
 		},
 		"check": {
-			"NO_CHANGE": "Checked {{date}} · No changes since {{since}}",
-			"RUN_STARTED": "Checked {{date}} · Changes found, check started",
-			"RUN_ALREADY_OPEN": "Checked {{date}} · Check already running",
-			"TOO_MANY_RULES": "Checked {{date}} · Too many rules to compare",
-			"NO_REGULATIONS_TO_COMPARE": "Checked {{date}} · No regulations found yet",
-			"RESEARCH_NOT_DONE": "Checked {{date}} · Regulations not ready yet",
-			"UNKNOWN": "Checked {{date}}",
+			"daily": "Checked daily from {{time}}",
+			"dailyNoTime": "Checked daily",
+			"NO_CHANGE": "{{date}}, no changes",
+			"RUN_STARTED": "{{date}}, changes found, check started",
+			"RUN_ALREADY_OPEN": "{{date}}, check already running",
+			"TOO_MANY_RULES": "{{date}}, too many rules to compare",
+			"NO_REGULATIONS_TO_COMPARE": "{{date}}, no regulations found yet",
+			"RESEARCH_NOT_DONE": "{{date}}, regulations not ready yet",
+			"UNKNOWN": "{{date}}",
 			"never": "Not checked yet"
 		},
 		"notice": {
@@ -7034,7 +7020,7 @@
 			"noRegulations": "No regulations found for your profile yet.",
 			"researching": "Researching regulations for your profile. This takes a few minutes.",
 			"noAdvisories": "No advisories from the last check.",
-			"notCheckedYet": "No check yet."
+			"notCheckedYet": "The first check runs by itself once research finishes."
 		},
 		"counts": {
 			"label": "Where you stand",

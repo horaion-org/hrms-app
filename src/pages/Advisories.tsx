@@ -1,4 +1,5 @@
 import { Trans, useTranslation } from "react-i18next";
+import { formattingLocale } from "@/common/formattingLocale";
 import type { FunctionComponent } from "@/common/types";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
@@ -13,11 +14,7 @@ import {
 import type { Decide } from "@/features/advisories/AdvisoryDecisionActions";
 import { AdvisoryHandledOutside } from "@/features/advisories/AdvisoryHandledOutside";
 import { AdvisoryList } from "@/features/advisories/AdvisoryList";
-import {
-	advisoryDecisionRefusal,
-	advisoryRunRefusal,
-	isRunAlreadyOpen,
-} from "@/features/advisories/advisoryRefusal";
+import { advisoryDecisionRefusal } from "@/features/advisories/advisoryRefusal";
 import {
 	advisorySectionsOf,
 	checkLineOf,
@@ -25,6 +22,7 @@ import {
 	runNoticeOf,
 	standingCountsOf,
 } from "@/features/advisories/advisoryScreen";
+import { dailyCheckTimeOf } from "@/features/advisories/dailyCheckTime";
 import { useAdvisories } from "@/features/advisories/useAdvisories";
 import { useAdvisoryActions } from "@/features/advisories/useAdvisoryActions";
 import { useAdvisoryRunFollow } from "@/features/advisories/useAdvisoryRunFollow";
@@ -38,34 +36,27 @@ import { useCurrentCompanyId } from "@/features/workspace/useCurrentCompany";
  * numbers), what its rules say against the law (compared by code, one line
  * each), and what is changing and when. The model's other findings follow
  * as cards; what the product cannot act on is one folded line, and what was
- * decided another. Check now for people who may run a check, and
- * deciding, for people with `advisory:run`.
+ * decided another. Checks run by themselves every day; the page follows a
+ * check in progress and reads itself again when it ends. Deciding is for
+ * people with `advisory:run`.
  */
 export const Advisories = (): FunctionComponent => {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const companyId = useCurrentCompanyId();
 	const access = useAccess();
 	const state = useAdvisories(companyId);
 	const advisories = state.status === "ready" ? state.advisories : undefined;
 	useAdvisoryRunFollow(companyId, advisories?.latestRun ?? null);
-	const { startRun, decide, undo } = useAdvisoryActions(companyId);
-	const canRun = access.can("advisory:run", COMPANY_SCOPE);
-	// A check already running is followed, not reported as a refusal.
-	const refusal =
-		startRun.error && !isRunAlreadyOpen(startRun.error)
-			? advisoryRunRefusal(
-					startRun.error,
-					t,
-					advisories?.researchInProgress ?? false
-				)
-			: undefined;
+	const { decide, undo } = useAdvisoryActions(companyId);
+	// `advisory:run` gates deciding only: checks run by themselves every day.
+	const canDecide = access.can("advisory:run", COMPANY_SCOPE);
 	const decisionError = decide.error ?? undo.error;
 	const emptyState = advisories && emptyStateOf(advisories);
 	const sections = advisories && advisorySectionsOf(advisories);
 	const decided =
 		(sections?.decidedComparisons.length ?? 0) +
 		(sections?.decidedAdvisories.length ?? 0);
-	const decideOptions: Decide | undefined = canRun
+	const decideOptions: Decide | undefined = canDecide
 		? {
 				onDecide: (subjectKey, decision): void => {
 					decide.mutate({ subjectKey, decision });
@@ -73,7 +64,7 @@ export const Advisories = (): FunctionComponent => {
 				pending: decide.isPending,
 			}
 		: undefined;
-	const undoOptions: Undo | undefined = canRun
+	const undoOptions: Undo | undefined = canDecide
 		? {
 				onUndo: (decisionId): void => {
 					undo.mutate(decisionId);
@@ -105,17 +96,12 @@ export const Advisories = (): FunctionComponent => {
 					<AdvisoryCheckPanel
 						checkLine={checkLineOf(advisories)}
 						notice={runNoticeOf(advisories.latestRun)}
-						checkNow={
-							canRun
-								? {
-										onRun: (): void => {
-											startRun.mutate();
-										},
-										starting: startRun.isPending,
-										refusal,
-									}
-								: undefined
-						}
+						dailyCheckTime={dailyCheckTimeOf(
+							advisories.dailyCheckFrom,
+							advisories.dailyCheckZone,
+							formattingLocale(i18n),
+							new Date()
+						)}
 					/>
 					{(advisories.comparisons.length > 0 || emptyState === undefined) && (
 						<AdvisoryCounts counts={standingCountsOf(sections)} />

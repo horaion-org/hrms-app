@@ -7,12 +7,9 @@ import {
 	advisoriesKey,
 	clearAdvisoryDecision,
 	setAdvisoryDecision,
-	startAdvisoryRun,
 	type AdvisoryDecision,
 	type AdvisoryDecisionKind,
-	type AdvisoryRun,
 } from "@/features/advisories/api";
-import { isRunAlreadyOpen } from "@/features/advisories/advisoryRefusal";
 
 /** A decision on one comparison or advisory, named by its `subjectKey`. */
 export type DecisionRequest = {
@@ -21,17 +18,16 @@ export type DecisionRequest = {
 };
 
 export type AdvisoryActions = {
-	startRun: UseMutationResult<AdvisoryRun, Error, void>;
 	decide: UseMutationResult<AdvisoryDecision, Error, DecisionRequest>;
 	/** Takes the decision's id. */
 	undo: UseMutationResult<void, Error, string>;
 };
 
 /**
- * Check now. A started check, or one already running, is then followed
- * through the advisories' latest run, so they are read again either way.
- * A decision, or undoing one, reads the advisories again whether it saved
- * or was refused, since a refusal means the page is out of date.
+ * Deciding on something to fix, and undoing it. Either reads the
+ * advisories again whether it saved or was refused, since a refusal means
+ * the page is out of date. Checks run by themselves every day; nobody
+ * starts one from the app.
  */
 export const useAdvisoryActions = (companyId: string): AdvisoryActions => {
 	const client = useQueryClient();
@@ -41,14 +37,6 @@ export const useAdvisoryActions = (companyId: string): AdvisoryActions => {
 			exact: true,
 		});
 	return {
-		startRun: useMutation({
-			meta: { successMessage: "advisories.run.started" },
-			mutationFn: () => startAdvisoryRun(companyId),
-			onSuccess: reload,
-			onError: (error) => {
-				if (isRunAlreadyOpen(error)) void reload();
-			},
-		}),
 		decide: useMutation({
 			meta: { successMessage: "advisories.decisions.saved" },
 			mutationFn: ({ subjectKey, decision }: DecisionRequest) =>

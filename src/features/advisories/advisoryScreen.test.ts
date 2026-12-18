@@ -21,7 +21,6 @@ import {
 	emptyStateOf,
 	formatAdvisoryDate,
 	formatCheckDate,
-	minutesToWait,
 	ruleLabelOf,
 	ruleLink,
 	runNoticeOf,
@@ -276,50 +275,15 @@ describe("ruleLabelOf", () => {
 });
 
 describe("checkLineOf", () => {
-	it("words a quiet check with the end of the run it compared with", () => {
+	it("keeps the latest check's result and day", () => {
 		expect(checkLineOf(ADVISORIES_FIXTURE)).toEqual({
 			result: "NO_CHANGE",
 			checkedOn: "2026-12-17",
-			since: "2026-12-16T01:04:00Z",
-		});
-	});
-
-	it("reads a quiet check without a succeeded run plainly", () => {
-		expect(
-			checkLineOf({
-				...NOTHING_YET_FIXTURE,
-				latestCheck: { checkedOn: "2026-12-17", result: "NO_CHANGE" },
-			})
-		).toEqual({ result: "UNKNOWN", checkedOn: "2026-12-17", since: undefined });
-	});
-
-	it("keeps any other result with its day", () => {
-		expect(
-			checkLineOf({
-				...ADVISORIES_FIXTURE,
-				latestCheck: { checkedOn: "2026-12-18", result: "RUN_STARTED" },
-			})
-		).toEqual({
-			result: "RUN_STARTED",
-			checkedOn: "2026-12-18",
-			since: undefined,
 		});
 	});
 
 	it("has no line before the first daily check", () => {
 		expect(checkLineOf(NOTHING_YET_FIXTURE)).toBeUndefined();
-	});
-});
-
-describe("minutesToWait", () => {
-	it.each([
-		[1, 1],
-		[60, 1],
-		[61, 2],
-		[600, 10],
-		[undefined, undefined],
-	])("waits %s seconds as %s minutes", (seconds, minutes) => {
-		expect(minutesToWait(seconds)).toBe(minutes);
 	});
 });
 

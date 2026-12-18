@@ -323,12 +323,6 @@ export const advisoryRunQuery = (
 		retry,
 	});
 
-/** Starts a check of the company's rules against its regulations; the API answers 202 with the pending run. */
-export const startAdvisoryRun = (companyId: string): Promise<AdvisoryRun> =>
-	apiRequest(`${advisoriesPath(companyId)}/runs`, advisoryRunSchema, {
-		method: "POST",
-	});
-
 /** Records a decision on a comparison or an advisory, replacing any on the same subject. */
 export const setAdvisoryDecision = (
 	companyId: string,
