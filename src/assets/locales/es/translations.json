@@ -6982,7 +6982,26 @@
 			"new": "Nuevo",
 			"actBy": "Actuar antes del {{date}}",
 			"details": "Detalles",
-			"action": "Acción"
+			"action": "Acción",
+			"yours": "Tuyo {{figure}}",
+			"law": "Ley {{figure}}",
+			"notTracked": "Fuera de tus reglas",
+			"noRuleYet": "Aún no hay una regla para esto",
+			"openWorkPolicy": "Abrir Política de trabajo"
+		},
+		"rule": {
+			"gone": "La regla ya no existe",
+			"places": {
+				"workPolicy": "Política de trabajo",
+				"constraints": "Restricciones",
+				"shifts": "Turnos",
+				"employmentTerms": "Condiciones de empleo"
+			},
+			"relations": {
+				"DIFFERS": "Difiere",
+				"MATCHES": "Coincide",
+				"RELATED": "Relacionada"
+			}
 		},
 		"groups": {
 			"DISCREPANCY": "Discrepancias",
@@ -7018,6 +7037,7 @@
 		"empty": {
 			"noIndustry": "Sin sector. Elígelo en <0>Perfil de la empresa</0>.",
 			"noRegulations": "Aún no hay normativa para tu perfil.",
+			"researching": "Investigando la normativa para tu perfil. Tarda unos minutos.",
 			"noAdvisories": "La última revisión no dejó avisos.",
 			"notCheckedYet": "Aún no hay revisiones."
 		}
