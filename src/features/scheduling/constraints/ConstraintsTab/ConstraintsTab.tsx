@@ -47,6 +47,11 @@ import { ConstraintNoticeCallout } from "@/features/scheduling/constraints/Const
 import { useConstraintActions } from "@/features/scheduling/constraints/useConstraintActions";
 import { useConstraintOptions } from "@/features/scheduling/constraints/useConstraintOptions";
 import { useConstraintsInUnits } from "@/features/scheduling/constraints/useConstraintsInUnits";
+import {
+	editDialogOf,
+	linkedEditDialogOf,
+	type ConstraintsTabDialog,
+} from "@/features/scheduling/constraints/constraintsTabDialog";
 import { departmentUnitOf } from "@/features/scheduling/departmentSetup/departmentUnit";
 import { ReadinessCallout } from "@/features/scheduling/readiness/ReadinessCallout";
 import type { ReturnLink } from "@/features/scheduling/readiness/readinessCopy";
@@ -102,20 +107,6 @@ const LIST_STATUS_COPY = {
 	error: "scheduling.constraints.failed",
 } as const;
 
-/**
- * The add dialog with the department chosen so far, the edit dialog with its
- * constraint (and the company constraint a replacement stands in for), or
- * the dialog making a company constraint stricter in the chosen department.
- */
-type DialogState =
-	| { kind: "add"; departmentId: string; startAt?: ConstraintCategory }
-	| {
-			kind: "edit";
-			constraint: DepartmentConstraint;
-			replacing?: DepartmentConstraint;
-	  }
-	| { kind: "replace"; replacing: DepartmentConstraint };
-
 /** The route a department constraint's own department names; none for a company constraint. */
 const unitOf = (
 	constraint: DepartmentConstraint
@@ -140,6 +131,10 @@ export type ConstraintsTabProps = {
 	onDepartmentChange: (department: string | undefined) => void;
 	/** The way back into the wizard, when the wizard sent the person here to set a department up. */
 	returnTo?: ReturnLink;
+	/** A constraint named by the URL (`?rule=`), opened for editing once listed. */
+	openRuleId?: string;
+	/** Drops `?rule=` once the constraint it opened is closed. */
+	onRuleClosed?: () => void;
 };
 
 /**
@@ -149,13 +144,16 @@ export type ConstraintsTabProps = {
  * allow, each dialog saying what the change reaches. Company constraints
  * close the page, folded, once; under one department they can be made
  * stricter there. Where schedules may be read, a staffing rule asking for
- * more people than hold its job titles needs attention too.
+ * more people than hold its job titles needs attention too. A constraint
+ * named by the URL opens for editing as its Edit would, once listed.
  */
 export const ConstraintsTab = ({
 	companyId,
 	units,
 	onDepartmentChange,
 	returnTo,
+	openRuleId,
+	onRuleClosed,
 }: ConstraintsTabProps): FunctionComponent => {
 	const { t } = useTranslation();
 	const key = "scheduling.constraintsTab";
@@ -188,10 +186,15 @@ export const ConstraintsTab = ({
 	const actions = useConstraintActions(companyId);
 	const [search, setSearch] = useState("");
 	const [showingValues, setShowingValues] = useState<Array<string>>([]);
-	const [dialog, setDialog] = useState<DialogState>();
+	const [chosenDialog, setDialog] = useState<ConstraintsTabDialog>();
 	const [deleting, setDeleting] = useState<DepartmentConstraint>();
 
 	const items = list.status === "ready" ? list.items : [];
+	const dialog = chosenDialog ?? linkedEditDialogOf(items, openRuleId, canEdit);
+	const closeDialog = (): void => {
+		setDialog(undefined);
+		if (openRuleId) onRuleClosed?.();
+	};
 	const rows = items.filter(
 		(constraint) => isShown(constraint) && matches(constraint, search)
 	);
@@ -390,13 +393,7 @@ export const ConstraintsTab = ({
 		});
 	};
 	const openEdit = (constraint: DepartmentConstraint): void => {
-		// A replacement is edited against the company constraint it replaces.
-		const replacing = constraint.overridesConstraintId
-			? items.find(
-					(row) => row.constraintId === constraint.overridesConstraintId
-				)
-			: undefined;
-		setDialog({ kind: "edit", constraint, replacing });
+		setDialog(editDialogOf(constraint, items));
 	};
 	const rowOf = (constraint: DepartmentConstraint): FunctionComponent => {
 		const companyRow = constraint.level === "COMPANY";
@@ -710,10 +707,8 @@ export const ConstraintsTab = ({
 								}
 							: undefined
 					}
+					onClose={closeDialog}
 					onSave={saveConstraint}
-					onClose={() => {
-						setDialog(undefined);
-					}}
 				/>
 			)}
 			{deleting && (

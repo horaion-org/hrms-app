@@ -41,6 +41,10 @@ const searchSchema = z.object({
 	month: z.string().refine(isMonth).optional().catch(undefined),
 	/** The saved draft to return to. */
 	scheduleId: z.string().min(1).optional().catch(undefined),
+	/** A constraint to open for editing on the Constraints tab, by its UUID (a link from an advisory). */
+	rule: z.uuid().optional().catch(undefined),
+	/** A shift to open for editing on the Shifts tab, by its UUID (a link from an advisory). */
+	shift: z.uuid().optional().catch(undefined),
 });
 
 /**
@@ -50,7 +54,9 @@ const searchSchema = z.object({
  * default Branch (see `resolveUnitSelection`), every Department. While the
  * wizard sends the person here to set a department up, `next` with `week`,
  * `month` or `scheduleId` says where to return; `next=draft` is kept only with its
- * `scheduleId`.
+ * `scheduleId`. `rule` is kept only on the Constraints tab and `shift` only on
+ * the Shifts tab, each only as a UUID; both are always named, undefined when
+ * refused, so the raw value the root route keeps never reaches the page.
  */
 export type SchedulingSearch = z.infer<typeof searchSchema>;
 
@@ -58,8 +64,17 @@ export type SchedulingSearch = z.infer<typeof searchSchema>;
 export const parseSchedulingSearch = (
 	search: Record<string, unknown>
 ): SchedulingSearch => {
-	const { view, branch, department, next, week, month, scheduleId } =
-		searchSchema.parse(search);
+	const {
+		view,
+		branch,
+		department,
+		next,
+		week,
+		month,
+		scheduleId,
+		rule,
+		shift,
+	} = searchSchema.parse(search);
 	return {
 		...(view === undefined || view === "schedules" ? {} : { view }),
 		...unitSearchOf({ branch, department }),
@@ -67,6 +82,9 @@ export const parseSchedulingSearch = (
 		...(week === undefined ? {} : { week }),
 		...(month === undefined ? {} : { month }),
 		...(scheduleId === undefined ? {} : { scheduleId }),
+		// Always named, undefined when refused: the root route keeps every raw value of the address.
+		rule: view === "constraints" ? rule : undefined,
+		shift: view === "shifts" ? shift : undefined,
 	};
 };
 

@@ -23,9 +23,15 @@ import { endSession } from "@/features/auth/session";
 import { renderAuthApp } from "@/features/auth/testing";
 import type { Schedule } from "@/features/scheduling/schedules/api";
 import { monthSummaryFixture } from "@/features/scheduling/months/fixtures";
-import { CONSTRAINT_FIXTURES } from "@/features/scheduling/constraints/fixtures";
+import {
+	CONSTRAINT_FIXTURES,
+	CONSTRAINT_OPTIONS_RESPONSE,
+} from "@/features/scheduling/constraints/fixtures";
 import { readinessFixture } from "@/features/scheduling/readiness/fixtures";
-import { departmentShiftFixture } from "@/features/scheduling/shifts/fixtures";
+import {
+	departmentShiftFixture,
+	SHIFT_ROLE_OPTIONS,
+} from "@/features/scheduling/shifts/fixtures";
 import type { Workspace } from "@/features/workspace/api";
 import {
 	generatedScheduleFixture,
@@ -769,6 +775,122 @@ describe("Scheduling's tabs", () => {
 					name: "Branch",
 				})
 			).toBeVisible();
+		});
+	});
+});
+
+describe("Scheduling's tabs: a rule named by the address", () => {
+	const KITCHEN = "/api/v1/companies/c-1/branches/b-1/departments/d-1";
+	/** The UUID an advisory's link names the rule by, and one no list holds. */
+	const RULE_ID = "5d11a350-0928-4eab-8367-845c063bab2f";
+	const UNKNOWN_ID = "0b0e7a3c-4f5d-4e8a-9c1b-2d3e4f5a6b7c";
+	/** Opens Scheduling at `path`, Kitchen listing Morning cover and Front Desk AM under `rowId`. */
+	const openTab = async (
+		permissions: Array<string>,
+		path: string,
+		rowId = RULE_ID
+	): Promise<void> => {
+		const kitchenCover = {
+			...CONSTRAINT_FIXTURES[2]!,
+			constraintId: rowId,
+			departmentName: "Kitchen",
+			branchName: "Orchard",
+		};
+		const kitchenShift = {
+			...departmentShiftFixture(),
+			shiftId: rowId,
+			departmentName: "Kitchen",
+			branchName: "Orchard",
+		};
+		vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+		stubApi({
+			"POST /api/v1/public/sessions/refreshes": accessPassReply(),
+			"GET /api/v1/me": currentUserReply(),
+			"GET /api/v1/me/workspace": {
+				status: 200,
+				body: envelope(companyWideWorkspace(permissions)),
+			},
+			[`GET ${KITCHEN}/constraints`]: {
+				status: 200,
+				body: envelope([kitchenCover]),
+			},
+			[`GET ${KITCHEN}/constraint-options`]: {
+				status: 200,
+				body: envelope(CONSTRAINT_OPTIONS_RESPONSE),
+			},
+			[`GET ${KITCHEN}/shifts`]: {
+				status: 200,
+				body: envelope([kitchenShift]),
+			},
+			[`GET ${KITCHEN}/shift-role-options`]: {
+				status: 200,
+				body: envelope(SHIFT_ROLE_OPTIONS),
+			},
+		});
+		app = await openApp(path);
+		renderAuthApp(app);
+	};
+
+	describe.each([
+		{
+			tab: "Constraints",
+			view: "constraints",
+			name: "rule",
+			permissions: ["constraint:read", "constraint:update"],
+			row: { role: "listitem", name: /Morning cover/ },
+			dialog: "Edit constraint",
+		},
+		{
+			tab: "Shifts",
+			view: "shifts",
+			name: "shift",
+			permissions: ["shift:read", "shift:update"],
+			row: { role: "row", name: /Front Desk AM/ },
+			dialog: "Edit shift",
+		},
+	] as const)("on $tab", ({ view, name, permissions, row, dialog }) => {
+		const address = (id: string): string =>
+			`/scheduling?view=${view}&department=d-1&${name}=${id}`;
+		const listed = (): Promise<HTMLElement> =>
+			screen.findByRole(row.role, { name: row.name });
+
+		it("opens the matching one for editing, and cleans the address on close", async () => {
+			const user = userEvent.setup();
+			await openTab([...permissions], address(RULE_ID));
+
+			const opened = await screen.findByRole("dialog", { name: dialog });
+			await user.click(within(opened).getByRole("button", { name: "Cancel" }));
+
+			await waitFor(() => {
+				expect(app?.router.state.location.search).toEqual({
+					view,
+					department: "d-1",
+				});
+			});
+			expect(
+				screen.queryByRole("dialog", { name: dialog })
+			).not.toBeInTheDocument();
+		});
+
+		it("does nothing for an id the list does not hold", async () => {
+			await openTab([...permissions], address(UNKNOWN_ID));
+
+			await listed();
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		});
+
+		it("ignores a value that is not a UUID, even when a row has that id", async () => {
+			await openTab([...permissions], address("front-desk"), "front-desk");
+
+			await listed();
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		});
+
+		it("opens nothing for someone who may not edit it, as its row offers no Edit", async () => {
+			await openTab([permissions[0]], address(RULE_ID));
+
+			await listed();
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 		});
 	});
 });
