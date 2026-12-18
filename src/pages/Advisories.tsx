@@ -3,15 +3,27 @@ import type { FunctionComponent } from "@/common/types";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { AdvisoryCheckPanel } from "@/features/advisories/AdvisoryCheckPanel";
+import { AdvisoryComingUpList } from "@/features/advisories/AdvisoryComingUpList";
+import { AdvisoryComparisonList } from "@/features/advisories/AdvisoryComparisonList";
+import { AdvisoryCounts } from "@/features/advisories/AdvisoryCounts";
+import {
+	AdvisoryDecidedList,
+	type Undo,
+} from "@/features/advisories/AdvisoryDecidedList";
+import type { Decide } from "@/features/advisories/AdvisoryDecisionActions";
+import { AdvisoryHandledOutside } from "@/features/advisories/AdvisoryHandledOutside";
 import { AdvisoryList } from "@/features/advisories/AdvisoryList";
 import {
+	advisoryDecisionRefusal,
 	advisoryRunRefusal,
 	isRunAlreadyOpen,
 } from "@/features/advisories/advisoryRefusal";
 import {
+	advisorySectionsOf,
 	checkLineOf,
 	emptyStateOf,
 	runNoticeOf,
+	standingCountsOf,
 } from "@/features/advisories/advisoryScreen";
 import { useAdvisories } from "@/features/advisories/useAdvisories";
 import { useAdvisoryActions } from "@/features/advisories/useAdvisoryActions";
@@ -21,11 +33,13 @@ import { useAccess } from "@/features/workspace/useAccess";
 import { useCurrentCompanyId } from "@/features/workspace/useCurrentCompany";
 
 /**
- * Regulation advisories: what an AI check of the company's rules against the
- * regulations for its profile found, labelled as guidance and not legal
- * advice. Shows the latest daily check, a check in progress or the latest
- * one's failure, the overall note and the advisories by type; Check now for
- * people who may run a check.
+ * Regulation advisories, labelled as guidance and not legal advice. The
+ * page answers three questions in order: how the company stands (three
+ * numbers), what its rules say against the law (compared by code, one line
+ * each), and what is changing and when. The model's other findings follow
+ * as cards; what the product cannot act on is one folded line, and what was
+ * decided another. Check now for people who may run a check, and
+ * deciding, for people with `advisory:run`.
  */
 export const Advisories = (): FunctionComponent => {
 	const { t } = useTranslation();
@@ -34,7 +48,8 @@ export const Advisories = (): FunctionComponent => {
 	const state = useAdvisories(companyId);
 	const advisories = state.status === "ready" ? state.advisories : undefined;
 	useAdvisoryRunFollow(companyId, advisories?.latestRun ?? null);
-	const { startRun } = useAdvisoryActions(companyId);
+	const { startRun, decide, undo } = useAdvisoryActions(companyId);
+	const canRun = access.can("advisory:run", COMPANY_SCOPE);
 	// A check already running is followed, not reported as a refusal.
 	const refusal =
 		startRun.error && !isRunAlreadyOpen(startRun.error)
@@ -44,7 +59,28 @@ export const Advisories = (): FunctionComponent => {
 					advisories?.researchInProgress ?? false
 				)
 			: undefined;
+	const decisionError = decide.error ?? undo.error;
 	const emptyState = advisories && emptyStateOf(advisories);
+	const sections = advisories && advisorySectionsOf(advisories);
+	const decided =
+		(sections?.decidedComparisons.length ?? 0) +
+		(sections?.decidedAdvisories.length ?? 0);
+	const decideOptions: Decide | undefined = canRun
+		? {
+				onDecide: (subjectKey, decision): void => {
+					decide.mutate({ subjectKey, decision });
+				},
+				pending: decide.isPending,
+			}
+		: undefined;
+	const undoOptions: Undo | undefined = canRun
+		? {
+				onUndo: (decisionId): void => {
+					undo.mutate(decisionId);
+				},
+				pending: undo.isPending,
+			}
+		: undefined;
 
 	return (
 		<>
@@ -64,13 +100,13 @@ export const Advisories = (): FunctionComponent => {
 					{t("advisories.failed")}
 				</p>
 			)}
-			{advisories && (
+			{advisories && sections && (
 				<div className="mt-8 flex flex-col gap-8">
 					<AdvisoryCheckPanel
 						checkLine={checkLineOf(advisories)}
 						notice={runNoticeOf(advisories.latestRun)}
 						checkNow={
-							access.can("advisory:run", COMPANY_SCOPE)
+							canRun
 								? {
 										onRun: (): void => {
 											startRun.mutate();
@@ -81,10 +117,19 @@ export const Advisories = (): FunctionComponent => {
 								: undefined
 						}
 					/>
-					{advisories.overallNote !== null && (
-						<p className="text-sm break-words whitespace-pre-line text-neutral-900">
-							{advisories.overallNote}
+					{(advisories.comparisons.length > 0 || emptyState === undefined) && (
+						<AdvisoryCounts counts={standingCountsOf(sections)} />
+					)}
+					{decisionError && (
+						<p className="text-sm text-error-700" role="alert">
+							{advisoryDecisionRefusal(decisionError, t)}
 						</p>
+					)}
+					{sections.comparisons.length > 0 && (
+						<AdvisoryComparisonList
+							comparisons={sections.comparisons}
+							decide={decideOptions}
+						/>
 					)}
 					{emptyState === "noIndustry" && (
 						<p className="text-sm text-neutral-700">
@@ -106,8 +151,28 @@ export const Advisories = (): FunctionComponent => {
 							{t(`advisories.empty.${emptyState}`)}
 						</p>
 					)}
-					{emptyState === undefined && (
-						<AdvisoryList advisories={advisories.advisories} />
+					{sections.comingUp.length > 0 && (
+						<AdvisoryComingUpList advisories={sections.comingUp} />
+					)}
+					{sections.alsoWorthALook.length > 0 && (
+						<AdvisoryList
+							advisories={sections.alsoWorthALook}
+							decide={decideOptions}
+						/>
+					)}
+					{(sections.handledOutside.length > 0 || decided > 0) && (
+						<div className="flex flex-col gap-3">
+							{sections.handledOutside.length > 0 && (
+								<AdvisoryHandledOutside advisories={sections.handledOutside} />
+							)}
+							{decided > 0 && (
+								<AdvisoryDecidedList
+									advisories={sections.decidedAdvisories}
+									comparisons={sections.decidedComparisons}
+									undo={undoOptions}
+								/>
+							)}
+						</div>
 					)}
 				</div>
 			)}
