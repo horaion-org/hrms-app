@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 import { mapRefusal, type Refusal } from "@/common/refusal";
 
-export type JobTitleField = "departmentId" | "name" | "description";
+export type JobTitleField = "departmentId" | "name" | "description" | "gradeId";
 
 /** Server codes select frontend-owned copy; untrusted server prose is never displayed. */
 export const refusalFor = (
@@ -33,6 +33,15 @@ export const refusalFor = (
 			"404 BRANCH_NOT_FOUND": {
 				field: "departmentId",
 				message: t(`${key}.departmentUnavailable`),
+			},
+			// The chosen grade was retired or removed since the ladder loaded.
+			"404 GRADE_NOT_FOUND": {
+				field: "gradeId",
+				message: t("organisation.grades.refusal.notFound"),
+			},
+			"409 GRADE_INACTIVE": {
+				field: "gradeId",
+				message: t("organisation.grades.refusal.inactive"),
 			},
 		},
 		alerts: { "404 JOB_TITLE_NOT_FOUND": t(`${key}.gone`) },

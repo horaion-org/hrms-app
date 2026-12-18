@@ -70,6 +70,13 @@ export const jobTitleColumns = (
 		),
 		hideBelow: "md",
 	},
+	{
+		id: "grade",
+		header: t("organisation.jobTitles.grade"),
+		cell: (jobTitle) =>
+			jobTitle.grade?.code ?? t("organisation.jobTitles.noGrade"),
+		hideBelow: "md",
+	},
 	{ ...statusColumn<JobTitle>(t), hideBelow: "sm" },
 	createdColumn<JobTitle>(t, locale),
 	actionsColumn<JobTitle>(

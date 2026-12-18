@@ -1798,7 +1798,9 @@
 				"editSubmit": "Guardar cambios",
 				"editForbidden": "Ya no tienes permiso para cambiar este puesto.",
 				"editFailed": "No pudimos guardar el puesto. Inténtalo de nuevo.",
-				"gone": "Este puesto ya no existe."
+				"gone": "Este puesto ya no existe.",
+				"grade": "Grado",
+				"noGrade": "Ninguno"
 			},
 			"status": {
 				"deactivateTitle": "Desactivar {{name}}",
@@ -1816,7 +1818,9 @@
 				"namedByConstraints_one": "{{count}} restricción nombra este puesto y requerirá atención.",
 				"namedByConstraints_other": "{{count}} restricciones nombran este puesto y requerirán atención."
 			},
-			"department": "Departamento"
+			"department": "Departamento",
+			"grade": "Grado",
+			"noGrade": "—"
 		},
 		"activity": {
 			"title": "Actividad reciente",
@@ -2757,6 +2761,29 @@
 					"AGE_UNKNOWN": "Fecha de nacimiento no registrada",
 					"UNKNOWN": "No habilitado"
 				}
+			},
+			"required": "Obligatoria",
+			"requirement": {
+				"label": "Obligatoria para",
+				"choices": {
+					"NOBODY": "Nadie",
+					"EVERYONE": "Todos",
+					"GRADES": "Grados elegidos"
+				},
+				"grades": "Grados",
+				"noGrades": "Aún no hay grados activos.",
+				"gradeAndAbove": "Añadir este grado y los superiores",
+				"gradeAndAbovePlaceholder": "Elige un grado",
+				"gradesRequired": "Elige al menos un grado.",
+				"from": "Desde",
+				"fromHint": "Opcional. Obligatoria desde este día.",
+				"fromAge": "Desde la edad",
+				"fromAgeHint": "Opcional.",
+				"fromAgeRange": "Usa una edad de 1 a 99, o déjalo vacío.",
+				"nobodyShort": "—",
+				"everyoneShort": "Todos",
+				"fromAgeShort": "{{age}}+",
+				"gradesFromAgeShort": "{{grades}} · {{age}}+"
 			}
 		},
 		"accessAreas": {

@@ -956,6 +956,7 @@ describe("Job titles", () => {
 			"Select all",
 			"Job title",
 			"People",
+			"Grade",
 			"Status",
 			"Created",
 			"Actions",
@@ -1075,6 +1076,7 @@ describe("Job titles", () => {
 			"Branch",
 			"Department",
 			"People",
+			"Grade",
 			"Status",
 			"Created",
 			"Actions",
@@ -1083,12 +1085,12 @@ describe("Job titles", () => {
 			bodyRows(table).map((row) =>
 				within(row)
 					.getAllByRole("cell")
-					.slice(2, 6)
+					.slice(2, 7)
 					.map((cell) => cell.textContent)
 			)
 		).toEqual([
-			["Orchard", "Kitchen", "3 people", "Active"],
-			["Orchard", "Kitchen", "0 people", "Inactive"],
+			["Orchard", "Kitchen", "3 people", "—", "Active"],
+			["Orchard", "Kitchen", "0 people", "—", "Inactive"],
 		]);
 		expectPhoneColumns(table, "Job title");
 		// The count is not a sort the API offers.

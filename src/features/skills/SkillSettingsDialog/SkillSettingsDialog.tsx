@@ -8,6 +8,8 @@ import { Input } from "@/components/forms/Input";
 import { RadioCard } from "@/components/forms/RadioCard";
 import { Textarea } from "@/components/forms/Textarea";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { activeByRank } from "@/features/grades/gradeOrder";
+import { useGrades } from "@/features/grades/useGrades";
 import { CreateFormDialog } from "@/features/organisation/CreateFormDialog";
 import { UnitNameField } from "@/features/organisation/UnitNameField";
 import { useCreateFormSubmit } from "@/features/organisation/useCreateFormSubmit";
@@ -18,6 +20,7 @@ import {
 	SKILL_VALIDITY_MAX_MONTHS,
 	type SkillOverview,
 } from "@/features/skills/api";
+import { RequiredForFields } from "@/features/skills/SkillSettingsDialog/RequiredForFields";
 import { refusalFor } from "@/features/skills/SkillSettingsDialog/refusalFor";
 import {
 	initialSkillValues,
@@ -86,6 +89,11 @@ export const SkillSettingsDialog = ({
 	const create = useCreateSkill(companyId);
 	const update = useUpdateSkill(companyId);
 	const submit = useCreateFormSubmit(form, FIELDS, onClose);
+	const grades = useGrades(companyId);
+	const activeGrades = useMemo(
+		() => activeByRank(grades.data ?? []),
+		[grades.data]
+	);
 	// The API refuses to change these while anyone holds the skill, so they are not offered.
 	const measureFixed = (editing?.holders ?? 0) > 0;
 	const categoryError = errors.category?.message;
@@ -260,6 +268,21 @@ export const SkillSettingsDialog = ({
 					/>
 				</FormRow>
 			)}
+			<Controller
+				control={control}
+				name="requirement"
+				render={({ field }) => (
+					<RequiredForFields
+						disabled={isSubmitting}
+						fromAgeError={errors.requirement?.fromAge?.message}
+						grades={activeGrades}
+						gradesError={errors.requirement?.gradeIds?.message}
+						idPrefix={formId}
+						value={field.value}
+						onChange={field.onChange}
+					/>
+				)}
+			/>
 		</CreateFormDialog>
 	);
 };

@@ -177,30 +177,6 @@ export type SkillBody = {
 	requiredFromAge: number | null;
 };
 
-/** A skill nobody must hold: what every skill was before requirements. */
-export const NO_REQUIREMENT = {
-	requiredFor: "NOBODY",
-	requiredGradeIds: [],
-	requiredFrom: null,
-	requiredFromAge: null,
-} as const satisfies Partial<SkillBody>;
-
-/** A skill's requirement as a body sends it, unchanged; one newer than the app is sent as none. */
-export const requirementBodyOf = (
-	skill: Skill
-): Pick<
-	SkillBody,
-	"requiredFor" | "requiredGradeIds" | "requiredFrom" | "requiredFromAge"
-> =>
-	skill.requiredFor === "UNKNOWN" || skill.requiredFor === "NOBODY"
-		? NO_REQUIREMENT
-		: {
-				requiredFor: skill.requiredFor,
-				requiredGradeIds: skill.requiredGrades.map((grade) => grade.gradeId),
-				requiredFrom: skill.requiredFrom,
-				requiredFromAge: skill.requiredFromAge,
-			};
-
 /** What updating a skill sends: its fields and the status to keep or set. */
 export type UpdateSkillBody = SkillBody & { status: "ACTIVE" | "INACTIVE" };
 

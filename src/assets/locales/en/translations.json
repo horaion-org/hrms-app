@@ -2168,7 +2168,9 @@
 				"editSubmit": "Save changes",
 				"editForbidden": "You no longer have permission to change this job title.",
 				"editFailed": "We couldn’t save the job title. Try again.",
-				"gone": "This job title no longer exists."
+				"gone": "This job title no longer exists.",
+				"grade": "Grade",
+				"noGrade": "None"
 			},
 			"status": {
 				"deactivateTitle": "Deactivate {{name}}",
@@ -2190,7 +2192,9 @@
 			"people": "People",
 			"peopleCount_one": "{{count}} person",
 			"peopleCount_other": "{{count}} people",
-			"systemRole": "System Role"
+			"systemRole": "System Role",
+			"grade": "Grade",
+			"noGrade": "—"
 		},
 		"accessRoles": {
 			"defaults": {
@@ -3522,6 +3526,29 @@
 					"AGE_UNKNOWN": "Date of birth not recorded",
 					"UNKNOWN": "Not cleared"
 				}
+			},
+			"required": "Required",
+			"requirement": {
+				"label": "Required for",
+				"choices": {
+					"NOBODY": "Nobody",
+					"EVERYONE": "Everyone",
+					"GRADES": "Chosen grades"
+				},
+				"grades": "Grades",
+				"noGrades": "No active grades yet.",
+				"gradeAndAbove": "Add this grade and above",
+				"gradeAndAbovePlaceholder": "Choose a grade",
+				"gradesRequired": "Choose at least one grade.",
+				"from": "From",
+				"fromHint": "Optional. Required from this day.",
+				"fromAge": "From age",
+				"fromAgeHint": "Optional.",
+				"fromAgeRange": "Use an age from 1 to 99, or leave it empty.",
+				"nobodyShort": "—",
+				"everyoneShort": "Everyone",
+				"fromAgeShort": "{{age}}+",
+				"gradesFromAgeShort": "{{grades}} · {{age}}+"
 			}
 		},
 		"accessAreas": {

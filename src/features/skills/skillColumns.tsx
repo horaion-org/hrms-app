@@ -8,6 +8,7 @@ import {
 	nameColumn,
 } from "@/features/organisation/listColumns";
 import type { SkillOverview, SkillStatus } from "@/features/skills/api";
+import { requirementLabel } from "@/features/skills/skillRequirement";
 
 const key = "organisation.skills";
 
@@ -58,7 +59,7 @@ const holdersCell = (skill: SkillOverview, t: TFunction): ReactNode => (
 
 /**
  * The catalogue's columns: the skill with its description, category, how
- * it is measured, expiry, holders, status, when created, and the row's
+ * it is measured, expiry, who it is required for, holders, status, when created, and the row's
  * actions (Edit and a menu of `menu`). Phones keep the skill and the
  * actions; its status joins from `sm` and the rest from `md`.
  */
@@ -90,9 +91,13 @@ export const skillColumns = (
 		cell: (skill) => expiryLabel(skill, t),
 		// On the name's line "—" would say nothing, so an untracked expiry is said in words.
 		summary: (skill) =>
-			skill.tracksExpiry
-				? expiryLabel(skill, t)
-				: t(`${key}.expiryNotTracked`),
+			skill.tracksExpiry ? expiryLabel(skill, t) : t(`${key}.expiryNotTracked`),
+		hideBelow: "md",
+	},
+	{
+		id: "required",
+		header: t(`${key}.required`),
+		cell: (skill) => requirementLabel(skill, t),
 		hideBelow: "md",
 	},
 	{

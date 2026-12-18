@@ -25,6 +25,8 @@ export const refusalFor = (
 		alerts: {
 			"409 SKILL_MEASURE_IN_USE": t(`${key}.measureInUse`),
 			"404 SKILL_NOT_FOUND": t(`${key}.gone`),
+			// A chosen grade was removed since the ladder loaded.
+			"404 GRADE_NOT_FOUND": t("organisation.grades.refusal.notFound"),
 		},
 		fieldErrors: {
 			name: { field: "name", message: t(`${key}.nameRejected`) },

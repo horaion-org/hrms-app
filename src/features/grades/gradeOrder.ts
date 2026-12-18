@@ -4,6 +4,10 @@ import type { Grade } from "@/features/grades/api";
 export const byRank = (grades: ReadonlyArray<Grade>): Array<Grade> =>
 	[...grades].sort((first, second) => first.rank - second.rank);
 
+/** The active grades, lowest rank first: what a job title or a skill may be given. */
+export const activeByRank = (grades: ReadonlyArray<Grade>): Array<Grade> =>
+	byRank(grades).filter((grade) => grade.status === "ACTIVE");
+
 /** Every grade's id, lowest first, with one grade moved a place up or down; `null` when it cannot move. */
 export const movedGradeIds = (
 	grades: ReadonlyArray<Grade>,

@@ -11,8 +11,6 @@ import {
 	fetchSkillCategories,
 	fetchSkillHolders,
 	fetchSkillOverview,
-	NO_REQUIREMENT,
-	requirementBodyOf,
 	searchActiveSkills,
 	updateSkill,
 } from "@/features/skills/api";
@@ -118,7 +116,10 @@ describe("skill catalogue client", () => {
 			proficiencyScale: "ONE_TO_TEN" as const,
 			tracksExpiry: false,
 			validityMonths: null,
-			...NO_REQUIREMENT,
+			requiredFor: "NOBODY" as const,
+			requiredGradeIds: [],
+			requiredFrom: null,
+			requiredFromAge: null,
 		};
 		const calls = stubApi({
 			"POST /api/v1/companies/c-1/skills": {
@@ -140,7 +141,7 @@ describe("skill catalogue client", () => {
 		expect(calls[1]?.body).toEqual({ ...body, status: "INACTIVE" });
 	});
 
-	it("reads who a skill is required for and sends it back unchanged", async () => {
+	it("reads who a skill is required for and sends it", async () => {
 		const licence = licenceFixture({
 			requiredFor: "GRADES",
 			requiredGrades: [gradeSummaryOf(gradeFixture())],
@@ -160,7 +161,10 @@ describe("skill catalogue client", () => {
 			proficiencyScale: "NONE",
 			tracksExpiry: true,
 			validityMonths: 12,
-			...requirementBodyOf(licence),
+			requiredFor: "GRADES",
+			requiredGradeIds: ["grade-so"],
+			requiredFrom: "2026-09-01",
+			requiredFromAge: 60,
 			status: "ACTIVE",
 		});
 		expect(saved).toMatchObject({
@@ -173,11 +177,6 @@ describe("skill catalogue client", () => {
 			requiredFrom: "2026-09-01",
 			requiredFromAge: 60,
 		});
-	});
-
-	it("sends a requirement newer than the app as none", () => {
-		const unknown = skillFixture({ requiredFor: "UNKNOWN" });
-		expect(requirementBodyOf(unknown)).toEqual(NO_REQUIREMENT);
 	});
 });
 

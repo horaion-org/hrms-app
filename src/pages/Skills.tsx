@@ -19,10 +19,14 @@ import {
 	statusFilterOptions,
 	type StatusFilter,
 } from "@/features/organisation/listColumns";
-import { requirementBodyOf, type SkillOverview } from "@/features/skills/api";
+import type { SkillOverview } from "@/features/skills/api";
 import { BulkAssignSkillDialog } from "@/features/skills/BulkAssignSkillDialog";
 import { bulkAssignSummary } from "@/features/skills/skillRules";
 import { skillColumns } from "@/features/skills/skillColumns";
+import {
+	requirementBody,
+	requirementValueOf,
+} from "@/features/skills/skillRequirement";
 import { SkillSettingsDialog } from "@/features/skills/SkillSettingsDialog";
 import {
 	useDeleteSkill,
@@ -326,7 +330,8 @@ export const Skills = (): FunctionComponent => {
 										skill.proficiencyScale === "NONE" ? "NONE" : "ONE_TO_TEN",
 									tracksExpiry: skill.tracksExpiry,
 									validityMonths: skill.validityMonths,
-									...requirementBodyOf(skill),
+									// The requirement goes back as it is: a status change keeps it.
+									...requirementBody(requirementValueOf(skill)),
 									status: skill.status === "INACTIVE" ? "ACTIVE" : "INACTIVE",
 								},
 							},

@@ -92,6 +92,45 @@ const rowOf = async (
 };
 
 describe("Skills", () => {
+	it("says who a skill is required for: everyone, or the codes of its grades", async () => {
+		stubApi({
+			...routes(),
+			[OVERVIEW]: pageReply([
+				overviewFixture(
+					licenceFixture({
+						requiredFor: "GRADES",
+						requiredGrades: [
+							{
+								gradeId: "grade-so",
+								code: "SO",
+								name: "Security Officer",
+								rank: 1,
+							},
+							{
+								gradeId: "grade-ss",
+								code: "SS",
+								name: "Security Supervisor",
+								rank: 3,
+							},
+						],
+					})
+				),
+				overviewFixture(skillFixture({ requiredFor: "EVERYONE" })),
+			]),
+		});
+		await open();
+
+		const table = await screen.findByRole("table", { name: "Skills" });
+		const licenceRow = await rowOf(table, "Security Officer Licence");
+		expect(
+			within(licenceRow).getByRole("cell", { name: "SO, SS" })
+		).toBeVisible();
+		const forkliftRow = await rowOf(table, "Forklift");
+		expect(
+			within(forkliftRow).getByRole("cell", { name: "Everyone" })
+		).toBeVisible();
+	});
+
 	it("lists the catalogue with how each is measured, its holders and expiring credentials", async () => {
 		const calls = stubApi({
 			...routes(),
@@ -125,6 +164,7 @@ describe("Skills", () => {
 			"Category",
 			"Measured by",
 			"Expiry",
+			"Required",
 			"People",
 			"Status",
 			"Created",

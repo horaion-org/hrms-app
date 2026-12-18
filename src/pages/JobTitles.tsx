@@ -36,6 +36,8 @@ import { unitSelectionOf } from "@/features/workspace/unitSearch";
 import { selectedUnits } from "@/features/workspace/unitSelection";
 import { useAccess } from "@/features/workspace/useAccess";
 import { useCurrentCompanyId } from "@/features/workspace/useCurrentCompany";
+import { activeByRank } from "@/features/grades/gradeOrder";
+import { useGrades } from "@/features/grades/useGrades";
 import { useUnitSelection } from "@/features/workspace/useUnitSelection";
 import { ListProblem } from "@/features/organisation/ListProblem";
 
@@ -71,6 +73,12 @@ export const JobTitles = (): FunctionComponent => {
 		[access]
 	);
 	const [editing, setEditing] = useState<JobTitle>();
+	// The Grade field offers the active ladder; the dialog lives in organisation, so it is read here.
+	const grades = useGrades(companyId);
+	const activeGrades = useMemo(
+		() => activeByRank(grades.data ?? []),
+		[grades.data]
+	);
 	// The Job title whose status the person asked to change, until they confirm or cancel.
 	const [changing, setChanging] = useState<JobTitle>();
 	const setJobTitleStatus = useSetJobTitleStatus(companyId);
@@ -187,6 +195,7 @@ export const JobTitles = (): FunctionComponent => {
 				<CreateJobTitleDialog
 					key={companyId}
 					companyId={companyId}
+					grades={activeGrades}
 					onClose={() => {
 						setCreating(false);
 					}}
@@ -197,6 +206,7 @@ export const JobTitles = (): FunctionComponent => {
 					key={editing.jobTitleId}
 					companyId={companyId}
 					editing={editing}
+					grades={activeGrades}
 					onClose={() => {
 						setEditing(undefined);
 					}}

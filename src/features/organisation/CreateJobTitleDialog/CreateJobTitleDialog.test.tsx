@@ -18,9 +18,15 @@ import {
 import { endSession } from "@/features/auth/session";
 import { renderAuthApp } from "@/features/auth/testing";
 
+import {
+	gradeFixture,
+	gradeLadderFixture,
+	gradeSummaryOf,
+} from "@/features/grades/fixtures";
 const JOB_TITLES = "GET /api/v1/companies/c-1/job-titles";
 const TITLES = "/api/v1/companies/c-1/branches/b-1/departments/d-1/job-titles";
 const CREATE = `POST ${TITLES}`;
+const GRADES = "GET /api/v1/companies/c-1/grades";
 const UPDATE = `PUT ${TITLES}/j-1`;
 const permissions = ["job_title:read", "job_title:create", "job_title:update"];
 const jobTitle = {
@@ -199,6 +205,44 @@ describe("create job title through the Job titles page", () => {
 		).toEqual([
 			[TITLES, { name: "Shift supervisor", description: null, gradeId: null }],
 		]);
+	});
+
+	it("sends the active grade chosen", async () => {
+		const calls = stubApi({
+			...routes([...permissions, "member_profile:read"]),
+			[GRADES]: {
+				status: 200,
+				body: envelope([
+					...gradeLadderFixture(),
+					gradeFixture({
+						gradeId: "grade-old",
+						code: "OLD",
+						status: "INACTIVE",
+					}),
+				]),
+			},
+		});
+		await open();
+		const dialog = await openDialog();
+		await chooseDepartment(dialog);
+		await userEvent.type(nameField(dialog), "Officer");
+		await userEvent.click(
+			within(dialog).getByRole("button", { name: "Grade" })
+		);
+		expect(
+			screen.queryByRole("option", { name: /^OLD/ })
+		).not.toBeInTheDocument();
+		await userEvent.click(
+			await screen.findByRole("option", { name: "SO · Security Officer" })
+		);
+		await submit(dialog);
+
+		await waitFor(() => {
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		});
+		expect(
+			calls.find((call) => call.method === "POST" && call.path === TITLES)?.body
+		).toEqual({ name: "Officer", description: null, gradeId: "grade-so" });
 	});
 
 	it("offers an optional description after the name, counts it and sends it trimmed", async () => {
@@ -438,6 +482,39 @@ describe("edit job title through the Job titles page", () => {
 				},
 			],
 		]);
+	});
+
+	it("shows a title's grade, and None sends no grade", async () => {
+		const sso = gradeSummaryOf(gradeLadderFixture()[1] ?? gradeFixture());
+		const calls = stubApi({
+			...routes([...permissions, "member_profile:read"]),
+			[GRADES]: { status: 200, body: envelope(gradeLadderFixture()) },
+			[JOB_TITLES]: page([{ ...jobTitle, grade: sso }]),
+		});
+		await open();
+
+		const table = await screen.findByRole("table", { name: "Job titles" });
+		expect(within(table).getByRole("cell", { name: "SSO" })).toBeVisible();
+		await userEvent.click(
+			await screen.findByRole("button", { name: "Edit Shift supervisor" })
+		);
+		const dialog = await screen.findByRole("dialog", {
+			name: "Edit job title",
+		});
+		const grade = within(dialog).getByRole("button", { name: "Grade" });
+		expect(grade).toHaveTextContent("SSO · Senior Security Officer");
+		await userEvent.click(grade);
+		await userEvent.click(await screen.findByRole("option", { name: "None" }));
+		await userEvent.click(
+			within(dialog).getByRole("button", { name: "Save changes" })
+		);
+
+		await waitFor(() => {
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		});
+		expect(calls.find((call) => call.method === "PUT")?.body).toMatchObject({
+			gradeId: null,
+		});
 	});
 
 	it("offers no pencil or status change without job_title:update", async () => {

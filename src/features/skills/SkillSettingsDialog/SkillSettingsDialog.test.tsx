@@ -18,11 +18,13 @@ import {
 import { authTestI18n } from "@/features/auth/testingI18n";
 import { endSession } from "@/features/auth/session";
 import { renderAuthApp } from "@/features/auth/testing";
+import { gradeLadderFixture } from "@/features/grades/fixtures";
 import {
 	licenceFixture,
 	overviewFixture,
 	skillFixture,
 } from "@/features/skills/fixtures";
+import { requirementValueOf } from "@/features/skills/skillRequirement";
 import {
 	initialSkillValues,
 	skillBodyOf,
@@ -79,6 +81,86 @@ const openCreate = async (): Promise<HTMLElement> => {
 };
 
 describe("SkillSettingsDialog", () => {
+	it("sends who the skill is required for: this grade and above, from an age", async () => {
+		const calls = stubApi({
+			...routes({ status: 201, body: envelope(skillFixture()) }),
+			"GET /api/v1/me/workspace": {
+				status: 200,
+				body: envelope(
+					companyWideWorkspace([
+						"skill:read",
+						"skill:create",
+						"skill:update",
+						"member_profile:read",
+					])
+				),
+			},
+			"GET /api/v1/companies/c-1/grades": {
+				status: 200,
+				body: envelope(gradeLadderFixture()),
+			},
+		});
+		const dialog = await openCreate();
+		await userEvent.type(
+			within(dialog).getByRole("textbox", { name: "Name" }),
+			"Supervisor course"
+		);
+		await userEvent.click(
+			within(dialog).getByRole("radio", { name: "Chosen grades" })
+		);
+		await userEvent.click(
+			within(dialog).getByRole("button", { name: "Add this grade and above" })
+		);
+		await userEvent.click(
+			await screen.findByRole("option", {
+				name: "SSS · Senior Security Supervisor",
+			})
+		);
+		await userEvent.type(
+			within(dialog).getByRole("spinbutton", { name: "From age" }),
+			"21"
+		);
+		await userEvent.click(
+			within(dialog).getByRole("button", { name: "Create skill" })
+		);
+
+		await waitFor(() => {
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		});
+		expect(
+			calls.find((call) => call.method === "POST" && call.path === SKILLS)?.body
+		).toMatchObject({
+			requiredFor: "GRADES",
+			requiredGradeIds: ["grade-sss", "grade-cso"],
+			requiredFrom: null,
+			requiredFromAge: 21,
+		});
+	});
+
+	it("asks for a grade when the skill is required for chosen grades", async () => {
+		const calls = stubApi(
+			routes({ status: 201, body: envelope(skillFixture()) })
+		);
+		const dialog = await openCreate();
+		await userEvent.type(
+			within(dialog).getByRole("textbox", { name: "Name" }),
+			"Supervisor course"
+		);
+		await userEvent.click(
+			within(dialog).getByRole("radio", { name: "Chosen grades" })
+		);
+		await userEvent.click(
+			within(dialog).getByRole("button", { name: "Create skill" })
+		);
+
+		expect(
+			await within(dialog).findByText("Choose at least one grade.")
+		).toBeVisible();
+		expect(
+			calls.some((call) => call.method === "POST" && call.path === SKILLS)
+		).toBe(false);
+	});
+
 	it("asks for a validity only once the skill tracks expiry", async () => {
 		stubApi(routes({ status: 201, body: envelope(skillFixture()) }));
 		const dialog = await openCreate();
@@ -194,6 +276,7 @@ describe("skill settings values", () => {
 				proficiencyScale: "ONE_TO_TEN",
 				tracksExpiry: false,
 				validityMonths: "12",
+				requirement: requirementValueOf(),
 			})
 		).toEqual({
 			name: "Forklift",
