@@ -18,7 +18,7 @@ import en from "@/assets/locales/en/translations.json";
 import es from "@/assets/locales/es/translations.json";
 import { authTestI18n } from "@/features/auth/testingI18n";
 import { describeActivity } from "@/features/organisation/activity";
-import type { AuditEvent } from "@/features/organisation/api";
+import type { AuditEvent } from "@/features/organisation/auditEvents";
 
 const LOCALES = { en, es };
 

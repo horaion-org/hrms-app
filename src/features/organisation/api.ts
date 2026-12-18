@@ -9,36 +9,6 @@ const totalSchema = z.object({
 	page: z.object({ totalElements: z.number().int().nonnegative() }),
 });
 
-const auditEventSchema = z.object({
-	auditEventId: z.string(),
-	action: z.string(),
-	entityType: z.string(),
-	entityId: z.string().nullable(),
-	entityName: z.string().nullable(),
-	actorDisplayName: z.string().nullable(),
-	occurredAt: z.iso.datetime({ offset: true }),
-});
-
-export type AuditEvent = z.infer<typeof auditEventSchema>;
-
-const auditEventPageSchema = z.object({ content: z.array(auditEventSchema) });
-
-/**
- * The audit entity types the Organisation Module reports on; `Company`
- * carries a workspace rename, `Skill` a change to the skill catalogue or a
- * bulk assignment, and `OrganisationImportJob` an organisation import's
- * summary.
- */
-export const ORGANISATION_ENTITY_TYPES = [
-	"Company",
-	"Branch",
-	"Department",
-	"AccessRole",
-	"JobTitle",
-	"Skill",
-	"OrganisationImportJob",
-] as const;
-
 /** A one-row page is enough: only the page's total is read. */
 const countOf = async (path: string): Promise<number> =>
 	(await apiRequest(path, totalSchema)).page.totalElements;
@@ -57,22 +27,6 @@ export const fetchActiveJobTitleCount = (companyId: string): Promise<number> =>
 /** Active skills of the company's catalogue; read under `skill:read`, company-wide. */
 export const fetchActiveSkillCount = (companyId: string): Promise<number> =>
 	countOf(`${companyPath(companyId)}/skill-overview?status=ACTIVE&size=1`);
-
-/** The newest successful Organisation changes, newest first. */
-export const fetchRecentActivity = async (
-	companyId: string,
-	size: number
-): Promise<Array<AuditEvent>> => {
-	const query = new URLSearchParams({ size: String(size) });
-	for (const type of ORGANISATION_ENTITY_TYPES)
-		query.append("entityType", type);
-	return (
-		await apiRequest(
-			`${companyPath(companyId)}/audit-events?${query.toString()}`,
-			auditEventPageSchema
-		)
-	).content;
-};
 
 /** The most rows the API returns in one page (`spring.data.web.pageable.max-page-size`). */
 export const LIST_PAGE_SIZE = 100;
@@ -275,33 +229,6 @@ const listPath = (
 	if (branchId) search.set("branchId", branchId);
 	if (departmentId) search.set("departmentId", departmentId);
 	return `${companyPath(companyId)}/${resource}?${search.toString()}`;
-};
-
-/**
- * One page of the company's activity, newest first, limited to
- * `entityTypes` when given (every type otherwise); `page` counts from 1, as
- * people do.
- */
-export const fetchActivityPage = (
-	companyId: string,
-	{
-		page,
-		size,
-		entityTypes,
-	}: { page: number; size: number; entityTypes?: ReadonlyArray<string> },
-	signal?: AbortSignal
-): Promise<ListPage<AuditEvent>> => {
-	// The API counts pages from 0.
-	const query = new URLSearchParams({
-		page: String(page - 1),
-		size: String(size),
-	});
-	for (const type of entityTypes ?? []) query.append("entityType", type);
-	return fetchList(
-		`${companyPath(companyId)}/audit-events?${query.toString()}`,
-		auditEventSchema,
-		signal
-	);
 };
 
 export const companyMemberSchema = memberRefSchema.extend({

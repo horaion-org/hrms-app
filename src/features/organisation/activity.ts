@@ -17,7 +17,7 @@ import {
 	TimeIcon,
 	UserIcon,
 } from "@/components/ui/Icon";
-import type { AuditEvent } from "@/features/organisation/api";
+import type { AuditEvent } from "@/features/organisation/auditEvents";
 
 type ActivityKey =
 	| "workspaceCreated"
