@@ -653,6 +653,7 @@ describe("Scheduling's tabs", () => {
 			description: null,
 			status: "ACTIVE",
 			holderCount,
+			grade: null,
 		});
 		const calls = await openScheduling(
 			companyWideWorkspace([

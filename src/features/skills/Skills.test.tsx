@@ -230,6 +230,10 @@ describe("Skills", () => {
 			proficiencyScale: "NONE",
 			tracksExpiry: true,
 			validityMonths: 12,
+			requiredFor: "NOBODY",
+			requiredGradeIds: [],
+			requiredFrom: null,
+			requiredFromAge: null,
 		});
 	});
 

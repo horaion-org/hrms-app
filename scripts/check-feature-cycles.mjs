@@ -67,6 +67,7 @@ const ALLOWED_AREA_PAIRS = [
  * "Map"). Anything else goes into the area that owns it; a new area is added here.
  */
 const SCHEDULING_TOP_LEVEL = [
+	"clearance",
 	"constraints",
 	"cover",
 	"coverOffers",

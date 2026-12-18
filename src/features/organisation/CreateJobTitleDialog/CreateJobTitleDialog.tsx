@@ -129,7 +129,11 @@ export const CreateJobTitleDialog = ({
 							return create.mutateAsync({
 								branchId: department?.branchId ?? "",
 								departmentId: values.departmentId,
-								body: { name: values.name, description: values.description },
+								body: {
+									name: values.name,
+									description: values.description,
+									gradeId: null,
+								},
 							});
 						},
 						(error) => refusalFor(error, values.name, editing !== undefined, t)

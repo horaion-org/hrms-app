@@ -156,6 +156,7 @@ const jobTitle = (
 	description: null,
 	status: "ACTIVE",
 	holderCount: 0,
+	grade: null,
 	createdAt: CREATED_AT,
 	...overrides,
 });
@@ -1202,6 +1203,7 @@ describe("Job titles", () => {
 					name: "Shift supervisor",
 					description: "Runs the floor.",
 					status: next,
+					gradeId: null,
 				},
 			]);
 		}

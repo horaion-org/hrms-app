@@ -164,6 +164,10 @@ const catalogueSkill = (
 	tracksExpiry: !rated,
 	validityMonths: rated ? null : 12,
 	status: "ACTIVE",
+	requiredFor: "NOBODY",
+	requiredGrades: [],
+	requiredFrom: null,
+	requiredFromAge: null,
 });
 
 type Route =

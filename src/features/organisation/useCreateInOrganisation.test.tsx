@@ -39,6 +39,7 @@ const jobTitle = {
 	description: null,
 	status: "ACTIVE",
 	holderCount: 0,
+	grade: null,
 };
 const role = {
 	accessRoleId: "r-1",

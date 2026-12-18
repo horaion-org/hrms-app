@@ -225,6 +225,7 @@ describe("job title clients", () => {
 		description: "Runs the floor.",
 		status: "ACTIVE",
 		holderCount: 3,
+		grade: null,
 	};
 	const parsed = {
 		jobTitleId: "j-1",
@@ -236,6 +237,7 @@ describe("job title clients", () => {
 		description: "Runs the floor.",
 		status: "ACTIVE",
 		holderCount: 3,
+		grade: null,
 	};
 	const TITLES =
 		"/api/v1/companies/c-1/branches/b-1/departments/d-1/job-titles";
@@ -247,11 +249,13 @@ describe("job title clients", () => {
 			createJobTitle("c-1", "b-1", "d-1", {
 				name: " Shift supervisor ",
 				description: " Runs the floor. ",
+				gradeId: null,
 			})
 		).resolves.toEqual(parsed);
 		expect(calls[0]?.body).toEqual({
 			name: "Shift supervisor",
 			description: "Runs the floor.",
+			gradeId: null,
 		});
 	});
 	it("sends a blank description as none", async () => {
@@ -261,10 +265,12 @@ describe("job title clients", () => {
 		await createJobTitle("c-1", "b-1", "d-1", {
 			name: "Shift supervisor",
 			description: "   ",
+			gradeId: null,
 		});
 		expect(calls[0]?.body).toEqual({
 			name: "Shift supervisor",
 			description: null,
+			gradeId: null,
 		});
 	});
 	it("puts the trimmed name, description and status under the department", async () => {
@@ -282,7 +288,43 @@ describe("job title clients", () => {
 			name: "Shift supervisor",
 			description: "Runs the floor.",
 			status: "INACTIVE",
+			gradeId: null,
 		});
+	});
+	it("sends the chosen grade and reads the one the title carries", async () => {
+		const grade = {
+			gradeId: "grade-so",
+			code: "SO",
+			name: "Security Officer",
+			rank: 1,
+		};
+		const calls = stubApi({
+			[`POST ${TITLES}`]: {
+				status: 201,
+				body: envelope({ ...jobTitle, grade }),
+			},
+			[`PUT ${TITLES}/j-1`]: {
+				status: 200,
+				body: envelope({ ...jobTitle, grade }),
+			},
+		});
+		await expect(
+			createJobTitle("c-1", "b-1", "d-1", {
+				name: "Shift supervisor",
+				description: "",
+				gradeId: "grade-so",
+			})
+		).resolves.toMatchObject({ grade });
+		await updateJobTitle("c-1", { ...parsed, status: "ACTIVE", grade });
+		expect(calls.map((call) => call.body)).toEqual([
+			{ name: "Shift supervisor", description: null, gradeId: "grade-so" },
+			{
+				name: "Shift supervisor",
+				description: "Runs the floor.",
+				status: "ACTIVE",
+				gradeId: "grade-so",
+			},
+		]);
 	});
 	it("parses a job title without a description", async () => {
 		stubApi({
@@ -295,6 +337,7 @@ describe("job title clients", () => {
 			createJobTitle("c-1", "b-1", "d-1", {
 				name: "Shift supervisor",
 				description: "",
+				gradeId: null,
 			})
 		).resolves.toMatchObject({ description: null });
 	});
@@ -341,7 +384,11 @@ describe("job title clients", () => {
 			[`POST ${TITLES}`]: problemReply(409, "JOB_TITLE_NAME_CONFLICT"),
 		});
 		await expect(
-			createJobTitle("c-1", "b-1", "d-1", { name: "Manager", description: "" })
+			createJobTitle("c-1", "b-1", "d-1", {
+				name: "Manager",
+				description: "",
+				gradeId: null,
+			})
 		).rejects.toMatchObject({
 			status: 409,
 			errorCode: "JOB_TITLE_NAME_CONFLICT",

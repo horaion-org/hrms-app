@@ -9,6 +9,7 @@ import {
 	SKILL_CATEGORY_MAX_LENGTH,
 	SKILL_DESCRIPTION_MAX_LENGTH,
 	SKILL_VALIDITY_MAX_MONTHS,
+	NO_REQUIREMENT,
 	type SkillBody,
 	type SkillOverview,
 } from "@/features/skills/api";
@@ -103,4 +104,5 @@ export const skillBodyOf = (values: SkillSettingsValues): SkillBody => ({
 		values.tracksExpiry && values.validityMonths !== ""
 			? Number(values.validityMonths)
 			: null,
+	...NO_REQUIREMENT,
 });

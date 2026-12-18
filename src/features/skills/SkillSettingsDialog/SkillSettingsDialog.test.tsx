@@ -202,6 +202,10 @@ describe("skill settings values", () => {
 			proficiencyScale: "ONE_TO_TEN",
 			tracksExpiry: false,
 			validityMonths: null,
+			requiredFor: "NOBODY",
+			requiredGradeIds: [],
+			requiredFrom: null,
+			requiredFromAge: null,
 		});
 	});
 

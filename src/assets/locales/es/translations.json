@@ -2745,6 +2745,18 @@
 				"editForbidden": "Ya no tiene permiso para cambiar habilidades.",
 				"failed": "No pudimos crear la habilidad. Inténtelo de nuevo.",
 				"editFailed": "No pudimos guardar la habilidad. Inténtelo de nuevo."
+			},
+			"clearance": {
+				"problem": {
+					"REQUIRED_SKILL_MISSING": "No la tiene",
+					"REQUIRED_SKILL_EXPIRED": "Caducada",
+					"REQUIRED_SKILL_NOT_YET_ISSUED": "Aún no válida",
+					"REQUIRED_SKILL_WITHOUT_EXPIRY": "Sin fecha de caducidad",
+					"GRADE_NOT_RECORDED": "Grado no registrado",
+					"ABOVE_HELD_GRADE": "Por encima de su grado",
+					"AGE_UNKNOWN": "Fecha de nacimiento no registrada",
+					"UNKNOWN": "No habilitado"
+				}
 			}
 		},
 		"accessAreas": {
@@ -2844,7 +2856,14 @@
 				"leftOut_other": "{{count}} permisos nuevos dejados fuera"
 			}
 		},
-		"stillUpdatingWrite": "El acceso aún se está actualizando tras un cambio reciente, así que esto no se guardó. Inténtalo de nuevo en unos segundos."
+		"stillUpdatingWrite": "El acceso aún se está actualizando tras un cambio reciente, así que esto no se guardó. Inténtalo de nuevo en unos segundos.",
+		"grades": {
+			"toast": {
+				"created": "Grado creado",
+				"updated": "Grado guardado",
+				"reordered": "Orden guardado"
+			}
+		}
 	},
 	"shell": {
 		"welcome": "Te damos la bienvenida, <name>{{name}}</name>.",
@@ -3436,6 +3455,12 @@
 			"nobody": "Aquí no hay nadie para quien puedas solicitar. Elige otra sucursal u otro departamento e inténtalo de nuevo.",
 			"cancel": "Cancelar",
 			"continue": "Continuar"
+		},
+		"grades": {
+			"toast": {
+				"added": "Grado añadido",
+				"removed": "Grado quitado"
+			}
 		}
 	},
 	"numberStepper": {

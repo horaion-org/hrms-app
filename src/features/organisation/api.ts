@@ -3,7 +3,11 @@ import { z } from "zod";
 import { apiRequest, apiRequestVoid, fetchList } from "@/common/api-client";
 import { companyPath } from "@/common/companyPath";
 import { isOneOf } from "@/common/isOneOf";
-import { memberRefSchema, type ListPage } from "@/common/schemas";
+import {
+	gradeSummarySchema,
+	memberRefSchema,
+	type ListPage,
+} from "@/common/schemas";
 
 const totalSchema = z.object({
 	page: z.object({ totalElements: z.number().int().nonnegative() }),
@@ -121,6 +125,8 @@ const jobTitleSchema = z.object({
 	status: unitStatusSchema,
 	/** How many people hold the title; they keep it while it is inactive. */
 	holderCount: z.number().int().nonnegative(),
+	/** The grade the title carries; `null` when none. */
+	grade: gradeSummarySchema.nullable(),
 	/** When the unit was created (an ISO instant); optional until every API the app talks to sends it. */
 	createdAt: z.string().optional(),
 });
@@ -130,7 +136,12 @@ export type JobTitle = z.infer<typeof jobTitleSchema>;
 /** The longest job title description the API keeps, after trimming. */
 export const JOB_TITLE_DESCRIPTION_MAX_LENGTH = 300;
 
-export type CreateJobTitleBody = { name: string; description: string };
+export type CreateJobTitleBody = {
+	name: string;
+	description: string;
+	/** `null` for no grade. */
+	gradeId: string | null;
+};
 
 /** A blank description is sent as none, so the list never shows an empty line. */
 export const descriptionOrNull = (description: string | null): string | null =>
@@ -156,6 +167,7 @@ export const createJobTitle = (
 		body: {
 			name: body.name.trim(),
 			description: descriptionOrNull(body.description),
+			gradeId: body.gradeId,
 		},
 	});
 
@@ -623,10 +635,18 @@ export const updateDepartment = (
 		{ method: "PUT", body: { name, status } }
 	);
 
-/** Replaces a Job title's name, description and status; its Department never changes. */
+/** Replaces a Job title's name, description, status and grade; its Department never changes. */
 export const updateJobTitle = (
 	companyId: string,
-	{ jobTitleId, branchId, departmentId, name, description, status }: JobTitle
+	{
+		jobTitleId,
+		branchId,
+		departmentId,
+		name,
+		description,
+		status,
+		grade,
+	}: JobTitle
 ): Promise<JobTitle> =>
 	apiRequest(
 		`${jobTitlesPath(companyId, branchId, departmentId)}/${encodeURIComponent(jobTitleId)}`,
@@ -638,6 +658,7 @@ export const updateJobTitle = (
 				name: name.trim(),
 				description: descriptionOrNull(description),
 				status,
+				gradeId: grade?.gradeId ?? null,
 			},
 		}
 	);

@@ -192,6 +192,7 @@ const routes = (
 				description: null,
 				status: "ACTIVE",
 				holderCount: 1,
+				grade: null,
 			},
 		]),
 		[`GET ${COMPANY}/me/colleagues`]: page([

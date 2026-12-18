@@ -19,7 +19,7 @@ import {
 	statusFilterOptions,
 	type StatusFilter,
 } from "@/features/organisation/listColumns";
-import type { SkillOverview } from "@/features/skills/api";
+import { requirementBodyOf, type SkillOverview } from "@/features/skills/api";
 import { BulkAssignSkillDialog } from "@/features/skills/BulkAssignSkillDialog";
 import { bulkAssignSummary } from "@/features/skills/skillRules";
 import { skillColumns } from "@/features/skills/skillColumns";
@@ -326,6 +326,7 @@ export const Skills = (): FunctionComponent => {
 										skill.proficiencyScale === "NONE" ? "NONE" : "ONE_TO_TEN",
 									tracksExpiry: skill.tracksExpiry,
 									validityMonths: skill.validityMonths,
+									...requirementBodyOf(skill),
 									status: skill.status === "INACTIVE" ? "ACTIVE" : "INACTIVE",
 								},
 							},

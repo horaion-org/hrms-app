@@ -12,6 +12,10 @@ export const skillFixture = (overrides: Partial<Skill> = {}): Skill => ({
 	validityMonths: null,
 	status: "ACTIVE",
 	createdAt: "2026-11-01T09:00:00Z",
+	requiredFor: "NOBODY",
+	requiredGrades: [],
+	requiredFrom: null,
+	requiredFromAge: null,
 	...overrides,
 });
 

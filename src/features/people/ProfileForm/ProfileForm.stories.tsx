@@ -73,6 +73,7 @@ const meta = {
 							description: null,
 							status: "ACTIVE",
 							holderCount: 0,
+							grade: null,
 						},
 					],
 				},

@@ -23,6 +23,7 @@ const jobTitle = (overrides: Partial<JobTitle> = {}): JobTitle => ({
 	description: null,
 	status: "ACTIVE",
 	holderCount: 0,
+	grade: null,
 	...overrides,
 });
 

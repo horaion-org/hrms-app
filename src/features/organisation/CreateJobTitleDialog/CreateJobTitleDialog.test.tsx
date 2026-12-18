@@ -34,6 +34,7 @@ const jobTitle = {
 	description: null,
 	status: "ACTIVE",
 	holderCount: 0,
+	grade: null,
 };
 const page = (content: Array<unknown>): StubReply => ({
 	status: 200,
@@ -195,7 +196,9 @@ describe("create job title through the Job titles page", () => {
 					(call) => call.method === "POST" && call.path.endsWith("/job-titles")
 				)
 				.map((call) => [call.path, call.body])
-		).toEqual([[TITLES, { name: "Shift supervisor", description: null }]]);
+		).toEqual([
+			[TITLES, { name: "Shift supervisor", description: null, gradeId: null }],
+		]);
 	});
 
 	it("offers an optional description after the name, counts it and sends it trimmed", async () => {
@@ -225,7 +228,7 @@ describe("create job title through the Job titles page", () => {
 			calls
 				.filter((call) => call.method === "POST" && call.path === TITLES)
 				.map((call) => call.body)
-		).toEqual([{ name: "Chef", description: "Runs the pass." }]);
+		).toEqual([{ name: "Chef", description: "Runs the pass.", gradeId: null }]);
 	});
 
 	it("puts a refused description under its field", async () => {
@@ -427,7 +430,12 @@ describe("edit job title through the Job titles page", () => {
 		).toEqual([
 			[
 				`${TITLES}/j-1`,
-				{ name: "Senior supervisor", description: null, status: "ACTIVE" },
+				{
+					name: "Senior supervisor",
+					description: null,
+					status: "ACTIVE",
+					gradeId: null,
+				},
 			],
 		]);
 	});

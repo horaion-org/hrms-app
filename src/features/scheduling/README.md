@@ -42,6 +42,7 @@ Each area has one job. `SCHEDULING_TOP_LEVEL` in `scripts/check-feature-cycles.m
 | `publishedWeek/` | Whether a department's week already has its published roster |
 | `policy/` | The company's work policy |
 | `preferenceOutcomes/` | What a generated roster made of each person's shift preferences |
+| `clearance/` | Who on a roster is not cleared to work which day, and why |
 
 Shared by every area, at the top: `paths.ts` (request paths and the query root), `periods.ts`, `dayTypes.ts`,
 `schedulingSearch.ts`, `engineWait.ts` (how long a read the engine answers may take), and the six page tests

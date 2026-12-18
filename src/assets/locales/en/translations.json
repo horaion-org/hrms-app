@@ -1537,6 +1537,12 @@
 			"nobody": "There’s no one here you may apply for. Choose another branch or department, then try again.",
 			"cancel": "Cancel",
 			"continue": "Continue"
+		},
+		"grades": {
+			"toast": {
+				"added": "Grade added",
+				"removed": "Grade removed"
+			}
 		}
 	},
 	"settings": {
@@ -3504,6 +3510,18 @@
 				"editForbidden": "You no longer have permission to change skills.",
 				"failed": "We couldn’t create the skill. Try again.",
 				"editFailed": "We couldn’t save the skill. Try again."
+			},
+			"clearance": {
+				"problem": {
+					"REQUIRED_SKILL_MISSING": "Not held",
+					"REQUIRED_SKILL_EXPIRED": "Expired",
+					"REQUIRED_SKILL_NOT_YET_ISSUED": "Not yet valid",
+					"REQUIRED_SKILL_WITHOUT_EXPIRY": "No expiry date",
+					"GRADE_NOT_RECORDED": "Grade not recorded",
+					"ABOVE_HELD_GRADE": "Above held grade",
+					"AGE_UNKNOWN": "Date of birth not recorded",
+					"UNKNOWN": "Not cleared"
+				}
 			}
 		},
 		"accessAreas": {
@@ -3603,7 +3621,14 @@
 				"leftOut_other": "{{count}} new permissions left out"
 			}
 		},
-		"stillUpdatingWrite": "Access is still being updated after a recent change, so this wasn’t saved. Try again in a few seconds."
+		"stillUpdatingWrite": "Access is still being updated after a recent change, so this wasn’t saved. Try again in a few seconds.",
+		"grades": {
+			"toast": {
+				"created": "Grade created",
+				"updated": "Grade saved",
+				"reordered": "Order saved"
+			}
+		}
 	},
 	"workspace": {
 		"branchSelector": {
