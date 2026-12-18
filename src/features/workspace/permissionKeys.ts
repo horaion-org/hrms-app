@@ -130,6 +130,11 @@ export const SCHEDULE_READ_KEYS: ReadonlyArray<PermissionKey> = [
  */
 export const REPORT_READ_KEYS: ReadonlyArray<PermissionKey> = ["report:read"];
 
+/** Opens the advisories page; held company-wide only. */
+export const ADVISORY_READ_KEYS: ReadonlyArray<PermissionKey> = [
+	"advisory:read",
+];
+
 /** A roster's shifts are changed and cover is offered where this is held at its Department: the dashboard's open offers. */
 export const SCHEDULE_EDIT_SHIFT_KEYS: ReadonlyArray<PermissionKey> = [
 	"schedule:edit_shift",
