@@ -45,6 +45,12 @@ describe("notificationLink", () => {
 		});
 	});
 
+	it("opens the advisories page", () => {
+		expect(notificationLink({ kind: "advisories" })).toEqual({
+			to: "/advisories",
+		});
+	});
+
 	it("opens the member's own roster with the offer's card", () => {
 		expect(
 			notificationLink({ kind: "offer", scheduleId: "s-1", offerId: "o-1" })

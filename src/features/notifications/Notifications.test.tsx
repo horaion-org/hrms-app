@@ -604,6 +604,42 @@ describe("Notifications", () => {
 		expect(screen.getByText("People")).toBeInTheDocument();
 	});
 
+	it("given_newAdvisories_when_listed_then_opensTheAdvisoriesPage", async () => {
+		stubApi({
+			"POST /api/v1/public/sessions/refreshes": accessPassReply(),
+			"GET /api/v1/me": currentUserReply(),
+			"GET /api/v1/me/workspace": {
+				status: 200,
+				body: envelope(companyWideWorkspace([])),
+			},
+			[`GET ${BASE}`]: {
+				status: 200,
+				body: envelope({
+					content: [
+						{
+							...own,
+							notificationId: "advisories-notification",
+							type: "NEW_ADVISORIES",
+							leaveRequestId: null,
+							membershipId: null,
+						},
+					],
+					page: { totalElements: 1 },
+				}),
+			},
+			[`GET ${BASE}/unread-count`]: {
+				status: 200,
+				body: envelope({ unreadCount: 1 }),
+			},
+		});
+		await open();
+		const link = await screen.findByRole("link", {
+			name: "New regulation advisories for your company.",
+		});
+		expect(link).toHaveAttribute("href", "/advisories");
+		expect(screen.getByText("Advisories")).toBeInTheDocument();
+	});
+
 	it("given_shiftAssignmentForAMemberWithoutScheduleRead_when_listed_then_opensTheirOwnRoster", async () => {
 		stubApi({
 			"POST /api/v1/public/sessions/refreshes": accessPassReply(),

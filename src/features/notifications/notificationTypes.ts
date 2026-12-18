@@ -1,6 +1,7 @@
 import type { ParseKeys } from "i18next";
 import type { Heroicon } from "@/common/types";
 import {
+	AlertIcon,
 	ApproveRequestsIcon,
 	CrossIcon,
 	FillShiftsIcon,
@@ -21,7 +22,8 @@ import { formatDay } from "@/common/formatDay";
 export type NotificationTone =
 	"info" | "success" | "warning" | "error" | "neutral";
 
-export type NotificationCategory = "leave" | "schedule" | "people" | "other";
+export type NotificationCategory =
+	"leave" | "schedule" | "people" | "advisories" | "other";
 
 /** How one notification type looks in the inbox. The wording lives in the locales under `notifications.types`. */
 export type NotificationTypeDescriptor = {
@@ -152,6 +154,13 @@ const NOTIFICATION_TYPES = {
 		tone: "success",
 		category: "people",
 		title: "notifications.types.MEMBER_IMPORT_FINISHED",
+	},
+	// To holders of advisory:read company-wide: a check found advisories new since the previous one.
+	NEW_ADVISORIES: {
+		icon: AlertIcon,
+		tone: "info",
+		category: "advisories",
+		title: "notifications.types.NEW_ADVISORIES",
 	},
 } as const satisfies Record<string, NotificationTypeDescriptor>;
 
@@ -322,7 +331,8 @@ export const presentNotification = (
 
 /**
  * Where a notification opens: a leave request on `/leave`, a schedule's roster on the scheduling page (with its
- * approval open, for an approval), the member's own view of a roster they are on, or an import's result.
+ * approval open, for an approval), the member's own view of a roster they are on, an import's result, or the
+ * advisories page.
  */
 export type NotificationTarget =
 	| { kind: "leave"; requestId: string; memberId: string | undefined }
@@ -331,7 +341,8 @@ export type NotificationTarget =
 	| { kind: "approval"; scheduleId: string }
 	| { kind: "offer"; scheduleId: string; offerId: string }
 	| { kind: "import"; importId: string }
-	| { kind: "leaveApprovalFlows" };
+	| { kind: "leaveApprovalFlows" }
+	| { kind: "advisories" };
 
 /**
  * Schedule notifications sent to the members a roster names, who may not hold `schedule:read`: they open the
@@ -364,6 +375,8 @@ export const notificationTarget = (
 	audience: "PERSONAL" | "REVIEW"
 ): NotificationTarget | undefined => {
 	const category = describeNotificationType(notification.type).category;
+	// New advisories carry no id: they open the company's advisories page.
+	if (notification.type === "NEW_ADVISORIES") return { kind: "advisories" };
 	if (notification.approvalSubjectType === LEAVE_REQUEST) {
 		if (notification.type === "APPROVAL_STEP_STALLED")
 			return { kind: "leaveApprovalFlows" };
