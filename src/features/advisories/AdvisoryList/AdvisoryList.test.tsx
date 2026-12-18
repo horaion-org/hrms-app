@@ -1,19 +1,23 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MemoryRouterHarness } from "@/components/utils/MemoryRouterHarness";
 import { authTestI18n } from "@/features/auth/testingI18n";
 import type { Advisory } from "@/features/advisories/api";
+import type { Decide } from "@/features/advisories/AdvisoryDecisionActions";
 import { AdvisoryList } from "@/features/advisories/AdvisoryList";
-import { ADVISORIES_FIXTURE } from "@/features/advisories/fixtures";
+import { DISCREPANCY_ADVISORY as DISCREPANCY } from "@/features/advisories/fixtures";
 
 /** Renders the list and waits for the router to render it: its chips are links. */
-const show = async (advisories: ReadonlyArray<Advisory>): Promise<void> => {
+const show = async (
+	advisories: ReadonlyArray<Advisory>,
+	decide?: Decide
+): Promise<void> => {
 	render(
 		<I18nextProvider i18n={authTestI18n}>
 			<MemoryRouterHarness>
-				<AdvisoryList advisories={advisories} />
+				<AdvisoryList advisories={advisories} decide={decide} />
 				<p>Rendered</p>
 			</MemoryRouterHarness>
 		</I18nextProvider>
@@ -22,30 +26,16 @@ const show = async (advisories: ReadonlyArray<Advisory>): Promise<void> => {
 };
 
 describe("AdvisoryList", () => {
-	it("groups the advisories by type, in order, each heading with its count", async () => {
-		await show(ADVISORIES_FIXTURE.advisories);
-		expect(
-			screen.getAllByRole("heading").map((heading) => heading.textContent)
-		).toEqual([
-			"Discrepancies 1",
-			"Upcoming changes 1",
-			"For your awareness 1",
-		]);
+	it("heads the cards with their count", async () => {
+		await show([DISCREPANCY]);
+		expect(screen.getByRole("heading").textContent).toBe("Also worth a look 1");
 	});
 
-	it("leaves out a type with no advisories", async () => {
-		await show(ADVISORIES_FIXTURE.advisories.slice(0, 1));
-		expect(
-			screen.getAllByRole("heading").map((heading) => heading.textContent)
-		).toEqual(["Discrepancies 1"]);
-	});
-
-	it("shows five of a long group, and the rest on Show all", async () => {
+	it("shows five, and the rest on Show all", async () => {
 		const user = userEvent.setup();
-		const discrepancy = ADVISORIES_FIXTURE.advisories[0]!;
 		await show(
 			Array.from({ length: 6 }, (_, index) => ({
-				...discrepancy,
+				...DISCREPANCY,
 				advisoryId: `adv-${index}`,
 				headline: `Finding ${index + 1}`,
 			}))
@@ -55,5 +45,36 @@ describe("AdvisoryList", () => {
 		await user.click(screen.getByRole("button", { name: /Show all/ }));
 
 		expect(screen.getByText("Finding 6")).toBeVisible();
+	});
+
+	it("sends a decision on a card with its subject", async () => {
+		const user = userEvent.setup();
+		const onDecide = vi.fn();
+		await show([DISCREPANCY], { onDecide, pending: false });
+
+		await user.click(
+			screen.getByRole("button", {
+				name: `Decide on ${DISCREPANCY.headline!}`,
+			})
+		);
+		await user.click(
+			await screen.findByRole("menuitem", { name: "Not applicable to us" })
+		);
+
+		expect(onDecide).toHaveBeenCalledWith(
+			DISCREPANCY.subjectKey,
+			"NOT_APPLICABLE"
+		);
+	});
+
+	it("offers no decision on a card from an API without a subject", async () => {
+		await show([{ ...DISCREPANCY, subjectKey: null }], {
+			onDecide: vi.fn(),
+			pending: false,
+		});
+
+		expect(
+			screen.queryByRole("button", { name: /^Decide on/ })
+		).not.toBeInTheDocument();
 	});
 });

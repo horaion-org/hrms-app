@@ -1,6 +1,6 @@
 import { queryOptions, skipToken } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiRequest } from "@/common/api-client";
+import { apiRequest, apiRequestVoid } from "@/common/api-client";
 import { companyPath } from "@/common/companyPath";
 import type { QueryOptionsFor } from "@/common/query-client";
 import { administrativeMeta } from "@/features/workspace/queryAccess";
@@ -43,7 +43,7 @@ export const ADVISORY_CHECK_RESULTS = [
 	"RESEARCH_NOT_DONE",
 ] as const;
 
-/** The advisory types, in the order the page groups them. */
+/** The advisory types. */
 export const ADVISORY_TYPES = [
 	"DISCREPANCY",
 	"UPCOMING_CHANGE",
@@ -72,6 +72,29 @@ export const ADVISORY_RULE_LEVELS = ["COMPANY", "DEPARTMENT"] as const;
 /** `missingRuleType` when the product has no rule type for the finding. */
 export const NOT_TRACKED = "NOT_TRACKED";
 
+/**
+ * The rules compared with the law by code, not by the model, in the order
+ * the API sends them (hrms-backend-v2 `AdvisoryComparisons`).
+ */
+export const COMPARISON_KEYS = [
+	"BREAK_DURING_A_SHIFT",
+	"MOST_WORK_HOURS_A_DAY",
+	"MOST_OVERTIME_HOURS_A_MONTH",
+	"REST_DAYS_A_WEEK",
+	"LONGEST_RUN_WITHOUT_A_REST_DAY",
+] as const;
+
+/** How the company's rule stands against the law; `NOT_SET` when it has no rule of that kind. */
+export const COMPARISON_STATUSES = ["MATCHES", "DIFFERS", "NOT_SET"] as const;
+
+export const COMPARISON_UNITS = ["HOURS", "DAYS"] as const;
+
+/** Which way the law limits a figure. */
+export const COMPARISON_BOUNDS = ["AT_MOST", "AT_LEAST"] as const;
+
+/** What a person decided about something to fix; `LATER` lasts 30 days. */
+export const ADVISORY_DECISIONS = ["NOT_APPLICABLE", "LATER"] as const;
+
 /** One compare run; only what the page shows is read. */
 const advisoryRunSchema = z.object({
 	runId: z.string(),
@@ -99,6 +122,8 @@ const regulationSchema = z.object({
 		.string()
 		.nullish()
 		.transform((value) => value ?? null),
+	/** The day it applies from; null when not stated, or from an API that does not send it yet. */
+	effectiveFrom: z.iso.date().nullable().catch(null),
 });
 
 /**
@@ -119,6 +144,44 @@ const relatedRuleSchema = z.object({
 	departmentName: z.string().nullable().catch(null),
 	/** That department's Branch; null without a department, or from an API that does not send it yet. */
 	branchId: z.string().nullable().catch(null),
+});
+
+/**
+ * A person's live decision on something to fix. The API leaves out a
+ * `LATER` that has expired, so any decision read here is live.
+ */
+const decisionSchema = z.object({
+	decisionId: z.string(),
+	decision: z.enum([...ADVISORY_DECISIONS, "UNKNOWN"]).catch("UNKNOWN"),
+	decidedAt: z.iso.datetime({ offset: true }),
+	/** The last day a `LATER` lasts; null for `NOT_APPLICABLE`. */
+	until: z.iso.date().nullable().catch(null),
+});
+
+/**
+ * One company rule compared with the law by code. `yours` and `law` are
+ * whole numbers in `unit`; `yours` is null when the company has no such
+ * rule, and always for the break (a shift has one or has none).
+ * `subjectKey` is opaque: it is only sent back to record a decision.
+ */
+const comparisonSchema = z.object({
+	key: z.enum([...COMPARISON_KEYS, "UNKNOWN"]).catch("UNKNOWN"),
+	status: z.enum([...COMPARISON_STATUSES, "UNKNOWN"]).catch("UNKNOWN"),
+	yours: z.number().int().nullable().catch(null),
+	law: z.number().int(),
+	unit: z.enum([...COMPARISON_UNITS, "UNKNOWN"]).catch("UNKNOWN"),
+	bound: z.enum([...COMPARISON_BOUNDS, "UNKNOWN"]).catch("UNKNOWN"),
+	/** How many rules differ (for the break, how many shifts); 0 on a match. */
+	affected: z.number().int().nonnegative().catch(0),
+	/** The law's public page; https only, as a regulation's source. */
+	sourceUrl: z
+		.url({ protocol: /^https$/ })
+		.nullable()
+		.catch(null),
+	subjectKey: z.string(),
+	decision: decisionSchema.nullable().catch(null),
+	/** The related rules, at most 50; for a `DIFFERS` only those that differ. */
+	rules: z.array(relatedRuleSchema).catch([]),
 });
 
 /**
@@ -144,6 +207,9 @@ const advisorySchema = z.object({
 	newSincePreviousRun: z.boolean(),
 	/** Null when the regulation item no longer exists, or from an API that does not send it yet. */
 	regulation: regulationSchema.nullable().catch(null),
+	/** Sent back to record a decision; null from an API that does not send it yet, which offers none. */
+	subjectKey: z.string().nullable().catch(null),
+	decision: decisionSchema.nullable().catch(null),
 });
 
 /**
@@ -169,6 +235,16 @@ const advisoriesSchema = z.object({
 	industrySet: z.boolean().catch(false),
 	/** Whether research for the company's current profile is waiting or running. */
 	researchInProgress: z.boolean().catch(false),
+	/** Computed now from the company's current rules; empty when its country has no figures, or from an older API. */
+	comparisons: z.array(comparisonSchema).catch([]),
+	/** When the daily check starts, "HH:mm" on `dailyCheckZone`'s clock; null when checks are off, or from an older API. */
+	dailyCheckFrom: z
+		.string()
+		.regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+		.nullable()
+		.catch(null),
+	/** The IANA zone `dailyCheckFrom` is read in, e.g. "Asia/Singapore". */
+	dailyCheckZone: z.string().nullable().catch(null),
 });
 
 export type Advisories = z.infer<typeof advisoriesSchema>;
@@ -176,6 +252,9 @@ export type Advisory = z.infer<typeof advisorySchema>;
 export type AdvisoryRegulation = z.infer<typeof regulationSchema>;
 export type AdvisoryRelatedRule = z.infer<typeof relatedRuleSchema>;
 export type AdvisoryRun = z.infer<typeof advisoryRunSchema>;
+export type AdvisoryComparison = z.infer<typeof comparisonSchema>;
+export type AdvisoryDecision = z.infer<typeof decisionSchema>;
+export type AdvisoryDecisionKind = (typeof ADVISORY_DECISIONS)[number];
 export type AdvisoryType = Advisory["type"];
 export type AdvisoryRunFailure = NonNullable<AdvisoryRun["failure"]>;
 export type AdvisoryCheckResult = NonNullable<
@@ -244,8 +323,23 @@ export const advisoryRunQuery = (
 		retry,
 	});
 
-/** Starts a check of the company's rules against its regulations; the API answers 202 with the pending run. */
-export const startAdvisoryRun = (companyId: string): Promise<AdvisoryRun> =>
-	apiRequest(`${advisoriesPath(companyId)}/runs`, advisoryRunSchema, {
-		method: "POST",
+/** Records a decision on a comparison or an advisory, replacing any on the same subject. */
+export const setAdvisoryDecision = (
+	companyId: string,
+	subjectKey: string,
+	decision: AdvisoryDecisionKind
+): Promise<AdvisoryDecision> =>
+	apiRequest(`${advisoriesPath(companyId)}/decisions`, decisionSchema, {
+		method: "PUT",
+		body: { subjectKey, decision },
 	});
+
+/** Undoes a decision; the API answers 204. */
+export const clearAdvisoryDecision = (
+	companyId: string,
+	decisionId: string
+): Promise<void> =>
+	apiRequestVoid(
+		`${advisoriesPath(companyId)}/decisions/${encodeURIComponent(decisionId)}`,
+		{ method: "DELETE" }
+	);

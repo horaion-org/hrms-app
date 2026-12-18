@@ -8,10 +8,10 @@ import {
 } from "@/features/advisories/api";
 
 /**
- * Follows the company's latest run while it is open, whoever started it
- * (Check now or the daily check): its status is read again every ten
- * seconds, and once it ends the advisories are read again, which shows its
- * advisories or why it failed.
+ * Follows the company's latest run while it is open (checks run by
+ * themselves every day): its status is read again every ten seconds, and
+ * once it ends the advisories are read again, which shows its advisories or
+ * why it failed.
  */
 export const useAdvisoryRunFollow = (
 	companyId: string,

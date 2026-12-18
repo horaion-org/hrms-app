@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { authTestI18n } from "@/features/auth/testingI18n";
 import {
 	AdvisoryCheckPanel,
@@ -11,68 +10,60 @@ import {
 const QUIET: AdvisoryCheckPanelProps["checkLine"] = {
 	result: "NO_CHANGE",
 	checkedOn: "2026-12-17",
-	since: "2026-12-16T12:00:00Z",
 };
 
 const show = (props: Partial<AdvisoryCheckPanelProps> = {}): void => {
 	render(
 		<I18nextProvider i18n={authTestI18n}>
-			<AdvisoryCheckPanel checkLine={QUIET} notice={undefined} {...props} />
+			<AdvisoryCheckPanel
+				checkLine={QUIET}
+				dailyCheckTime="6:00 AM"
+				notice={undefined}
+				{...props}
+			/>
 		</I18nextProvider>
 	);
 };
 
-const checkNow = (
-	changes: Partial<NonNullable<AdvisoryCheckPanelProps["checkNow"]>> = {}
-): NonNullable<AdvisoryCheckPanelProps["checkNow"]> => ({
-	onRun: vi.fn(),
-	starting: false,
-	refusal: undefined,
-	...changes,
-});
-
 describe("AdvisoryCheckPanel", () => {
-	it("words a quiet check with the day of the run it compared with", () => {
+	it("reads when checks run and what the latest found as one line", () => {
 		show();
 		expect(
-			screen.getByText("Checked Dec 17, 2026 · No changes since Dec 16, 2026")
+			screen.getByText("Checked daily from 6:00 AM · Dec 17, no changes")
+		).toBeVisible();
+	});
+
+	it("says only that checks run daily when the API sends no start time", () => {
+		show({ dailyCheckTime: undefined });
+		expect(
+			screen.getByText("Checked daily · Dec 17, no changes")
 		).toBeVisible();
 	});
 
 	it.each([
-		["RUN_STARTED", "Checked Dec 17, 2026 · Changes found, check started"],
-		["RUN_ALREADY_OPEN", "Checked Dec 17, 2026 · Check already running"],
-		["TOO_MANY_RULES", "Checked Dec 17, 2026 · Too many rules to compare"],
-		[
-			"NO_REGULATIONS_TO_COMPARE",
-			"Checked Dec 17, 2026 · No regulations found yet",
-		],
-		["RESEARCH_NOT_DONE", "Checked Dec 17, 2026 · Regulations not ready yet"],
-		["UNKNOWN", "Checked Dec 17, 2026"],
+		["RUN_STARTED", "Dec 17, changes found, check started"],
+		["RUN_ALREADY_OPEN", "Dec 17, check already running"],
+		["TOO_MANY_RULES", "Dec 17, too many rules to compare"],
+		["NO_REGULATIONS_TO_COMPARE", "Dec 17, no regulations found yet"],
+		["RESEARCH_NOT_DONE", "Dec 17, regulations not ready yet"],
+		["UNKNOWN", "Dec 17"],
 	] as const)("words a %s check", (result, line) => {
-		show({ checkLine: { result, checkedOn: "2026-12-17", since: undefined } });
-		expect(screen.getByText(line)).toBeVisible();
+		show({ checkLine: { result, checkedOn: "2026-12-17" } });
+		expect(
+			screen.getByText(`Checked daily from 6:00 AM · ${line}`)
+		).toBeVisible();
 	});
 
 	it("says when nothing has been checked yet", () => {
 		show({ checkLine: undefined });
-		expect(screen.getByText("Not checked yet")).toBeVisible();
+		expect(
+			screen.getByText("Checked daily from 6:00 AM · Not checked yet")
+		).toBeVisible();
 	});
 
-	it("starts a check on Check now", async () => {
-		const user = userEvent.setup();
-		const run = checkNow();
-		show({ checkNow: run });
-
-		await user.click(screen.getByRole("button", { name: "Check now" }));
-
-		expect(run.onRun).toHaveBeenCalledOnce();
-	});
-
-	it("waits while a check is running, and says so", () => {
-		show({ notice: { kind: "running" }, checkNow: checkNow() });
+	it("says a check is running", () => {
+		show({ notice: { kind: "running" } });
 		expect(screen.getByText("Checking your rules…")).toBeVisible();
-		expect(screen.getByRole("button", { name: "Check now" })).toBeDisabled();
 	});
 
 	it.each([
@@ -88,17 +79,8 @@ describe("AdvisoryCheckPanel", () => {
 		expect(screen.getByText(words)).toBeVisible();
 	});
 
-	it("shows why a press was refused", () => {
-		show({ checkNow: checkNow({ refusal: "A check is already running." }) });
-		expect(screen.getByRole("alert")).toHaveTextContent(
-			"A check is already running."
-		);
-	});
-
-	it("offers no Check now without permission to run one", () => {
+	it("offers no button to start a check", () => {
 		show();
-		expect(
-			screen.queryByRole("button", { name: "Check now" })
-		).not.toBeInTheDocument();
+		expect(screen.queryByRole("button")).not.toBeInTheDocument();
 	});
 });

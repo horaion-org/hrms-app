@@ -5,18 +5,29 @@ import {
 } from "@tanstack/react-query";
 import {
 	advisoriesKey,
-	startAdvisoryRun,
-	type AdvisoryRun,
+	clearAdvisoryDecision,
+	setAdvisoryDecision,
+	type AdvisoryDecision,
+	type AdvisoryDecisionKind,
 } from "@/features/advisories/api";
-import { isRunAlreadyOpen } from "@/features/advisories/advisoryRefusal";
+
+/** A decision on one comparison or advisory, named by its `subjectKey`. */
+export type DecisionRequest = {
+	subjectKey: string;
+	decision: AdvisoryDecisionKind;
+};
 
 export type AdvisoryActions = {
-	startRun: UseMutationResult<AdvisoryRun, Error, void>;
+	decide: UseMutationResult<AdvisoryDecision, Error, DecisionRequest>;
+	/** Takes the decision's id. */
+	undo: UseMutationResult<void, Error, string>;
 };
 
 /**
- * Check now. A started check, or one already running, is then followed
- * through the advisories' latest run, so they are read again either way.
+ * Deciding on something to fix, and undoing it. Either reads the
+ * advisories again whether it saved or was refused, since a refusal means
+ * the page is out of date. Checks run by themselves every day; nobody
+ * starts one from the app.
  */
 export const useAdvisoryActions = (companyId: string): AdvisoryActions => {
 	const client = useQueryClient();
@@ -26,13 +37,17 @@ export const useAdvisoryActions = (companyId: string): AdvisoryActions => {
 			exact: true,
 		});
 	return {
-		startRun: useMutation({
-			meta: { successMessage: "advisories.run.started" },
-			mutationFn: () => startAdvisoryRun(companyId),
-			onSuccess: reload,
-			onError: (error) => {
-				if (isRunAlreadyOpen(error)) void reload();
-			},
+		decide: useMutation({
+			meta: { successMessage: "advisories.decisions.saved" },
+			mutationFn: ({ subjectKey, decision }: DecisionRequest) =>
+				setAdvisoryDecision(companyId, subjectKey, decision),
+			onSettled: reload,
+		}),
+		undo: useMutation({
+			meta: { successMessage: "advisories.decisions.undone" },
+			mutationFn: (decisionId: string) =>
+				clearAdvisoryDecision(companyId, decisionId),
+			onSettled: reload,
 		}),
 	};
 };

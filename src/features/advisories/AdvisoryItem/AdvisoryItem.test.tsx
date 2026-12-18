@@ -7,11 +7,9 @@ import { authTestI18n } from "@/features/auth/testingI18n";
 import type { Advisory } from "@/features/advisories/api";
 import { AdvisoryItem } from "@/features/advisories/AdvisoryItem";
 import {
-	ADVISORIES_FIXTURE,
-	WORK_POLICY_RULE,
+	DISCREPANCY_ADVISORY as DISCREPANCY,
+	REST_BETWEEN_SHIFTS_RULE,
 } from "@/features/advisories/fixtures";
-
-const DISCREPANCY = ADVISORIES_FIXTURE.advisories[0]!;
 
 /** Renders the discrepancy, changed as given, and waits for the router to render it. */
 const show = async (changes: Partial<Advisory> = {}): Promise<void> => {
@@ -33,12 +31,12 @@ describe("AdvisoryItem", () => {
 		expect(screen.getByText("New")).toBeVisible();
 		expect(screen.getByText("Act by Jan 31, 2027")).toBeVisible();
 		expect(screen.getByText(DISCREPANCY.headline!)).toBeVisible();
-		expect(screen.getByText("Yours 14 hours · Law 12 hours")).toBeVisible();
+		expect(screen.getByText("Yours 8 hours · Law 11 hours")).toBeVisible();
 	});
 
 	it("shows one figure alone when only the other is unknown", async () => {
 		await show({ yours: null });
-		expect(screen.getByText("Law 12 hours")).toBeVisible();
+		expect(screen.getByText("Law 11 hours")).toBeVisible();
 	});
 
 	it("shows no figure line when neither figure is known", async () => {
@@ -59,10 +57,10 @@ describe("AdvisoryItem", () => {
 	it("shows a chip per related rule, linking to the rule", async () => {
 		await show();
 		expect(
-			screen.getByRole("link", { name: "Work policy · Most hours a day" })
+			screen.getByRole("link", { name: "Work policy · Rest between shifts" })
 		).toHaveAttribute(
 			"href",
-			`/settings?section=scheduling&rule=${WORK_POLICY_RULE.ruleId}`
+			`/settings?section=scheduling&rule=${REST_BETWEEN_SHIFTS_RULE.ruleId}`
 		);
 		expect(screen.getByText("Differs")).toBeVisible();
 	});
@@ -118,7 +116,7 @@ describe("AdvisoryItem", () => {
 			screen.getByText(DISCREPANCY.suggestedAction!, { exact: false })
 		).toBeVisible();
 		expect(
-			screen.getByRole("link", { name: "Open the source: Maximum daily hours" })
+			screen.getByRole("link", { name: "Open the source: Rest between shifts" })
 		).toBeVisible();
 	});
 
@@ -137,7 +135,7 @@ describe("AdvisoryItem", () => {
 		expect(
 			screen.getByText("<img src=x onerror=alert(1)> Limit differs")
 		).toBeVisible();
-		expect(screen.getByText("Yours <b>14</b> · Law 12 hours")).toBeVisible();
+		expect(screen.getByText("Yours <b>14</b> · Law 11 hours")).toBeVisible();
 		expect(screen.queryByRole("img")).not.toBeInTheDocument();
 	});
 });

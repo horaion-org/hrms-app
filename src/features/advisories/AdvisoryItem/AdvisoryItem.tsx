@@ -6,6 +6,10 @@ import { Button } from "@/components/ui/Button";
 import { Disclosure } from "@/components/ui/Disclosure";
 import { NOT_TRACKED, type Advisory } from "@/features/advisories/api";
 import { formatAdvisoryDate } from "@/features/advisories/advisoryScreen";
+import {
+	AdvisoryDecisionActions,
+	type Decide,
+} from "@/features/advisories/AdvisoryDecisionActions";
 import { AdvisoryRuleChip } from "@/features/advisories/AdvisoryRuleChip";
 import { AdvisorySource } from "@/features/advisories/AdvisorySource";
 
@@ -21,6 +25,8 @@ const PRIORITY_TONES = {
 
 export type AdvisoryItemProps = {
 	advisory: Advisory;
+	/** Absent without `advisory:run`; an advisory from an API without `subjectKey` offers none either. */
+	decide?: Decide;
 };
 
 /**
@@ -30,10 +36,13 @@ export type AdvisoryItemProps = {
  * company rule it relates to. With no rule related, it says whether the
  * product tracks such a rule at all, and where one is added when it does.
  * The suggested action and the source wait behind Details, so the list
- * reads at a glance. The model's words are plain text, never markup.
+ * reads at a glance. People who may decide can mark it not applicable or
+ * for later, from a menu at the right end of its top row. The model's words
+ * are plain text, never markup.
  */
 export const AdvisoryItem = ({
 	advisory,
+	decide,
 }: AdvisoryItemProps): FunctionComponent => {
 	const { t, i18n } = useTranslation();
 	const {
@@ -49,6 +58,7 @@ export const AdvisoryItem = ({
 		yours !== null && t("advisories.item.yours", { figure: yours }),
 		law !== null && t("advisories.item.law", { figure: law }),
 	].filter((figure) => figure !== false);
+	const title = advisory.headline ?? advisory.message;
 	return (
 		<div className="flex flex-col gap-2">
 			<div className="flex flex-wrap items-center gap-2">
@@ -67,9 +77,19 @@ export const AdvisoryItem = ({
 						})}
 					</span>
 				)}
+				{/* The decisions menu ends the top row, at its right on every width. */}
+				{decide && advisory.subjectKey !== null && (
+					<div className="ml-auto">
+						<AdvisoryDecisionActions
+							decide={decide}
+							name={title ?? ""}
+							subjectKey={advisory.subjectKey}
+						/>
+					</div>
+				)}
 			</div>
 			<p className="text-sm break-words whitespace-pre-line text-neutral-900">
-				{advisory.headline ?? advisory.message}
+				{title}
 			</p>
 			{figures.length > 0 && (
 				<p className="text-sm break-words text-neutral-800">

@@ -4,19 +4,24 @@ import { envelope, stubApi } from "@/common/testing/stubApi";
 import {
 	advisoriesQuery,
 	advisoryRunQuery,
+	clearAdvisoryDecision,
 	fetchAdvisories,
 	isOpenRun,
-	startAdvisoryRun,
+	setAdvisoryDecision,
 	type Advisories,
 	type Advisory,
 	type AdvisoryRun,
 } from "@/features/advisories/api";
 import {
 	ADVISORIES_FIXTURE,
+	BREAK_COMPARISON,
+	DISCREPANCY_ADVISORY,
 	FAILED_RUN,
+	LATER_DECISION,
 	NOTHING_YET_FIXTURE,
 	PENDING_RUN,
 	SUCCEEDED_RUN,
+	WITH_CARDS_FIXTURE,
 	WORK_POLICY_RULE,
 } from "@/features/advisories/fixtures";
 
@@ -44,18 +49,18 @@ const answer = (changes: Record<string, unknown>): void => {
 	});
 };
 
-/** The fixture's first advisory, changed as given. */
+/** The discrepancy, changed as given. */
 const firstAdvisory = (
 	changes: Record<string, unknown>
 ): Record<string, unknown> => ({
-	...ADVISORIES_FIXTURE.advisories[0],
+	...DISCREPANCY_ADVISORY,
 	...changes,
 });
 
 describe("advisories client", () => {
 	it("reads the advisories as sent", async () => {
-		answer({});
-		expect(await fetchAdvisories("c-1")).toEqual(ADVISORIES_FIXTURE);
+		answer({ advisories: WITH_CARDS_FIXTURE.advisories });
+		expect(await fetchAdvisories("c-1")).toEqual(WITH_CARDS_FIXTURE);
 	});
 
 	it("reads codes a newer API adds as UNKNOWN", async () => {
@@ -85,7 +90,7 @@ describe("advisories client", () => {
 	])(
 		"keeps the advisory but drops a source link that is %s",
 		async (_, sourceUrl) => {
-			const regulation = ADVISORIES_FIXTURE.advisories[0]?.regulation;
+			const regulation = DISCREPANCY_ADVISORY.regulation;
 			answer({
 				advisories: [
 					firstAdvisory({ regulation: { ...regulation, sourceUrl } }),
@@ -95,21 +100,26 @@ describe("advisories client", () => {
 			const read = await fetchAdvisories("c-1");
 
 			expect(read.advisories[0]?.regulation).toMatchObject({
-				title: "Maximum daily hours",
+				title: "Rest between shifts",
 				sourceUrl: null,
 			});
 		}
 	);
 
-	it("reads an answer without the newer fields as no source, no latest run, no industry and no research", async () => {
+	it("reads an answer without the newer fields as no source, no latest run, no industry, no research, no comparisons, no decisions and no daily start", async () => {
 		const older: Partial<Advisories> = { ...ADVISORIES_FIXTURE };
 		delete older.latestRun;
 		delete older.industrySet;
 		delete older.researchInProgress;
+		delete older.comparisons;
+		delete older.dailyCheckFrom;
+		delete older.dailyCheckZone;
 		older.advisories = ADVISORIES_FIXTURE.advisories.map((advisory) => {
-			const withoutSource: Partial<Advisory> = { ...advisory };
-			delete withoutSource.regulation;
-			return withoutSource as Advisory;
+			const withoutNewer: Partial<Advisory> = { ...advisory };
+			delete withoutNewer.regulation;
+			delete withoutNewer.subjectKey;
+			delete withoutNewer.decision;
+			return withoutNewer as Advisory;
 		});
 		stubApi({
 			[`GET ${ADVISORIES}`]: { status: 200, body: envelope(older) },
@@ -120,11 +130,16 @@ describe("advisories client", () => {
 		expect(read.latestRun).toBeNull();
 		expect(read.industrySet).toBe(false);
 		expect(read.researchInProgress).toBe(false);
-		expect(read.advisories.map((advisory) => advisory.regulation)).toEqual([
-			null,
-			null,
-			null,
-		]);
+		expect(read.comparisons).toEqual([]);
+		expect(read.dailyCheckFrom).toBeNull();
+		expect(read.dailyCheckZone).toBeNull();
+		for (const advisory of read.advisories) {
+			expect(advisory).toMatchObject({
+				regulation: null,
+				subjectKey: null,
+				decision: null,
+			});
+		}
 	});
 
 	it("reads an advisory saved before headlines as its message, with no figures and no related rules", async () => {
@@ -199,16 +214,72 @@ describe("advisories client", () => {
 		]);
 	});
 
-	it("starts a run with an empty POST and reads the pending run", async () => {
+	it("reads a comparison's codes a newer API adds as UNKNOWN, and an expired or odd decision as none", async () => {
+		answer({
+			comparisons: [
+				{
+					...BREAK_COMPARISON,
+					key: "MOST_NIGHT_SHIFTS",
+					status: "UNCLEAR",
+					unit: "WEEKS",
+					bound: "EXACTLY",
+					decision: { decision: "LATER" },
+				},
+			],
+		});
+
+		const read = await fetchAdvisories("c-1");
+
+		expect(read.comparisons[0]).toMatchObject({
+			key: "UNKNOWN",
+			status: "UNKNOWN",
+			unit: "UNKNOWN",
+			bound: "UNKNOWN",
+			decision: null,
+		});
+	});
+
+	it("keeps a comparison but drops a law link that is not https", async () => {
+		answer({
+			comparisons: [{ ...BREAK_COMPARISON, sourceUrl: "http://mom.gov.sg" }],
+		});
+
+		const read = await fetchAdvisories("c-1");
+
+		expect(read.comparisons[0]?.sourceUrl).toBeNull();
+	});
+
+	it("reads a daily start that is not a time of day as none", async () => {
+		answer({ dailyCheckFrom: "6am" });
+
+		expect((await fetchAdvisories("c-1")).dailyCheckFrom).toBeNull();
+	});
+
+	it("records a decision with a PUT of the subject and the decision", async () => {
 		const calls = stubApi({
-			[`POST ${ADVISORIES}/runs`]: {
-				status: 202,
-				body: envelope(PENDING_RUN),
+			[`PUT ${ADVISORIES}/decisions`]: {
+				status: 200,
+				body: envelope(LATER_DECISION),
 			},
 		});
 
-		expect(await startAdvisoryRun("c-1")).toEqual(PENDING_RUN);
-		expect(calls[0]).toMatchObject({ method: "POST", body: undefined });
+		expect(
+			await setAdvisoryDecision("c-1", BREAK_COMPARISON.subjectKey, "LATER")
+		).toEqual(LATER_DECISION);
+		expect(calls[0]?.body).toEqual({
+			subjectKey: BREAK_COMPARISON.subjectKey,
+			decision: "LATER",
+		});
+	});
+
+	it("undoes a decision with a DELETE on its id", async () => {
+		const calls = stubApi({
+			[`DELETE ${ADVISORIES}/decisions/dec-1`]: { status: 204 },
+		});
+
+		await clearAdvisoryDecision("c-1", "dec-1");
+
+		expect(calls).toHaveLength(1);
 	});
 });
 
