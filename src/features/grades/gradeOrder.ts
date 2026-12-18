@@ -1,4 +1,4 @@
-import type { Grade } from "@/features/grades/api";
+import type { Grade, MemberGrade } from "@/features/grades/api";
 
 /** The ladder lowest rank first, as it is shown and sent. */
 export const byRank = (grades: ReadonlyArray<Grade>): Array<Grade> =>
@@ -22,3 +22,11 @@ export const movedGradeIds = (
 	ids.splice(to, 0, ...ids.splice(from, 1));
 	return ids;
 };
+
+/** A person's grades, the latest start first, as their history is shown. */
+export const newestFirst = (
+	entries: ReadonlyArray<MemberGrade>
+): Array<MemberGrade> =>
+	[...entries].sort((first, second) =>
+		second.effectiveFrom.localeCompare(first.effectiveFrom)
+	);

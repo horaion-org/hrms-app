@@ -364,6 +364,7 @@ describe("A person's profile", () => {
 				"Department & role information",
 				"Access",
 				"Skills & proficiency (0)",
+				"Grades",
 			]);
 		});
 	});

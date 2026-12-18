@@ -3547,7 +3547,39 @@
 			"toast": {
 				"added": "Grado añadido",
 				"removed": "Grado quitado"
-			}
+			},
+			"title": "Grados",
+			"add": "Añadir grado",
+			"loading": "Cargando…",
+			"failed": "No pudimos cargar los grados.",
+			"empty": "Sin grado registrado.",
+			"grade": "Grado",
+			"from": "Desde",
+			"actions": "Acciones",
+			"remove": "Quitar {{grade}} desde {{date}}",
+			"removeFailed": "El grado no se quitó. Inténtalo de nuevo.",
+			"forbidden": "No tienes permiso para cambiar los grados de esta persona.",
+			"next": "Siguiente: {{code}} desde {{date}}",
+			"stillNeeded": "Aún necesita",
+			"confirmRemove": {
+				"title": "¿Quitar {{grade}} a {{name}}?",
+				"description": "Su grado anterior vuelve a aplicarse desde ese día.",
+				"confirm": "Quitar",
+				"cancel": "Cancelar"
+			},
+			"dialog": {
+				"title": "Añadir grado",
+				"description": "{{name}} lo tiene desde el día elegido.",
+				"grade": "Grado",
+				"gradePlaceholder": "Elige un grado",
+				"gradeRequired": "Elige un grado.",
+				"from": "Desde",
+				"fromRequired": "Elige un día.",
+				"submit": "Añadir grado",
+				"cancel": "Cancelar",
+				"failed": "El grado no se añadió. Inténtalo de nuevo."
+			},
+			"none": "—"
 		}
 	},
 	"numberStepper": {

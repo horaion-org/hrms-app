@@ -69,3 +69,45 @@ export const gradeOrderRefusal = (error: unknown, t: TFunction): string =>
 		stillUpdating: t("organisation.stillUpdatingWrite"),
 		failed: t(`${key}.moveFailed`),
 	}).message ?? t(`${key}.moveFailed`);
+
+/** The fields a refused grade entry can land on. */
+export type MemberGradeField = "gradeId" | "effectiveFrom";
+
+/** A refused grade entry for one person, in the app's words. */
+export const memberGradeRefusal = (
+	error: unknown,
+	t: TFunction
+): Refusal<MemberGradeField> =>
+	mapRefusal<MemberGradeField>(error, {
+		codes: {
+			[codes.memberGradeDateTaken]: {
+				field: "effectiveFrom",
+				message: t(`${key}.refusal.memberGradeDateTaken`),
+			},
+			[codes.notFound]: {
+				field: "gradeId",
+				message: t(`${key}.refusal.notFound`),
+			},
+			[codes.inactive]: {
+				field: "gradeId",
+				message: t(`${key}.refusal.inactive`),
+			},
+		},
+		forbidden: t("people.grades.forbidden"),
+		stillUpdating: t("organisation.stillUpdatingWrite"),
+		failed: t("people.grades.dialog.failed"),
+	});
+
+/** A refused removal of one grade entry, in one sentence. */
+export const memberGradeRemovalRefusal = (
+	error: unknown,
+	t: TFunction
+): string =>
+	mapRefusal(error, {
+		alerts: {
+			[codes.memberGradeNotFound]: t(`${key}.refusal.memberGradeNotFound`),
+		},
+		forbidden: t("people.grades.forbidden"),
+		stillUpdating: t("organisation.stillUpdatingWrite"),
+		failed: t("people.grades.removeFailed"),
+	}).message ?? t("people.grades.removeFailed");

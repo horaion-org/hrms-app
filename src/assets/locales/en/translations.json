@@ -1542,7 +1542,39 @@
 			"toast": {
 				"added": "Grade added",
 				"removed": "Grade removed"
-			}
+			},
+			"title": "Grades",
+			"add": "Add grade",
+			"loading": "Loading…",
+			"failed": "We couldn’t load the grades.",
+			"empty": "No grade recorded.",
+			"grade": "Grade",
+			"from": "From",
+			"actions": "Actions",
+			"remove": "Remove {{grade}} from {{date}}",
+			"removeFailed": "The grade was not removed. Please try again.",
+			"forbidden": "You don’t have permission to change this person’s grades.",
+			"next": "Next: {{code}} from {{date}}",
+			"stillNeeded": "Still needed",
+			"confirmRemove": {
+				"title": "Remove {{grade}} from {{name}}?",
+				"description": "Their grade before it applies again from that day.",
+				"confirm": "Remove",
+				"cancel": "Cancel"
+			},
+			"dialog": {
+				"title": "Add grade",
+				"description": "{{name}} holds it from the day chosen.",
+				"grade": "Grade",
+				"gradePlaceholder": "Choose a grade",
+				"gradeRequired": "Choose a grade.",
+				"from": "From",
+				"fromRequired": "Choose a day.",
+				"submit": "Add grade",
+				"cancel": "Cancel",
+				"failed": "The grade was not added. Please try again."
+			},
+			"none": "—"
 		}
 	},
 	"settings": {
