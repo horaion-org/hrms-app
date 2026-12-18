@@ -47,6 +47,8 @@ const TEAM_PATH = "/api/v1/companies/c-1/shift-preferences";
 const READ = "shift_preference:read";
 const UPDATE = "shift_preference:update";
 const MEMBERS_PATH = "/api/v1/companies/c-1/member-profiles";
+/** Wednesday of the fixtures' week (FIXTURE_WEEK): the week has not passed, so its rows can be edited. */
+const IN_THE_FIXTURE_WEEK = new Date("2026-11-25T09:00:00+08:00");
 
 let app: OpenedApp | undefined;
 
@@ -60,6 +62,7 @@ afterEach(() => {
 	app = undefined;
 	endSession("expired");
 	resetApiClient();
+	vi.useRealTimers();
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
 	localStorage.clear();
@@ -289,6 +292,8 @@ describe("ShiftPreferences", () => {
 	])(
 		"saves a member's day under %s, closing the day, confirming it and showing the new shift on their row",
 		async (_scope, branch, branchSearch) => {
+			// The URL names the fixtures' week, and a week that has ended offers no Edit: today is pinned inside it.
+			vi.useFakeTimers({ toFake: ["Date"], now: IN_THE_FIXTURE_WEEK });
 			const user = userEvent.setup();
 			const savedPage = fixtureTeamPage();
 			savedPage.content[0]!.days[0] = {
