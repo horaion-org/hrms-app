@@ -48,8 +48,8 @@ const useLadderChange = <TVariables, TResult>(
 	return useMutation({
 		mutationFn: change,
 		meta: { successMessage },
-		// Reloaded in the background: the change is done when the API answers.
-		onSuccess: () => {
+		// Reloaded in the background, refused or not: a refused reorder means the ladder changed meanwhile.
+		onSettled: () => {
 			void client.invalidateQueries({ queryKey: ["organisation", companyId] });
 			void client.invalidateQueries({ queryKey: ["people", companyId] });
 		},
