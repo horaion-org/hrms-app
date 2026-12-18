@@ -52,6 +52,26 @@ export const ADVISORY_TYPES = [
 
 export const ADVISORY_PRIORITIES = ["HIGH", "MEDIUM", "LOW"] as const;
 
+/** Where a company rule an advisory relates to lives. */
+export const ADVISORY_RULE_KINDS = [
+	"CONSTRAINT",
+	"SHIFT",
+	"EMPLOYMENT_TERMS",
+] as const;
+
+/** How a company rule stands against the regulation. */
+export const ADVISORY_RULE_RELATIONS = [
+	"DIFFERS",
+	"MATCHES",
+	"RELATED",
+] as const;
+
+/** A constraint's level: the work policy's (`COMPANY`) or a department's own. */
+export const ADVISORY_RULE_LEVELS = ["COMPANY", "DEPARTMENT"] as const;
+
+/** `missingRuleType` when the product has no rule type for the finding. */
+export const NOT_TRACKED = "NOT_TRACKED";
+
 /** One compare run; only what the page shows is read. */
 const advisoryRunSchema = z.object({
 	runId: z.string(),
@@ -81,12 +101,45 @@ const regulationSchema = z.object({
 		.transform((value) => value ?? null),
 });
 
+/**
+ * A company rule an advisory relates to. Its name, level and department are
+ * added by the API after the model answered; the ids are used only to link
+ * to the rule's own screen.
+ */
+const relatedRuleSchema = z.object({
+	kind: z.enum([...ADVISORY_RULE_KINDS, "UNKNOWN"]).catch("UNKNOWN"),
+	ruleId: z.string(),
+	relation: z.enum([...ADVISORY_RULE_RELATIONS, "UNKNOWN"]).catch("UNKNOWN"),
+	/** Null when the rule no longer exists. */
+	name: z.string().nullable().catch(null),
+	/** Set for a constraint only. */
+	level: z.enum(ADVISORY_RULE_LEVELS).nullable().catch(null),
+	/** The department of a department constraint or of a shift. */
+	departmentId: z.string().nullable().catch(null),
+	departmentName: z.string().nullable().catch(null),
+	/** That department's Branch; null without a department, or from an API that does not send it yet. */
+	branchId: z.string().nullable().catch(null),
+});
+
+/**
+ * One advisory. An API that does not send the newer fields yet reads as no
+ * headline, no figures, no missing rule type and no related rules; such an
+ * advisory still has its `message`, which a newer one leaves null.
+ */
 const advisorySchema = z.object({
 	advisoryId: z.string(),
 	type: z.enum([...ADVISORY_TYPES, "UNKNOWN"]).catch("UNKNOWN"),
 	priority: z.enum([...ADVISORY_PRIORITIES, "UNKNOWN"]).catch("UNKNOWN"),
-	message: z.string(),
+	headline: z.string().nullable().catch(null),
+	/** The company's figure with its unit. */
+	yours: z.string().nullable().catch(null),
+	/** The regulation's figure with its unit. */
+	law: z.string().nullable().catch(null),
+	message: z.string().nullable().catch(null),
 	suggestedAction: z.string().nullable(),
+	/** `NOT_TRACKED`, or the constraint type that could hold a rule for this; null when a rule is related. */
+	missingRuleType: z.string().nullable().catch(null),
+	relatedRules: z.array(relatedRuleSchema).catch([]),
 	actBy: z.iso.date().nullable(),
 	newSincePreviousRun: z.boolean(),
 	/** Null when the regulation item no longer exists, or from an API that does not send it yet. */
@@ -98,7 +151,8 @@ const advisorySchema = z.object({
  * the latest run of any status, to follow one in progress or explain a
  * failed one. `latestCheck.message` is the API's English sentence, so it is
  * not read: the page words the check itself. An API that does not send
- * `latestRun` or `industrySet` yet reads as null and false.
+ * `latestRun`, `industrySet` or `researchInProgress` yet reads as null and
+ * false.
  */
 const advisoriesSchema = z.object({
 	run: advisoryRunSchema.nullable(),
@@ -113,11 +167,14 @@ const advisoriesSchema = z.object({
 	latestRun: advisoryRunSchema.nullable().catch(null),
 	/** Whether the company has chosen its industry, without which nothing is compared. */
 	industrySet: z.boolean().catch(false),
+	/** Whether research for the company's current profile is waiting or running. */
+	researchInProgress: z.boolean().catch(false),
 });
 
 export type Advisories = z.infer<typeof advisoriesSchema>;
 export type Advisory = z.infer<typeof advisorySchema>;
 export type AdvisoryRegulation = z.infer<typeof regulationSchema>;
+export type AdvisoryRelatedRule = z.infer<typeof relatedRuleSchema>;
 export type AdvisoryRun = z.infer<typeof advisoryRunSchema>;
 export type AdvisoryType = Advisory["type"];
 export type AdvisoryRunFailure = NonNullable<AdvisoryRun["failure"]>;
@@ -141,7 +198,11 @@ export const advisoriesKey = (
 	companyId: string
 ): readonly ["advisories", string] => ["advisories", companyId] as const;
 
-/** The company's advisories; `allowed` false (no `advisory:read`) asks for nothing. */
+/**
+ * The company's advisories; `allowed` false (no `advisory:read`) asks for
+ * nothing. Read again every thirty seconds while research for the profile is
+ * in progress and the tab is visible, so the page moves on once it ends.
+ */
 export const advisoriesQuery = (
 	companyId: string,
 	allowed = true
@@ -151,6 +212,9 @@ export const advisoriesQuery = (
 		queryFn: allowed
 			? ({ signal }): Promise<Advisories> => fetchAdvisories(companyId, signal)
 			: skipToken,
+		refetchInterval: (query) =>
+			query.state.data?.researchInProgress === true ? 30_000 : false,
+		refetchIntervalInBackground: false,
 		meta: administrativeMeta(companyId),
 		staleTime: 30_000,
 		retry,
