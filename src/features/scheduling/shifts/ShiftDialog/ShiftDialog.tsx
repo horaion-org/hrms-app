@@ -13,12 +13,14 @@ import { TimeSelect } from "@/components/forms/TimeSelect";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Dialog } from "@/components/ui/Dialog";
+import type { BreakLaw } from "@/features/advisories/breakLaw";
 import { UnitNameField } from "@/features/organisation/UnitNameField";
 import { useCreateFormSubmit } from "@/features/organisation/useCreateFormSubmit";
 import {
 	paidShiftHours,
 	shiftMinutes,
 } from "@/features/scheduling/shifts/shiftHours";
+import { BreakLawNote } from "@/features/scheduling/shifts/BreakLawNote";
 import type { ScheduleShift } from "@/features/scheduling/schedules/api";
 import {
 	SetupDepartmentField,
@@ -62,6 +64,12 @@ export type ShiftDialogProps = {
 	department?: SetupDepartment;
 	/** What saving the change reaches, said below the last field. */
 	impactNote?: string;
+	/**
+	 * The law on breaks, for people who may read advisories in a country
+	 * with the figure: a shift longer than its hours with no unpaid break
+	 * gets a note under the break. Never a block: saving still works.
+	 */
+	breakLaw?: BreakLaw;
 	/** The department's active job titles, which the shift's roles are chosen from. */
 	roles: ShiftRoleOptions;
 	/** The groups the department's shifts already belong to; a new one may be created in place. */
@@ -98,6 +106,7 @@ export const ShiftDialog = ({
 	editing,
 	department,
 	impactNote,
+	breakLaw,
 	roles,
 	groups,
 	onSave,
@@ -379,6 +388,12 @@ export const ShiftDialog = ({
 						{...register("unpaidBreakMinutes", { valueAsNumber: true })}
 					/>
 				</FormRow>
+				{breakLaw && shiftIsTimed && (
+					<BreakLawNote
+						breakLaw={breakLaw}
+						shift={{ startTime, endTime, unpaidBreakMinutes }}
+					/>
+				)}
 				<div className="flex flex-col gap-6 sm:flex-row">
 					<FormRow
 						className="sm:flex-1"

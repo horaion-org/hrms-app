@@ -3878,7 +3878,15 @@
 				"departmentsEmpty": "No active department you can add shifts to.",
 				"rolesNeedDepartment": "Choose a department first.",
 				"groupHint": "Shifts in a group are listed together, and a constraint can choose the whole group.",
-				"cancel": "Cancel"
+				"cancel": "Cancel",
+				"breakLaw": {
+					"length_one": "{{count}} hour with no break.",
+					"length_other": "{{count}} hours with no break.",
+					"law_one": "Law: a break by {{count}} hour.",
+					"law_other": "Law: a break by {{count}} hours.",
+					"source": "Source",
+					"sourceLabel": "Source: the law on breaks"
+				}
 			},
 			"types": {
 				"REGULAR": "Regular",

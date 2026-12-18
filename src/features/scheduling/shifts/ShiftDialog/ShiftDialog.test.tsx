@@ -312,12 +312,12 @@ describe("ShiftDialog", () => {
 		expect(screen.getByRole("radio", { name: "Orange" })).toBeChecked();
 		expect(trigger(/Start time/)).toHaveTextContent("09:00");
 		expect(trigger(/Days applied to/)).toHaveTextContent("5 selected");
-		expect(trigger(/Job titles that can work it/)).toHaveTextContent("2 selected");
+		expect(trigger(/Job titles that can work it/)).toHaveTextContent(
+			"2 selected"
+		);
 
 		expect(screen.getByTestId("shift-day-bar").style.left).toBe("37.5%");
-		expect(
-			screen.getByRole("button", { name: "Cancel" })
-		).toBeEnabled();
+		expect(screen.getByRole("button", { name: "Cancel" })).toBeEnabled();
 
 		await user.click(screen.getByRole("button", { name: "Save" }));
 
@@ -451,7 +451,9 @@ describe("ShiftDialog with a Department field", () => {
 		await screen.findByRole("dialog", { name: "Add shift" });
 
 		await pick(user, /Job titles that can work it/, "Front Desk Lead");
-		expect(trigger(/Job titles that can work it/)).toHaveTextContent("Front Desk Lead");
+		expect(trigger(/Job titles that can work it/)).toHaveTextContent(
+			"Front Desk Lead"
+		);
 		await user.click(trigger(/^Department/));
 		await user.click(screen.getByRole("option", { name: /Kitchen/ }));
 
@@ -487,5 +489,85 @@ describe("ShiftDialog with a Department field", () => {
 				"Saving changes this shift for Front Office and new schedules."
 			)
 		).toBeVisible();
+	});
+
+	describe("the note on the law on breaks", () => {
+		const BREAK_LAW = {
+			hours: 6,
+			sourceUrl: "https://www.mom.gov.sg/employment-practices/hours-of-work",
+		};
+
+		it("given_aLongShiftWithNoBreak_when_shown_then_notesTheLawAndStillSaves", async () => {
+			const user = userEvent.setup();
+			const { onSave } = renderDialog({
+				breakLaw: BREAK_LAW,
+				editing: longShift({ unpaidBreakMinutes: 0 }),
+			});
+			await screen.findByRole("dialog", { name: "Edit shift" });
+
+			const note = screen.getByRole("note");
+			expect(note).toHaveTextContent(
+				"12 hours with no break. Law: a break by 6 hours."
+			);
+			expect(
+				screen.getByRole("link", { name: "Source: the law on breaks" })
+			).toHaveAttribute("rel", "noopener noreferrer");
+			await user.click(screen.getByRole("button", { name: "Save" }));
+
+			await waitFor(() => {
+				expect(onSave).toHaveBeenCalledWith(
+					expect.objectContaining({ unpaidBreakMinutes: 0 })
+				);
+			});
+		});
+
+		it("given_aBreak_when_entered_then_theNoteGoes", async () => {
+			const user = userEvent.setup();
+			renderDialog({
+				breakLaw: BREAK_LAW,
+				editing: longShift({ unpaidBreakMinutes: 0 }),
+			});
+			await screen.findByRole("dialog", { name: "Edit shift" });
+
+			const field = screen.getByLabelText("Unpaid break (minutes)");
+			await user.clear(field);
+			await user.type(field, "45");
+
+			expect(screen.queryByText(/with no break/)).not.toBeInTheDocument();
+		});
+
+		it.each([
+			[
+				"a shift exactly as long as the law's hours",
+				{ endTime: "13:00" },
+				BREAK_LAW,
+			],
+			["no law on breaks", {}, undefined],
+		] as const)(
+			"given_%s_when_shown_then_notesNothing",
+			async (_, shift, breakLaw) => {
+				renderDialog({
+					breakLaw,
+					editing: longShift({ unpaidBreakMinutes: 0, ...shift }),
+				});
+				await screen.findByRole("dialog", { name: "Edit shift" });
+
+				expect(screen.queryByText(/with no break/)).not.toBeInTheDocument();
+			}
+		);
+
+		it("given_anOvernightShift_when_shown_then_countsItPastMidnight", async () => {
+			renderDialog({
+				breakLaw: BREAK_LAW,
+				editing: longShift({
+					startTime: "22:00",
+					endTime: "06:00",
+					unpaidBreakMinutes: 0,
+				}),
+			});
+			await screen.findByRole("dialog", { name: "Edit shift" });
+
+			expect(screen.getByText(/8 hours with no break/)).toBeVisible();
+		});
 	});
 });

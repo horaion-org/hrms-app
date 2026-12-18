@@ -5,6 +5,7 @@ import type { DepartmentPath } from "@/common/companyPath";
 import { matchesSearch } from "@/common/matchesSearch";
 import type { FunctionComponent } from "@/common/types";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useBreakLaw } from "@/features/advisories/useBreakLaw";
 import { placeOf } from "@/features/organisation/assignmentTargets";
 import { ListToolbar } from "@/features/organisation/ListToolbar";
 import { constraintsQuery } from "@/features/scheduling/constraints/api";
@@ -201,6 +202,8 @@ export const ShiftsTab = ({
 			? departmentUnitOf(workspace, companyId, DIALOG_KEYS, dialogDepartmentId)
 			: undefined;
 	const roles = useShiftRoleOptions(companyId, dialogUnit);
+	// The law on breaks, read only while the dialog is open, for its note under the break.
+	const breakLaw = useBreakLaw(companyId, dialog !== undefined);
 	const dialogGroups = groupsOf(
 		list.status === "ready"
 			? list.items.filter((shift) => shift.departmentId === dialogDepartmentId)
@@ -317,6 +320,7 @@ export const ShiftsTab = ({
 			{dialog && (
 				<ShiftDialog
 					key={dialog.kind === "edit" ? dialog.shift.shiftId : "add"}
+					breakLaw={breakLaw}
 					editing={dialog.kind === "edit" ? dialog.shift : undefined}
 					groups={dialogGroups}
 					roles={roles}

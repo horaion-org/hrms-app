@@ -46,3 +46,19 @@ export const NoRoles: Story = {
 };
 export const RolesLoading: Story = { args: { roles: { status: "pending" } } };
 export const RolesHidden: Story = { args: { roles: { status: "hidden" } } };
+/** A twelve-hour shift with no unpaid break, past the law's six hours: a note under the break, never a block. */
+export const BreakLawNote: Story = {
+	args: {
+		editing: {
+			...SHIFT_FIXTURES[0]!,
+			startTime: "07:00",
+			endTime: "19:00",
+			unpaidBreakMinutes: 0,
+		},
+		breakLaw: {
+			hours: 6,
+			sourceUrl:
+				"https://www.mom.gov.sg/employment-practices/hours-of-work-overtime-and-rest-days",
+		},
+	},
+};

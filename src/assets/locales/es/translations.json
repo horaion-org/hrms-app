@@ -3678,7 +3678,15 @@
 				"departmentsEmpty": "No hay ningún departamento activo al que puedas añadir turnos.",
 				"rolesNeedDepartment": "Elige primero un departamento.",
 				"groupHint": "Los turnos de un grupo se listan juntos, y una restricción puede elegir el grupo entero.",
-				"cancel": "Cancelar"
+				"cancel": "Cancelar",
+				"breakLaw": {
+					"length_one": "{{count}} hora sin pausa.",
+					"length_other": "{{count}} horas sin pausa.",
+					"law_one": "Ley: una pausa antes de {{count}} hora.",
+					"law_other": "Ley: una pausa antes de {{count}} horas.",
+					"source": "Fuente",
+					"sourceLabel": "Fuente: la ley sobre pausas"
+				}
 			},
 			"types": {
 				"REGULAR": "Regular",
