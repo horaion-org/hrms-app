@@ -38,6 +38,8 @@ const advisoryOf = (advisoryId: string, type: Advisory["type"]): Advisory => ({
 	actBy: null,
 	newSincePreviousRun: false,
 	regulation: null,
+	subjectKey: `ADVISORY:${type}:${advisoryId}:-`,
+	decision: null,
 });
 
 describe("advisoryGroupsOf", () => {
