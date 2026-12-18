@@ -1,17 +1,19 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { withMemoryRouter } from "@/components/utils/MemoryRouterHarness";
 import { AdvisoryItem } from "@/features/advisories/AdvisoryItem";
-import { ADVISORIES_FIXTURE } from "@/features/advisories/fixtures";
+import {
+	DISCREPANCY_ADVISORY as discrepancy,
+	OLDER_FINDING_ADVISORY as awareness,
+	UPCOMING_ADVISORY as upcoming,
+} from "@/features/advisories/fixtures";
 import "@/common/i18n";
-
-const [discrepancy, upcoming, awareness] = ADVISORIES_FIXTURE.advisories;
 
 const meta = {
 	title: "Features/Advisories/AdvisoryItem",
 	component: AdvisoryItem,
 	decorators: [withMemoryRouter],
 	parameters: { layout: "padded" },
-	args: { advisory: discrepancy! },
+	args: { advisory: discrepancy },
 } satisfies Meta<typeof AdvisoryItem>;
 
 export default meta;
@@ -21,16 +23,16 @@ type Story = StoryObj<typeof meta>;
 export const NewDiscrepancy: Story = {};
 
 /** Outside the company's rules; no action, the source alone behind Details. */
-export const UpcomingChange: Story = { args: { advisory: upcoming! } };
+export const UpcomingChange: Story = { args: { advisory: upcoming } };
 
 /** Saved before headlines, so it shows its message; no action and no source: no Details at all. */
-export const ForYourAwareness: Story = { args: { advisory: awareness! } };
+export const ForYourAwareness: Story = { args: { advisory: awareness } };
 
 /** No company rule covers it yet, with a link to the work policy where one is added. */
 export const NoRuleYet: Story = {
 	args: {
 		advisory: {
-			...discrepancy!,
+			...discrepancy,
 			relatedRules: [],
 			missingRuleType: "REST_BETWEEN_SHIFTS",
 		},

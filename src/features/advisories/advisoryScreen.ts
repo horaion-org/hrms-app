@@ -1,6 +1,5 @@
 import type { TFunction } from "i18next";
 import {
-	ADVISORY_TYPES,
 	isOpenRun,
 	NOT_TRACKED,
 	type Advisories,
@@ -12,30 +11,6 @@ import {
 	type AdvisoryRun,
 	type AdvisoryRunFailure,
 } from "@/features/advisories/api";
-
-/** A type the page groups under; an unknown one joins For your awareness. */
-export type AdvisoryGroupType = (typeof ADVISORY_TYPES)[number];
-
-/** One group of the list: a type with its advisories. */
-export type AdvisoryGroup = {
-	type: AdvisoryGroupType;
-	advisories: Array<Advisory>;
-};
-
-const groupTypeOf = (advisory: Advisory): AdvisoryGroupType =>
-	advisory.type === "UNKNOWN" ? "FOR_YOUR_AWARENESS" : advisory.type;
-
-/**
- * The groups shown, in `ADVISORY_TYPES` order, each with its advisories in
- * the API's order (most urgent first); a group with none is left out.
- */
-export const advisoryGroupsOf = (
-	advisories: ReadonlyArray<Advisory>
-): Array<AdvisoryGroup> =>
-	ADVISORY_TYPES.map((type) => ({
-		type,
-		advisories: advisories.filter((advisory) => groupTypeOf(advisory) === type),
-	})).filter((group) => group.advisories.length > 0);
 
 /** What the run notice says: a check in progress, or why the latest one failed. */
 export type RunNotice =

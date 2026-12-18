@@ -7003,11 +7003,6 @@
 				"RELATED": "Relacionada"
 			}
 		},
-		"groups": {
-			"DISCREPANCY": "Discrepancias",
-			"UPCOMING_CHANGE": "Próximos cambios",
-			"FOR_YOUR_AWARENESS": "Para tu información"
-		},
 		"check": {
 			"NO_CHANGE": "Revisado el {{date}} · Sin cambios desde el {{since}}",
 			"RUN_STARTED": "Revisado el {{date}} · Hay cambios, revisión iniciada",

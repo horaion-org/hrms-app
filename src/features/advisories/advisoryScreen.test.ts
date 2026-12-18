@@ -9,7 +9,6 @@ import {
 	type AdvisoryRelatedRule,
 } from "@/features/advisories/api";
 import {
-	advisoryGroupsOf,
 	advisorySectionsOf,
 	checkLineOf,
 	comingUpDateOf,
@@ -66,36 +65,6 @@ const advisoryOf = (advisoryId: string, type: Advisory["type"]): Advisory => ({
 
 /** The app's English, so a test reads the words a person sees. */
 const english = authTestI18n.t.bind(authTestI18n) as unknown as TFunction;
-
-describe("advisoryGroupsOf", () => {
-	it("groups by type in the page's order, keeping the API's order inside a group", () => {
-		const groups = advisoryGroupsOf([
-			advisoryOf("a", "FOR_YOUR_AWARENESS"),
-			advisoryOf("b", "DISCREPANCY"),
-			advisoryOf("c", "DISCREPANCY"),
-		]);
-
-		expect(
-			groups.map((group) => [
-				group.type,
-				group.advisories.map((advisory) => advisory.advisoryId),
-			])
-		).toEqual([
-			["DISCREPANCY", ["b", "c"]],
-			["FOR_YOUR_AWARENESS", ["a"]],
-		]);
-	});
-
-	it("puts a type a newer API adds under For your awareness", () => {
-		expect(advisoryGroupsOf([advisoryOf("a", "UNKNOWN")])).toEqual([
-			{ type: "FOR_YOUR_AWARENESS", advisories: [advisoryOf("a", "UNKNOWN")] },
-		]);
-	});
-
-	it("lists no group when there are no advisories", () => {
-		expect(advisoryGroupsOf([])).toEqual([]);
-	});
-});
 
 describe("runNoticeOf", () => {
 	it.each([
