@@ -37,6 +37,7 @@ export const PERMISSION_AREAS = [
 		],
 	},
 	{ area: "reports", resources: ["report"] },
+	{ area: "advisories", resources: ["advisory"] },
 	{ area: "settingsCompany", resources: ["company"] },
 	{ area: "settingsEmployment", resources: ["employment_terms"] },
 	{ area: "settingsWorkPolicy", resources: ["scheduling_policy"] },

@@ -10,6 +10,7 @@ import {
 } from "@/features/organisation/permissionAreas";
 import { SCHEDULING_KEYS } from "@/features/scheduling/schedulingSearch";
 import {
+	ADVISORY_READ_KEYS,
 	AVAILABILITY_READ_KEYS,
 	LEAVE_READ_KEYS,
 	MEMBER_EVENT_READ_KEYS,
@@ -33,6 +34,7 @@ describe("the role editor's areas", () => {
 			"people",
 			"organisation",
 			"reports",
+			"advisories",
 			"settingsCompany",
 			"settingsEmployment",
 			"settingsWorkPolicy",
@@ -64,6 +66,7 @@ describe("the role editor's areas", () => {
 			["people", PEOPLE_READ_KEYS],
 			["organisation", ORGANISATION_READ_KEYS],
 			["reports", REPORT_READ_KEYS],
+			["advisories", ADVISORY_READ_KEYS],
 		];
 		for (const [area, keys] of gates)
 			for (const key of keys) expect([key, areaOf(key)]).toEqual([key, area]);

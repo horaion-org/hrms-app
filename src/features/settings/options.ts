@@ -33,27 +33,19 @@ export const DATE_FORMAT_OPTIONS = [
 	},
 ] as const;
 
-/** ISO 3166-1 alpha-2 country codes. */
-export const COUNTRY_OPTIONS = [
-	{ value: "SG", labelKey: "settings.general.countries.sg" },
-] as const;
-
 type ValueOf<T extends ReadonlyArray<{ value: string }>> = T[number]["value"];
 
 export type Language = ValueOf<typeof LANGUAGE_OPTIONS>;
 export type TimeZone = ValueOf<typeof TIME_ZONE_OPTIONS>;
 export type DateFormat = ValueOf<typeof DATE_FORMAT_OPTIONS>;
-export type Country = ValueOf<typeof COUNTRY_OPTIONS>;
 
 /** What a workspace starts with until settings can be saved. */
 export const DEFAULT_PREFERENCES = {
 	defaultLanguage: "en",
 	timeZone: "Asia/Singapore",
 	dateFormat: "DD MM YYYY",
-	country: "SG",
 } as const satisfies {
 	defaultLanguage: Language;
 	timeZone: TimeZone;
 	dateFormat: DateFormat;
-	country: Country;
 };

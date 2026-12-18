@@ -26,7 +26,8 @@ describe("permissions new to a role since it was last saved", () => {
 	});
 
 	it("leave out a key that arrived on the day of the save", () => {
-		expect(newSinceReview([], "2026-11-19T00:30:00Z", "COMPANY")).toEqual([]);
+		// 2026-12-17 is the newest day in the catalogue (advisory:read and advisory:run).
+		expect(newSinceReview([], "2026-12-17T00:30:00Z", "COMPANY")).toEqual([]);
 	});
 
 	it("leave out keys a local role may not hold", () => {

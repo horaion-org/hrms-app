@@ -1,0 +1,163 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { configureApiClient, resetApiClient } from "@/common/api-client";
+import { envelope, stubApi } from "@/common/testing/stubApi";
+import {
+	advisoryRunQuery,
+	fetchAdvisories,
+	isOpenRun,
+	startAdvisoryRun,
+	type Advisories,
+	type Advisory,
+	type AdvisoryRun,
+} from "@/features/advisories/api";
+import {
+	ADVISORIES_FIXTURE,
+	FAILED_RUN,
+	PENDING_RUN,
+	SUCCEEDED_RUN,
+} from "@/features/advisories/fixtures";
+
+const ADVISORIES = "/api/v1/companies/c-1/advisories";
+
+beforeEach(() => {
+	configureApiClient({
+		accessToken: () => Promise.resolve("test-pass"),
+		renew: () => Promise.resolve({ kind: "expired" }),
+		onUnauthenticated: () => {},
+	});
+});
+afterEach(() => {
+	resetApiClient();
+	vi.unstubAllGlobals();
+});
+
+/** Answers the advisories with the fixture, changed as given. */
+const answer = (changes: Record<string, unknown>): void => {
+	stubApi({
+		[`GET ${ADVISORIES}`]: {
+			status: 200,
+			body: envelope({ ...ADVISORIES_FIXTURE, ...changes }),
+		},
+	});
+};
+
+/** The fixture's first advisory, changed as given. */
+const firstAdvisory = (
+	changes: Record<string, unknown>
+): Record<string, unknown> => ({
+	...ADVISORIES_FIXTURE.advisories[0],
+	...changes,
+});
+
+describe("advisories client", () => {
+	it("reads the advisories as sent", async () => {
+		answer({});
+		expect(await fetchAdvisories("c-1")).toEqual(ADVISORIES_FIXTURE);
+	});
+
+	it("reads codes a newer API adds as UNKNOWN", async () => {
+		answer({
+			advisories: [firstAdvisory({ type: "NEW_KIND", priority: "URGENT" })],
+			latestCheck: { checkedOn: "2026-12-17", result: "SKIPPED" },
+			latestRun: { ...FAILED_RUN, status: "CANCELLED", failure: "QUOTA" },
+		});
+
+		const read = await fetchAdvisories("c-1");
+
+		expect(read.advisories[0]).toMatchObject({
+			type: "UNKNOWN",
+			priority: "UNKNOWN",
+		});
+		expect(read.latestCheck?.result).toBe("UNKNOWN");
+		expect(read.latestRun).toMatchObject({
+			status: "UNKNOWN",
+			failure: "UNKNOWN",
+		});
+	});
+
+	it.each([
+		["a script", "javascript:alert(1)"],
+		["plain http", "http://www.mom.gov.sg/hours"],
+		["no address", "not a link"],
+	])(
+		"keeps the advisory but drops a source link that is %s",
+		async (_, sourceUrl) => {
+			const regulation = ADVISORIES_FIXTURE.advisories[0]?.regulation;
+			answer({
+				advisories: [
+					firstAdvisory({ regulation: { ...regulation, sourceUrl } }),
+				],
+			});
+
+			const read = await fetchAdvisories("c-1");
+
+			expect(read.advisories[0]?.regulation).toMatchObject({
+				title: "Maximum daily hours",
+				sourceUrl: null,
+			});
+		}
+	);
+
+	it("reads an answer without the newer fields as no source, no latest run and no industry", async () => {
+		const older: Partial<Advisories> = { ...ADVISORIES_FIXTURE };
+		delete older.latestRun;
+		delete older.industrySet;
+		older.advisories = ADVISORIES_FIXTURE.advisories.map((advisory) => {
+			const withoutSource: Partial<Advisory> = { ...advisory };
+			delete withoutSource.regulation;
+			return withoutSource as Advisory;
+		});
+		stubApi({
+			[`GET ${ADVISORIES}`]: { status: 200, body: envelope(older) },
+		});
+
+		const read = await fetchAdvisories("c-1");
+
+		expect(read.latestRun).toBeNull();
+		expect(read.industrySet).toBe(false);
+		expect(read.advisories.map((advisory) => advisory.regulation)).toEqual([
+			null,
+			null,
+			null,
+		]);
+	});
+
+	it("starts a run with an empty POST and reads the pending run", async () => {
+		const calls = stubApi({
+			[`POST ${ADVISORIES}/runs`]: {
+				status: 202,
+				body: envelope(PENDING_RUN),
+			},
+		});
+
+		expect(await startAdvisoryRun("c-1")).toEqual(PENDING_RUN);
+		expect(calls[0]).toMatchObject({ method: "POST", body: undefined });
+	});
+});
+
+describe("isOpenRun", () => {
+	it("is open while pending or running, and not once ended or absent", () => {
+		expect(isOpenRun(PENDING_RUN)).toBe(true);
+		expect(isOpenRun({ ...PENDING_RUN, status: "RUNNING" })).toBe(true);
+		expect(isOpenRun(SUCCEEDED_RUN)).toBe(false);
+		expect(isOpenRun(FAILED_RUN)).toBe(false);
+		expect(isOpenRun(null)).toBe(false);
+	});
+});
+
+describe("advisoryRunQuery", () => {
+	it("reads a run again every ten seconds while it is open, and stops once it ended", () => {
+		const { refetchInterval } = advisoryRunQuery("c-1", "run-2", true);
+		const intervalFor = (data: AdvisoryRun): unknown =>
+			typeof refetchInterval === "function"
+				? refetchInterval({ state: { data } } as unknown as Parameters<
+						typeof refetchInterval
+					>[0])
+				: refetchInterval;
+
+		expect(intervalFor(PENDING_RUN)).toBe(10_000);
+		expect(intervalFor({ ...PENDING_RUN, status: "RUNNING" })).toBe(10_000);
+		expect(intervalFor(SUCCEEDED_RUN)).toBe(false);
+		expect(intervalFor(FAILED_RUN)).toBe(false);
+	});
+});

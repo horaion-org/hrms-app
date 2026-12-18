@@ -22,6 +22,7 @@ import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated._a
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated._app.index'
 import { Route as AuthenticatedAppSplatRouteImport } from './routes/_authenticated._app.$'
 import { Route as AuthenticatedAppActivityRouteImport } from './routes/_authenticated._app.activity'
+import { Route as AuthenticatedAppAdvisoriesRouteImport } from './routes/_authenticated._app.advisories'
 import { Route as AuthenticatedAppAvailabilityRouteImport } from './routes/_authenticated._app.availability'
 import { Route as AuthenticatedAppForbiddenRouteImport } from './routes/_authenticated._app.forbidden'
 import { Route as AuthenticatedAppInsightsRouteImport } from './routes/_authenticated._app.insights'
@@ -120,6 +121,12 @@ const AuthenticatedAppActivityRoute =
   AuthenticatedAppActivityRouteImport.update({
     id: '/activity',
     path: '/activity',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppAdvisoriesRoute =
+  AuthenticatedAppAdvisoriesRouteImport.update({
+    id: '/advisories',
+    path: '/advisories',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
 const AuthenticatedAppAvailabilityRoute =
@@ -342,6 +349,7 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof SignUpRoute
   '/$': typeof AuthenticatedAppSplatRoute
   '/activity': typeof AuthenticatedAppActivityRoute
+  '/advisories': typeof AuthenticatedAppAdvisoriesRoute
   '/availability': typeof AuthenticatedAppAvailabilityRoute
   '/forbidden': typeof AuthenticatedAppForbiddenRoute
   '/insights': typeof AuthenticatedAppInsightsRoute
@@ -390,6 +398,7 @@ export interface FileRoutesByTo {
   '/sign-up': typeof SignUpRoute
   '/$': typeof AuthenticatedAppSplatRoute
   '/activity': typeof AuthenticatedAppActivityRoute
+  '/advisories': typeof AuthenticatedAppAdvisoriesRoute
   '/availability': typeof AuthenticatedAppAvailabilityRoute
   '/forbidden': typeof AuthenticatedAppForbiddenRoute
   '/insights': typeof AuthenticatedAppInsightsRoute
@@ -440,6 +449,7 @@ export interface FileRoutesById {
   '/_authenticated/_app': typeof AuthenticatedAppRouteWithChildren
   '/_authenticated/_app/$': typeof AuthenticatedAppSplatRoute
   '/_authenticated/_app/activity': typeof AuthenticatedAppActivityRoute
+  '/_authenticated/_app/advisories': typeof AuthenticatedAppAdvisoriesRoute
   '/_authenticated/_app/availability': typeof AuthenticatedAppAvailabilityRoute
   '/_authenticated/_app/forbidden': typeof AuthenticatedAppForbiddenRoute
   '/_authenticated/_app/insights': typeof AuthenticatedAppInsightsRoute
@@ -491,6 +501,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/$'
     | '/activity'
+    | '/advisories'
     | '/availability'
     | '/forbidden'
     | '/insights'
@@ -539,6 +550,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/$'
     | '/activity'
+    | '/advisories'
     | '/availability'
     | '/forbidden'
     | '/insights'
@@ -588,6 +600,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_app'
     | '/_authenticated/_app/$'
     | '/_authenticated/_app/activity'
+    | '/_authenticated/_app/advisories'
     | '/_authenticated/_app/availability'
     | '/_authenticated/_app/forbidden'
     | '/_authenticated/_app/insights'
@@ -729,6 +742,13 @@ declare module '@tanstack/react-router' {
       path: '/activity'
       fullPath: '/activity'
       preLoaderRoute: typeof AuthenticatedAppActivityRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/_app/advisories': {
+      id: '/_authenticated/_app/advisories'
+      path: '/advisories'
+      fullPath: '/advisories'
+      preLoaderRoute: typeof AuthenticatedAppAdvisoriesRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/_app/availability': {
@@ -982,6 +1002,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAppRouteChildren {
   AuthenticatedAppSplatRoute: typeof AuthenticatedAppSplatRoute
   AuthenticatedAppActivityRoute: typeof AuthenticatedAppActivityRoute
+  AuthenticatedAppAdvisoriesRoute: typeof AuthenticatedAppAdvisoriesRoute
   AuthenticatedAppAvailabilityRoute: typeof AuthenticatedAppAvailabilityRoute
   AuthenticatedAppForbiddenRoute: typeof AuthenticatedAppForbiddenRoute
   AuthenticatedAppInsightsRoute: typeof AuthenticatedAppInsightsRoute
@@ -1023,6 +1044,7 @@ interface AuthenticatedAppRouteChildren {
 const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppSplatRoute: AuthenticatedAppSplatRoute,
   AuthenticatedAppActivityRoute: AuthenticatedAppActivityRoute,
+  AuthenticatedAppAdvisoriesRoute: AuthenticatedAppAdvisoriesRoute,
   AuthenticatedAppAvailabilityRoute: AuthenticatedAppAvailabilityRoute,
   AuthenticatedAppForbiddenRoute: AuthenticatedAppForbiddenRoute,
   AuthenticatedAppInsightsRoute: AuthenticatedAppInsightsRoute,

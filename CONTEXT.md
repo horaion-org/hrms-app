@@ -16,6 +16,14 @@ _Avoid_: Subdomain, company address, URL, slug
 A self-contained area of the product that serves one HR concern, reached from the main navigation. The modules are Dashboard, Scheduling, Leave, People, and Organisation.
 _Avoid_: Section, area, page, workspace
 
+**Company profile**:
+The country, industry and business type a Company sets under Settings › Company profile, which decide the regulations its Advisories compare with. The industry and business type are chosen from closed lists, and a business type belongs to one industry.
+_Avoid_: Company details, company settings
+
+**Advisory**:
+One finding of an AI check of a Company's rules against the regulations for its Company profile: a discrepancy, an upcoming change, or something to be aware of, resting on one regulation and its source. Guidance, never legal advice.
+_Avoid_: Alert, warning, compliance issue
+
 ## Organisation
 
 **Branch**:

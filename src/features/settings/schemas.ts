@@ -2,7 +2,6 @@ import type { TFunction } from "i18next";
 import { z } from "zod";
 import { NAME_LIMITS, nameSchema } from "@/features/organisation/nameSchema";
 import {
-	COUNTRY_OPTIONS,
 	DATE_FORMAT_OPTIONS,
 	LANGUAGE_OPTIONS,
 	TIME_ZONE_OPTIONS,
@@ -24,7 +23,6 @@ export const generalSettingsSchema = (
 	defaultLanguage: OptionEnum<typeof LANGUAGE_OPTIONS>;
 	timeZone: OptionEnum<typeof TIME_ZONE_OPTIONS>;
 	dateFormat: OptionEnum<typeof DATE_FORMAT_OPTIONS>;
-	country: OptionEnum<typeof COUNTRY_OPTIONS>;
 }> =>
 	z.object({
 		// The company name follows the API's unit-name rule, like Branch names.
@@ -36,7 +34,6 @@ export const generalSettingsSchema = (
 		defaultLanguage: z.enum(valuesOf(LANGUAGE_OPTIONS)),
 		timeZone: z.enum(valuesOf(TIME_ZONE_OPTIONS)),
 		dateFormat: z.enum(valuesOf(DATE_FORMAT_OPTIONS)),
-		country: z.enum(valuesOf(COUNTRY_OPTIONS)),
 	});
 
 export type GeneralSettingsValues = z.infer<

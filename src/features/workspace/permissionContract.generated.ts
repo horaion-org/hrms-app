@@ -3,7 +3,7 @@
 
 /** SHA-256 of the contract file this module was generated from. */
 export const PERMISSION_CONTRACT_SHA256 =
-	"cc09b1615bee15eadf02c1babfa566d0a1b7e2ae1f798a735760a782730eed38";
+	"6f2107326266a04bc517142c5e5563d3cd8d91dd6ab4c28e6a73dc66a4e5d0c4";
 
 /** The places a permission can be assigned at, widest first. */
 export const ASSIGNABLE_SCOPES = ["COMPANY", "BRANCH", "DEPARTMENT"] as const;
@@ -786,6 +786,28 @@ export const PERMISSION_DEFINITIONS = [
 		systemRolesOnly: false,
 	},
 	{
+		key: "advisory:read",
+		resource: "advisory",
+		action: "read",
+		module: "company_settings",
+		assignableScopes: ["COMPANY"],
+		prerequisites: [],
+		since: "2026-12-17",
+		worksWith: [],
+		systemRolesOnly: false,
+	},
+	{
+		key: "advisory:run",
+		resource: "advisory",
+		action: "run",
+		module: "company_settings",
+		assignableScopes: ["COMPANY"],
+		prerequisites: ["advisory:read"],
+		since: "2026-12-17",
+		worksWith: [],
+		systemRolesOnly: false,
+	},
+	{
 		key: "approval_flow:read",
 		resource: "approval_flow",
 		action: "read",
@@ -991,6 +1013,8 @@ export const PERMISSION_KEYS = [
 	"constraint:delete",
 	"scheduling_policy:read",
 	"scheduling_policy:update",
+	"advisory:read",
+	"advisory:run",
 	"approval_flow:read",
 	"approval_flow:manage",
 	"approval:read",
@@ -1075,6 +1099,8 @@ export const ROLE_TEMPLATES = [
 			"constraint:delete",
 			"scheduling_policy:read",
 			"scheduling_policy:update",
+			"advisory:read",
+			"advisory:run",
 			"approval_flow:read",
 			"approval_flow:manage",
 			"approval:read",

@@ -6,6 +6,7 @@ import type { FunctionComponent } from "@/common/types";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeftIcon } from "@/components/ui/Icon";
 import { ApprovalsSettings } from "@/features/settings/ApprovalsSettings";
+import { CompanyProfileForm } from "@/features/settings/CompanyProfileForm";
 import { dataItemsFor } from "@/features/settings/dataAccess";
 import { DataSettings } from "@/features/settings/DataSettings";
 import { EmploymentTermsSettings } from "@/features/settings/EmploymentTermsSettings";
@@ -15,6 +16,7 @@ import { LeaveTypesSettings } from "@/features/settings/LeaveTypesSettings";
 import { PlanSettings } from "@/features/settings/PlanSettings";
 import { SchedulingPolicySettings } from "@/features/settings/SchedulingPolicySettings";
 import { SettingsNav } from "@/features/settings/SettingsNav";
+import { useCompanyProfile } from "@/features/settings/useCompanyProfile";
 import { useGeneralSettings } from "@/features/settings/useGeneralSettings";
 import {
 	selectedSection,
@@ -26,6 +28,7 @@ import {
 	sectionForAccess,
 } from "@/features/settings/settingsAccess";
 import { useRenameWorkspace } from "@/features/settings/useRenameWorkspace";
+import { useSaveCompanyProfile } from "@/features/settings/useSaveCompanyProfile";
 import { COMPANY_SCOPE } from "@/features/workspace/scopes";
 import { useAccess } from "@/features/workspace/useAccess";
 
@@ -47,6 +50,8 @@ export const Settings = (): FunctionComponent => {
 	const general = useGeneralSettings(companyId);
 	const access = useAccess();
 	const renameWorkspace = useRenameWorkspace(companyId);
+	const profile = useCompanyProfile(companyId);
+	const saveProfile = useSaveCompanyProfile(companyId);
 	const navigate = route.useNavigate();
 	const search = route.useSearch();
 	const dataItems = dataItemsFor(access);
@@ -96,6 +101,30 @@ export const Settings = (): FunctionComponent => {
 						)}
 					</div>
 				);
+			case "profile":
+				return (
+					<div className="flex flex-1 flex-col">
+						{headingOf(section)}
+						{profile.status === "error" && (
+							<p className="mt-8 text-sm text-error-700" role="alert">
+								{t("settings.profile.failed")}
+							</p>
+						)}
+						{profile.status === "hidden" && (
+							<p className="mt-8 text-sm text-neutral-700">
+								{t("settings.profile.hidden")}
+							</p>
+						)}
+						{profile.status === "ready" && (
+							<CompanyProfileForm
+								canEdit={access.can("company:update", COMPANY_SCOPE)}
+								className="mt-8 flex-1"
+								defaultValues={profile.profile}
+								onSave={saveProfile.mutateAsync}
+							/>
+						)}
+					</div>
+				);
 			case "notifications":
 				return (
 					<>
@@ -111,7 +140,10 @@ export const Settings = (): FunctionComponent => {
 						companyId={companyId}
 						openTermsId={search.terms}
 						onTermsClosed={() => {
-							void navigate({ search: { section: "employment" }, replace: true });
+							void navigate({
+								search: { section: "employment" },
+								replace: true,
+							});
 						}}
 					/>
 				);
@@ -119,14 +151,19 @@ export const Settings = (): FunctionComponent => {
 				return <SchedulingPolicySettings companyId={companyId} />;
 			case "roster-approvals":
 				return (
-					<ApprovalsSettings {...approvalsProps} subject="SCHEDULE_PUBLICATION" />
+					<ApprovalsSettings
+						{...approvalsProps}
+						subject="SCHEDULE_PUBLICATION"
+					/>
 				);
 			case "leave-types":
 				return <LeaveTypesSettings companyId={companyId} />;
 			case "leave-durations":
 				return <LeaveDurationsSettings companyId={companyId} />;
 			case "leave-approvals":
-				return <ApprovalsSettings {...approvalsProps} subject="LEAVE_REQUEST" />;
+				return (
+					<ApprovalsSettings {...approvalsProps} subject="LEAVE_REQUEST" />
+				);
 			case "data":
 				return <DataSettings companyId={companyId} items={dataItems} />;
 			case "plan":

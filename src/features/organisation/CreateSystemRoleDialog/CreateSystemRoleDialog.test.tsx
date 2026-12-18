@@ -172,7 +172,7 @@ describe("create access role through the Access roles page", () => {
 		await chooseType(dialog, "Across the whole company");
 		const list = within(dialog).getByRole("group", { name: "Permissions" });
 		// One level per menu area, Settings' included.
-		expect(levelSelects(list)).toHaveLength(14);
+		expect(levelSelects(list)).toHaveLength(15);
 		for (const item of levelSelects(list)) expect(item).toBeEnabled();
 		expect(
 			within(dialog).getByText("Choose at least 1 permission.")

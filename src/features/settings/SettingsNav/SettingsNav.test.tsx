@@ -19,6 +19,7 @@ afterEach(() => {
 });
 
 const EVERYTHING = visibleGroups({
+	profile: true,
 	employment: true,
 	scheduling: true,
 	"roster-approvals": true,
@@ -64,9 +65,10 @@ describe("SettingsNav", () => {
 		expect(
 			within(nav).getByRole("link", { name: "Leave durations" })
 		).toHaveAttribute("href", "/settings?section=leave-durations");
-		expect(
-			within(nav).getByRole("link", { name: "General" })
-		).toHaveAttribute("href", "/settings?section=general");
+		expect(within(nav).getByRole("link", { name: "General" })).toHaveAttribute(
+			"href",
+			"/settings?section=general"
+		);
 		expect(
 			within(nav).getByRole("link", { name: "Access roles" })
 		).toHaveAttribute("href", "/settings/access-roles");

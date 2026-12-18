@@ -24,6 +24,7 @@ const KNOWN = [
 	"MEMBER_IMPORT_FINISHED",
 	"COVER_OFFER_SENT",
 	"COVER_OFFER_ANSWERED",
+	"NEW_ADVISORIES",
 ];
 
 describe("describeNotificationType", () => {
@@ -160,6 +161,19 @@ describe("notificationTarget", () => {
 			kind: "leave",
 			requestId: "leave-1",
 			memberId: "member-1",
+		});
+	});
+
+	it("opens the advisories page for new advisories, which carry no id", () => {
+		expect(
+			notificationTarget(
+				{ ...scheduleReady, type: "NEW_ADVISORIES", scheduleId: null },
+				"PERSONAL"
+			)
+		).toEqual({ kind: "advisories" });
+		expect(describeNotificationType("NEW_ADVISORIES")).toMatchObject({
+			category: "advisories",
+			tone: "info",
 		});
 	});
 

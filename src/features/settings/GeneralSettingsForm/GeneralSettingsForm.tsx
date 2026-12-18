@@ -10,7 +10,6 @@ import { Select } from "@/components/forms/Select";
 import { Button } from "@/components/ui/Button";
 import { CrossIcon, SaveIcon } from "@/components/ui/Icon";
 import {
-	COUNTRY_OPTIONS,
 	DATE_FORMAT_OPTIONS,
 	LANGUAGE_OPTIONS,
 	TIME_ZONE_OPTIONS,
@@ -48,11 +47,6 @@ const SELECT_FIELDS = [
 		name: "dateFormat",
 		labelKey: "settings.general.dateFormat",
 		options: DATE_FORMAT_OPTIONS,
-	},
-	{
-		name: "country",
-		labelKey: "settings.general.country",
-		options: COUNTRY_OPTIONS,
 	},
 ] as const;
 

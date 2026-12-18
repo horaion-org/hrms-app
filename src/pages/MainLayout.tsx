@@ -11,6 +11,8 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Sidebar, SidebarItem } from "@/components/layout/Sidebar";
 import { Button } from "@/components/ui/Button";
 import {
+	AlertFilledIcon,
+	AlertIcon,
 	ArrowRightIcon,
 	ChevronLeftIcon,
 	ChevronRightIcon,
@@ -38,6 +40,7 @@ import { useAvailabilityViews } from "@/features/availability/useAvailability";
 import { useLeaveViews } from "@/features/leave/useLeaveRequests";
 import { SCHEDULING_KEYS } from "@/features/scheduling/schedulingSearch";
 import {
+	ADVISORY_READ_KEYS,
 	ORGANISATION_READ_KEYS,
 	PEOPLE_READ_KEYS,
 	REPORT_READ_KEYS,
@@ -270,7 +273,7 @@ export const MainLayout = (): FunctionComponent => {
 					)}
 					{/* Timesheet goes here, between Availability and Reports, once its page exists. */}
 					{/* Reports has a key of its own, so it is offered where that is held, at any scope. It comes
-					    last: a place to look back, not a daily task. */}
+					    after the daily tasks: a place to look back. Advisories follow it: held company-wide only. */}
 					<Can anyOf={REPORT_READ_KEYS} at="anywhere">
 						<SidebarItem
 							activeIcon={TableIcon}
@@ -278,6 +281,15 @@ export const MainLayout = (): FunctionComponent => {
 							icon={TableIcon}
 							label={t("shell.navigation.reports")}
 							to="/reports"
+						/>
+					</Can>
+					<Can anyOf={ADVISORY_READ_KEYS} at="anywhere">
+						<SidebarItem
+							activeIcon={AlertFilledIcon}
+							collapsed={collapsed}
+							icon={AlertIcon}
+							label={t("shell.navigation.advisories")}
+							to="/advisories"
 						/>
 					</Can>
 				</Sidebar>

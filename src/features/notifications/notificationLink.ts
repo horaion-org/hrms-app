@@ -24,15 +24,16 @@ export type NotificationLink =
 	| {
 			to: "/settings";
 			search: { section: "leave-approvals" };
-	  };
+	  }
+	| { to: "/advisories" };
 
 /**
  * The page a notification target opens: the leave request on `/leave`, the
  * schedule's roster on the scheduling page (a day to decide opens its week
  * with the Issues list beside it, an approval with its trail), a
  * rostered member's own view of that roster (with an offer's card when
- * it is about one), the people import's result under Settings › Data, or
- * the leave approval flows under Settings › Leave approvals.
+ * it is about one), the people import's result under Settings › Data, the
+ * leave approval flows under Settings › Leave approvals, or the advisories.
  */
 export const notificationLink = (
 	target: NotificationTarget
@@ -78,5 +79,7 @@ export const notificationLink = (
 				to: "/settings",
 				search: { section: "leave-approvals" },
 			});
+		case "advisories":
+			return linkOptions({ to: "/advisories" });
 	}
 };

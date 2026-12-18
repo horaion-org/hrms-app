@@ -1,0 +1,69 @@
+import type { TFunction } from "i18next";
+import { describe, expect, it } from "vitest";
+import { ApiProblemError } from "@/common/problem";
+import {
+	advisoryRunRefusal,
+	isRunAlreadyOpen,
+} from "@/features/advisories/advisoryRefusal";
+
+/** Echoes the key, with the count when there is one, so the test sees both. */
+const t = ((key: string, values?: { count?: number }) =>
+	values?.count === undefined
+		? key
+		: `${key}:${values.count}`) as unknown as TFunction;
+
+const problem = (
+	status: number,
+	errorCode: string,
+	retryAfterSeconds?: number
+): ApiProblemError =>
+	new ApiProblemError({
+		message: "Refused",
+		status,
+		errorCode,
+		fieldErrors: [],
+		retryAfterSeconds,
+		reason: "http",
+	});
+
+describe("advisoryRunRefusal", () => {
+	it.each([
+		[409, "COMPANY_INDUSTRY_NOT_SET", "advisories.refusals.industryNotSet"],
+		[409, "NO_REGULATIONS_TO_COMPARE", "advisories.refusals.noRegulations"],
+		[409, "ADVISORY_RUN_OPEN", "advisories.refusals.runOpen"],
+		[503, "ADVISORIES_NOT_CONFIGURED", "advisories.refusals.switchedOff"],
+		[403, "AUTHORIZATION_DENIED", "advisories.refusals.forbidden"],
+		[503, "DECISION_ENGINE_STALE", "advisories.refusals.stillUpdating"],
+		[404, "COMPANY_NOT_FOUND", "advisories.refusals.failed"],
+	])("words %s %s", (status, code, copy) => {
+		expect(advisoryRunRefusal(problem(status, code), t)).toBe(copy);
+	});
+
+	it("says how many minutes to wait after a recent check, rounded up", () => {
+		expect(advisoryRunRefusal(problem(429, "RATE_LIMITED", 90), t)).toBe(
+			"advisories.refusals.coolingDown:2"
+		);
+	});
+
+	it("asks to wait a little when the API names no wait", () => {
+		expect(advisoryRunRefusal(problem(429, "RATE_LIMITED"), t)).toBe(
+			"advisories.refusals.coolingDownSoon"
+		);
+	});
+
+	it("reads a network failure as a failed start", () => {
+		expect(advisoryRunRefusal(new Error("offline"), t)).toBe(
+			"advisories.refusals.failed"
+		);
+	});
+});
+
+describe("isRunAlreadyOpen", () => {
+	it("is true only for the open-run conflict", () => {
+		expect(isRunAlreadyOpen(problem(409, "ADVISORY_RUN_OPEN"))).toBe(true);
+		expect(isRunAlreadyOpen(problem(409, "COMPANY_INDUSTRY_NOT_SET"))).toBe(
+			false
+		);
+		expect(isRunAlreadyOpen(new Error("offline"))).toBe(false);
+	});
+});

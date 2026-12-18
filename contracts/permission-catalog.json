@@ -1216,6 +1216,38 @@
       "assignableScopes": [
         "COMPANY"
       ],
+      "key": "advisory:read",
+      "module": "company_settings",
+      "prerequisites": [],
+      "resource": "advisory",
+      "resourceName": "Regulation Advisory",
+      "since": "2026-12-17",
+      "systemRolesOnly": false,
+      "worksWith": []
+    },
+    {
+      "action": "run",
+      "actionName": "Run",
+      "assignableScopes": [
+        "COMPANY"
+      ],
+      "key": "advisory:run",
+      "module": "company_settings",
+      "prerequisites": [
+        "advisory:read"
+      ],
+      "resource": "advisory",
+      "resourceName": "Regulation Advisory",
+      "since": "2026-12-17",
+      "systemRolesOnly": false,
+      "worksWith": []
+    },
+    {
+      "action": "read",
+      "actionName": "Read",
+      "assignableScopes": [
+        "COMPANY"
+      ],
       "key": "approval_flow:read",
       "module": "approvals",
       "prerequisites": [],
@@ -1487,6 +1519,8 @@
         "constraint:delete",
         "scheduling_policy:read",
         "scheduling_policy:update",
+        "advisory:read",
+        "advisory:run",
         "approval_flow:read",
         "approval_flow:manage",
         "approval:read",

@@ -6,6 +6,7 @@ import { visibleGroups } from "@/features/settings/sections";
 import "@/common/i18n";
 
 const EVERYTHING = visibleGroups({
+	profile: true,
 	employment: true,
 	scheduling: true,
 	"roster-approvals": true,
@@ -41,6 +42,7 @@ export const Everything: Story = {};
 export const DurationsOnly: Story = {
 	args: {
 		groups: visibleGroups({
+			profile: false,
 			employment: false,
 			scheduling: false,
 			"roster-approvals": false,
