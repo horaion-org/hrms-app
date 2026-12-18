@@ -67,8 +67,10 @@ const routes = (
 	...extra,
 });
 
-const open = async (): Promise<HTMLElement> => {
-	app = await openApp("/settings?section=scheduling");
+const open = async (
+	entry = "/settings?section=scheduling"
+): Promise<HTMLElement> => {
+	app = await openApp(entry);
 	renderAuthApp(app);
 	return screen.findByRole("region", { name: "Work policy" });
 };
@@ -109,7 +111,9 @@ describe("SchedulingPolicySettings", () => {
 		// The constraints, one section per purpose.
 		await within(panel).findAllByRole("listitem");
 		const table = panel;
-		const restRow = within(table).getByRole("listitem", { name: /Company rest/ });
+		const restRow = within(table).getByRole("listitem", {
+			name: /Company rest/,
+		});
 		for (const tag of within(restRow).getAllByText("If possible"))
 			expect(tag).toHaveClass("bg-warning-100");
 	});
@@ -226,7 +230,9 @@ describe("SchedulingPolicySettings", () => {
 			within(dialog).getByRole("spinbutton", { name: /^Hours off/ }),
 			"11"
 		);
-		await user.click(within(dialog).getByRole("button", { name: "Add constraint" }));
+		await user.click(
+			within(dialog).getByRole("button", { name: "Add constraint" })
+		);
 
 		await waitFor(() => {
 			expect(
@@ -385,9 +391,7 @@ describe("SchedulingPolicySettings", () => {
 		const panel = await open();
 
 		await within(panel).findAllByRole("listitem");
-		expect(
-			within(panel).queryByRole("button", { name: /^Add/ })
-		).toBeNull();
+		expect(within(panel).queryByRole("button", { name: /^Add/ })).toBeNull();
 		expect(
 			within(panel).queryByRole("button", { name: /^(Edit|Delete) / })
 		).toBeNull();
@@ -422,7 +426,9 @@ describe("SchedulingPolicySettings", () => {
 			within(dialog).getByRole("spinbutton", { name: /^Hours off/ }),
 			"11"
 		);
-		await user.click(within(dialog).getByRole("button", { name: "Add constraint" }));
+		await user.click(
+			within(dialog).getByRole("button", { name: "Add constraint" })
+		);
 
 		await waitFor(() => {
 			expect(
@@ -512,7 +518,9 @@ describe("SchedulingPolicySettings", () => {
 			within(dialog).getByRole("spinbutton", { name: /^Hours off/ }),
 			"12"
 		);
-		await user.click(within(dialog).getByRole("button", { name: "Add constraint" }));
+		await user.click(
+			within(dialog).getByRole("button", { name: "Add constraint" })
+		);
 
 		expect(
 			await within(dialog).findByText(
@@ -563,6 +571,74 @@ describe("SchedulingPolicySettings", () => {
 		expect(calls.some((call) => call.path === `${POLICY}/constraints`)).toBe(
 			false
 		);
+	});
+
+	describe("a rule named by the address", () => {
+		/** Company rest, under the UUID an advisory's link names it by. */
+		const RULE_ID = "5d11a350-0928-4eab-8367-845c063bab2f";
+		const [rest, ...others] = COMPANY_CONSTRAINT_FIXTURES;
+		const linkedRoutes = (
+			permissions: Array<string>
+		): Record<string, StubReply | Array<StubReply>> =>
+			routes(permissions, {
+				[`GET ${POLICY}/constraints`]: {
+					status: 200,
+					body: envelope([{ ...rest!, constraintId: RULE_ID }, ...others]),
+				},
+			});
+
+		it("opens that rule for editing once listed, and cleans the address on close", async () => {
+			stubApi(linkedRoutes(READ_AND_UPDATE));
+			const user = userEvent.setup();
+			await open(`/settings?section=scheduling&rule=${RULE_ID}`);
+
+			const dialog = await screen.findByRole("dialog", {
+				name: "Edit constraint",
+			});
+			expect(
+				within(dialog).getByRole("textbox", { name: /^Name/ })
+			).toHaveValue("Company rest");
+
+			await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+			await waitFor(() => {
+				expect(app?.router.state.location.search).toEqual({
+					section: "scheduling",
+				});
+			});
+			expect(
+				screen.queryByRole("dialog", { name: "Edit constraint" })
+			).not.toBeInTheDocument();
+		});
+
+		it("does nothing for an id the list does not hold", async () => {
+			stubApi(linkedRoutes(READ_AND_UPDATE));
+			const panel = await open(
+				"/settings?section=scheduling&rule=0b0e7a3c-4f5d-4e8a-9c1b-2d3e4f5a6b7c"
+			);
+
+			await within(panel).findByRole("listitem", { name: /Company rest/ });
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		});
+
+		it("ignores a value that is not a UUID, even when a rule has that id", async () => {
+			// The fixtures' Company rest is listed under the id `company-rest`.
+			stubApi(routes(READ_AND_UPDATE));
+			const panel = await open(
+				"/settings?section=scheduling&rule=company-rest"
+			);
+
+			await within(panel).findByRole("listitem", { name: /Company rest/ });
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		});
+
+		it("opens nothing for someone who may not change the policy, as its rows offer no Edit", async () => {
+			stubApi(linkedRoutes(["scheduling_policy:read"]));
+			const panel = await open(`/settings?section=scheduling&rule=${RULE_ID}`);
+
+			await within(panel).findByRole("listitem", { name: /Company rest/ });
+			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+		});
 	});
 
 	it("removes a constraint once confirmed", async () => {

@@ -43,6 +43,21 @@ describe("parseSettingsSearch", () => {
 			section: "employment",
 		});
 	});
+
+	it("keeps `rule` only with Work policy, and only as a UUID, for a link to one rule", () => {
+		const rule = "5d11a350-0928-4eab-8367-845c063bab2f";
+		expect(parseSettingsSearch({ section: "scheduling", rule })).toEqual({
+			section: "scheduling",
+			rule,
+		});
+		expect(parseSettingsSearch({ section: "data", rule })).toEqual({
+			section: "data",
+		});
+		// Named as undefined, so it replaces the raw value the root route keeps.
+		expect(
+			parseSettingsSearch({ section: "scheduling", rule: "most-hours" })
+		).toHaveProperty("rule", undefined);
+	});
 });
 
 describe("visibleGroups and selectedSection", () => {
