@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { withMemoryRouter } from "@/components/utils/MemoryRouterHarness";
 import { AdvisoryList } from "@/features/advisories/AdvisoryList";
 import { ADVISORIES_FIXTURE } from "@/features/advisories/fixtures";
 import "@/common/i18n";
@@ -8,6 +9,7 @@ const [discrepancy] = ADVISORIES_FIXTURE.advisories;
 const meta = {
 	title: "Features/Advisories/AdvisoryList",
 	component: AdvisoryList,
+	decorators: [withMemoryRouter],
 	parameters: { layout: "padded" },
 	args: { advisories: ADVISORIES_FIXTURE.advisories },
 } satisfies Meta<typeof AdvisoryList>;

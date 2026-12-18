@@ -6982,7 +6982,26 @@
 			"new": "New",
 			"actBy": "Act by {{date}}",
 			"details": "Details",
-			"action": "Action"
+			"action": "Action",
+			"yours": "Yours {{figure}}",
+			"law": "Law {{figure}}",
+			"notTracked": "Outside your rules",
+			"noRuleYet": "No rule for this yet",
+			"openWorkPolicy": "Open Work policy"
+		},
+		"rule": {
+			"gone": "Rule no longer exists",
+			"places": {
+				"workPolicy": "Work policy",
+				"constraints": "Constraints",
+				"shifts": "Shifts",
+				"employmentTerms": "Employment terms"
+			},
+			"relations": {
+				"DIFFERS": "Differs",
+				"MATCHES": "Matches",
+				"RELATED": "Related"
+			}
 		},
 		"groups": {
 			"DISCREPANCY": "Discrepancies",
@@ -7018,6 +7037,7 @@
 		"empty": {
 			"noIndustry": "No industry set. Set it in <0>Company profile</0>.",
 			"noRegulations": "No regulations found for your profile yet.",
+			"researching": "Researching regulations for your profile. This takes a few minutes.",
 			"noAdvisories": "No advisories from the last check.",
 			"notCheckedYet": "No check yet."
 		}

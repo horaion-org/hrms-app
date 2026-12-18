@@ -89,6 +89,46 @@ describe("parseSchedulingSearch", () => {
 			})
 		).toEqual({});
 	});
+
+	describe("a rule or shift named by an advisory's link", () => {
+		const ID = "5d11a350-0928-4eab-8367-845c063bab2f";
+
+		it("given_aRuleOnConstraints_when_parsed_then_keepsIt", () => {
+			expect(
+				parseSchedulingSearch({
+					view: "constraints",
+					department: "d-1",
+					rule: ID,
+				})
+			).toEqual({ view: "constraints", department: "d-1", rule: ID });
+		});
+
+		it("given_aShiftOnShifts_when_parsed_then_keepsIt", () => {
+			expect(
+				parseSchedulingSearch({ view: "shifts", department: "d-1", shift: ID })
+			).toEqual({ view: "shifts", department: "d-1", shift: ID });
+		});
+
+		it("given_aValueThatIsNotAUuid_when_parsed_then_dropsIt", () => {
+			expect(
+				parseSchedulingSearch({ view: "constraints", rule: "most-hours" })
+			).toEqual({ view: "constraints" });
+			expect(parseSchedulingSearch({ view: "shifts", shift: "s-1" })).toEqual({
+				view: "shifts",
+			});
+			// Named as undefined, so it replaces the raw value the root route keeps.
+			expect(
+				parseSchedulingSearch({ view: "shifts", shift: "s-1" })
+			).toHaveProperty("shift", undefined);
+		});
+
+		it("given_anotherTab_when_parsed_then_dropsIt", () => {
+			expect(parseSchedulingSearch({ view: "shifts", rule: ID })).toEqual({
+				view: "shifts",
+			});
+			expect(parseSchedulingSearch({ shift: ID })).toEqual({});
+		});
+	});
 });
 
 describe("schedulingViewsOf", () => {

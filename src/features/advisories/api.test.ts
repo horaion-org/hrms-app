@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { configureApiClient, resetApiClient } from "@/common/api-client";
 import { envelope, stubApi } from "@/common/testing/stubApi";
 import {
+	advisoriesQuery,
 	advisoryRunQuery,
 	fetchAdvisories,
 	isOpenRun,
@@ -13,8 +14,10 @@ import {
 import {
 	ADVISORIES_FIXTURE,
 	FAILED_RUN,
+	NOTHING_YET_FIXTURE,
 	PENDING_RUN,
 	SUCCEEDED_RUN,
+	WORK_POLICY_RULE,
 } from "@/features/advisories/fixtures";
 
 const ADVISORIES = "/api/v1/companies/c-1/advisories";
@@ -98,10 +101,11 @@ describe("advisories client", () => {
 		}
 	);
 
-	it("reads an answer without the newer fields as no source, no latest run and no industry", async () => {
+	it("reads an answer without the newer fields as no source, no latest run, no industry and no research", async () => {
 		const older: Partial<Advisories> = { ...ADVISORIES_FIXTURE };
 		delete older.latestRun;
 		delete older.industrySet;
+		delete older.researchInProgress;
 		older.advisories = ADVISORIES_FIXTURE.advisories.map((advisory) => {
 			const withoutSource: Partial<Advisory> = { ...advisory };
 			delete withoutSource.regulation;
@@ -115,10 +119,83 @@ describe("advisories client", () => {
 
 		expect(read.latestRun).toBeNull();
 		expect(read.industrySet).toBe(false);
+		expect(read.researchInProgress).toBe(false);
 		expect(read.advisories.map((advisory) => advisory.regulation)).toEqual([
 			null,
 			null,
 			null,
+		]);
+	});
+
+	it("reads an advisory saved before headlines as its message, with no figures and no related rules", async () => {
+		answer({
+			advisories: [
+				{
+					advisoryId: "adv-old",
+					type: "DISCREPANCY",
+					priority: "HIGH",
+					message: "Your daily limit is above the law.",
+					suggestedAction: null,
+					actBy: null,
+					newSincePreviousRun: false,
+				},
+			],
+		});
+
+		const read = await fetchAdvisories("c-1");
+
+		expect(read.advisories[0]).toMatchObject({
+			headline: null,
+			yours: null,
+			law: null,
+			message: "Your daily limit is above the law.",
+			missingRuleType: null,
+			relatedRules: [],
+		});
+	});
+
+	it("reads a related rule without its Branch, from an API that does not send it yet, as none", async () => {
+		const withoutBranch: Partial<typeof WORK_POLICY_RULE> = {
+			...WORK_POLICY_RULE,
+			level: "DEPARTMENT",
+			departmentId: "d-1",
+			departmentName: "Kitchen",
+		};
+		delete withoutBranch.branchId;
+		answer({
+			advisories: [firstAdvisory({ relatedRules: [withoutBranch] })],
+		});
+
+		const read = await fetchAdvisories("c-1");
+
+		expect(read.advisories[0]?.relatedRules[0]?.branchId).toBeNull();
+	});
+
+	it("reads a related rule's codes a newer API adds as UNKNOWN, and a level it adds as none", async () => {
+		answer({
+			advisories: [
+				firstAdvisory({
+					relatedRules: [
+						{
+							...WORK_POLICY_RULE,
+							kind: "LEAVE_TYPE",
+							relation: "CONTRADICTS",
+							level: "BRANCH",
+						},
+					],
+				}),
+			],
+		});
+
+		const read = await fetchAdvisories("c-1");
+
+		expect(read.advisories[0]?.relatedRules).toEqual([
+			{
+				...WORK_POLICY_RULE,
+				kind: "UNKNOWN",
+				relation: "UNKNOWN",
+				level: null,
+			},
 		]);
 	});
 
@@ -159,5 +236,23 @@ describe("advisoryRunQuery", () => {
 		expect(intervalFor({ ...PENDING_RUN, status: "RUNNING" })).toBe(10_000);
 		expect(intervalFor(SUCCEEDED_RUN)).toBe(false);
 		expect(intervalFor(FAILED_RUN)).toBe(false);
+	});
+});
+
+describe("advisoriesQuery", () => {
+	it("reads the advisories again every thirty seconds while research is in progress, and stops once it ended", () => {
+		const { refetchInterval } = advisoriesQuery("c-1");
+		const intervalFor = (data: Advisories | undefined): unknown =>
+			typeof refetchInterval === "function"
+				? refetchInterval({ state: { data } } as unknown as Parameters<
+						typeof refetchInterval
+					>[0])
+				: refetchInterval;
+
+		expect(
+			intervalFor({ ...NOTHING_YET_FIXTURE, researchInProgress: true })
+		).toBe(30_000);
+		expect(intervalFor(NOTHING_YET_FIXTURE)).toBe(false);
+		expect(intervalFor(undefined)).toBe(false);
 	});
 });

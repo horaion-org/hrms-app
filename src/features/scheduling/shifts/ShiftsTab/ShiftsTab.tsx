@@ -94,18 +94,25 @@ export type ShiftsTabProps = {
 	onDepartmentChange: (department: string | undefined) => void;
 	/** The way back into the wizard, when the wizard sent the person here to set a department up. */
 	returnTo?: ReturnLink;
+	/** A shift named by the URL (`?shift=`), opened for editing once listed. */
+	openShiftId?: string;
+	/** Drops `?shift=` once the shift it opened is closed. */
+	onShiftClosed?: () => void;
 };
 
 /**
  * The live shifts of the departments in the header's Branch, narrowed to
  * one from the Filters, as Job titles lists its titles: add, edit and delete
  * where the person's keys allow, each dialog saying what the change reaches.
+ * A shift named by the URL opens for editing as its Edit would, once listed.
  */
 export const ShiftsTab = ({
 	companyId,
 	units,
 	onDepartmentChange,
 	returnTo,
+	openShiftId,
+	onShiftClosed,
 }: ShiftsTabProps): FunctionComponent => {
 	const { t } = useTranslation();
 	const key = "scheduling.shiftsTab";
@@ -127,8 +134,21 @@ export const ShiftsTab = ({
 	const readiness = useSchedulingReadiness(companyId, selectedUnits(units));
 	const actions = useShiftActions(companyId);
 	const [search, setSearch] = useState("");
-	const [dialog, setDialog] = useState<DialogState>();
+	const [chosenDialog, setDialog] = useState<DialogState>();
 	const [deleting, setDeleting] = useState<DepartmentShift>();
+	// The shift the URL names opens as its Edit would: where the person may edit it, once listed.
+	const linked =
+		openShiftId && list.status === "ready"
+			? list.items.find(
+					(shift) => shift.shiftId === openShiftId && canEdit(shift)
+				)
+			: undefined;
+	const dialog: DialogState | undefined =
+		chosenDialog ?? (linked ? { kind: "edit", shift: linked } : undefined);
+	const closeDialog = (): void => {
+		setDialog(undefined);
+		if (openShiftId) onShiftClosed?.();
+	};
 
 	const rows =
 		list.status === "ready"
@@ -332,10 +352,8 @@ export const ShiftsTab = ({
 								].join(" ")
 							: undefined
 					}
+					onClose={closeDialog}
 					onSave={saveShift}
-					onClose={() => {
-						setDialog(undefined);
-					}}
 				/>
 			)}
 			{deleting && (

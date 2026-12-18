@@ -2,9 +2,11 @@ import { useTranslation } from "react-i18next";
 import { formattingLocale } from "@/common/formattingLocale";
 import type { FunctionComponent } from "@/common/types";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Disclosure } from "@/components/ui/Disclosure";
-import type { Advisory } from "@/features/advisories/api";
+import { NOT_TRACKED, type Advisory } from "@/features/advisories/api";
 import { formatAdvisoryDate } from "@/features/advisories/advisoryScreen";
+import { AdvisoryRuleChip } from "@/features/advisories/AdvisoryRuleChip";
 import { AdvisorySource } from "@/features/advisories/AdvisorySource";
 
 /** How each priority reads at a glance; a priority a newer API adds shows no badge. */
@@ -23,15 +25,30 @@ export type AdvisoryItemProps = {
 
 /**
  * One advisory: its priority, whether it is new since the previous check,
- * the date to act by, and the model's message. The suggested action and the
- * source wait behind Details, so the list reads at a glance. The model's
- * words are plain text, never markup.
+ * the date to act by, its headline (an advisory saved before headlines shows
+ * its message), the company's figure beside the law's, and a chip per
+ * company rule it relates to. With no rule related, it says whether the
+ * product tracks such a rule at all, and where one is added when it does.
+ * The suggested action and the source wait behind Details, so the list
+ * reads at a glance. The model's words are plain text, never markup.
  */
 export const AdvisoryItem = ({
 	advisory,
 }: AdvisoryItemProps): FunctionComponent => {
 	const { t, i18n } = useTranslation();
-	const { priority, suggestedAction, regulation } = advisory;
+	const {
+		priority,
+		suggestedAction,
+		regulation,
+		yours,
+		law,
+		relatedRules,
+		missingRuleType,
+	} = advisory;
+	const figures = [
+		yours !== null && t("advisories.item.yours", { figure: yours }),
+		law !== null && t("advisories.item.law", { figure: law }),
+	].filter((figure) => figure !== false);
 	return (
 		<div className="flex flex-col gap-2">
 			<div className="flex flex-wrap items-center gap-2">
@@ -52,8 +69,39 @@ export const AdvisoryItem = ({
 				)}
 			</div>
 			<p className="text-sm break-words whitespace-pre-line text-neutral-900">
-				{advisory.message}
+				{advisory.headline ?? advisory.message}
 			</p>
+			{figures.length > 0 && (
+				<p className="text-sm break-words text-neutral-800">
+					{figures.join(" · ")}
+				</p>
+			)}
+			{relatedRules.length > 0 && (
+				<div className="flex flex-wrap gap-2">
+					{relatedRules.map((rule, index) => (
+						<AdvisoryRuleChip key={`${rule.ruleId}-${index}`} rule={rule} />
+					))}
+				</div>
+			)}
+			{relatedRules.length === 0 && missingRuleType === NOT_TRACKED && (
+				<p className="text-sm text-neutral-700">
+					{t("advisories.item.notTracked")}
+				</p>
+			)}
+			{relatedRules.length === 0 &&
+				missingRuleType !== null &&
+				missingRuleType !== NOT_TRACKED && (
+					<p className="text-sm text-neutral-700">
+						{t("advisories.item.noRuleYet")} ·{" "}
+						<Button
+							search={{ section: "scheduling" }}
+							to="/settings"
+							variant="textlink"
+						>
+							{t("advisories.item.openWorkPolicy")}
+						</Button>
+					</p>
+				)}
 			{(suggestedAction !== null || regulation !== null) && (
 				<Disclosure title={t("advisories.item.details")} variant="inline">
 					<div className="flex flex-col gap-3 text-sm text-neutral-800">

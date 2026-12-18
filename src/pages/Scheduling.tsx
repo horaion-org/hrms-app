@@ -83,10 +83,37 @@ export const Scheduling = (): FunctionComponent => {
 	};
 	// Set while the wizard waits for a department to be set up here.
 	const returnTo = returnLinkOf(search);
+	// A shift or constraint the URL names (a link from an advisory) opens for editing; closing it drops the id.
+	const dropShiftFromUrl = (): void => {
+		void navigate({
+			search: (previous) => ({ ...previous, shift: undefined }),
+			replace: true,
+		});
+	};
+	const dropRuleFromUrl = (): void => {
+		void navigate({
+			search: (previous) => ({ ...previous, rule: undefined }),
+			replace: true,
+		});
+	};
 	const panels: Record<SchedulingView, ReactNode> = {
 		schedules: <SchedulesTab {...tab} DeletedRowAction={PutBackRowAction} />,
-		shifts: <ShiftsTab {...tab} returnTo={returnTo} />,
-		constraints: <ConstraintsTab {...tab} returnTo={returnTo} />,
+		shifts: (
+			<ShiftsTab
+				{...tab}
+				openShiftId={search.shift}
+				returnTo={returnTo}
+				onShiftClosed={dropShiftFromUrl}
+			/>
+		),
+		constraints: (
+			<ConstraintsTab
+				{...tab}
+				openRuleId={search.rule}
+				returnTo={returnTo}
+				onRuleClosed={dropRuleFromUrl}
+			/>
+		),
 	};
 
 	return (

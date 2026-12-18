@@ -26,16 +26,24 @@ const coolingDownText = (error: unknown, t: TFunction): string => {
 		: t("advisories.refusals.coolingDown", { count: minutes });
 };
 
-/** Why Check now did not start a check, in the app's own words; the API's prose is never shown. */
-export const advisoryRunRefusal = (error: unknown, t: TFunction): string =>
+/**
+ * Why Check now did not start a check, in the app's own words; the API's
+ * prose is never shown. With no regulations yet, research in progress for
+ * the profile says so instead of asking to try tomorrow.
+ */
+export const advisoryRunRefusal = (
+	error: unknown,
+	t: TFunction,
+	researchInProgress: boolean
+): string =>
 	mapRefusal(error, {
 		alerts: {
 			[ADVISORY_RUN_REFUSALS.industryNotSet]: t(
 				"advisories.refusals.industryNotSet"
 			),
-			[ADVISORY_RUN_REFUSALS.noRegulations]: t(
-				"advisories.refusals.noRegulations"
-			),
+			[ADVISORY_RUN_REFUSALS.noRegulations]: researchInProgress
+				? t("advisories.empty.researching")
+				: t("advisories.refusals.noRegulations"),
 			[ADVISORY_RUN_REFUSALS.runOpen]: t("advisories.refusals.runOpen"),
 			[ADVISORY_RUN_REFUSALS.coolingDown]: coolingDownText(error, t),
 			[ADVISORY_RUN_REFUSALS.switchedOff]: t("advisories.refusals.switchedOff"),

@@ -39,6 +39,10 @@ const CLOSED_SECTIONS_KEY = "horaion.workPolicySectionsClosed";
 
 export type SchedulingPolicySettingsProps = {
 	companyId: string;
+	/** A rule named by the URL (`?rule=`), opened for editing once listed. */
+	openRuleId?: string;
+	/** Drops `?rule=` once the rule it opened is closed. */
+	onRuleClosed?: () => void;
 };
 
 /**
@@ -48,10 +52,13 @@ export type SchedulingPolicySettingsProps = {
  * type's sentence with where it applies and its lock; adding, editing and removing need
  * `scheduling_policy:update` held company-wide, and the list itself
  * `scheduling_policy:read`. The constraint dialog is the department's, with
- * the lock and Applies to offered and only the types a company may set.
+ * the lock and Applies to offered and only the types a company may set. A
+ * rule named by the URL opens for editing as its Edit would, once listed.
  */
 export const SchedulingPolicySettings = ({
 	companyId,
+	openRuleId,
+	onRuleClosed,
 }: SchedulingPolicySettingsProps): FunctionComponent => {
 	const { t } = useTranslation();
 	const key = "settings.scheduling.policy";
@@ -60,7 +67,7 @@ export const SchedulingPolicySettings = ({
 	const canUpdate = access.can("scheduling_policy:update", COMPANY_SCOPE);
 	const list = useQuery(policyConstraintsQuery(companyId, canRead));
 	const { data: workspace } = useQuery({ ...workspaceQuery, retry });
-	const [dialog, setDialog] = useState<{
+	const [chosenDialog, setDialog] = useState<{
 		editing?: DepartmentConstraint;
 		startAt?: ConstraintCategory;
 	} | null>(null);
@@ -76,6 +83,16 @@ export const SchedulingPolicySettings = ({
 			: { status: "ready", options: offered.data };
 	const notify = (message: string): void => {
 		setToast((previous) => ({ id: (previous?.id ?? 0) + 1, message }));
+	};
+	// The rule the URL names opens as its Edit would: only for those who may change the policy, once listed.
+	const linked =
+		canUpdate && openRuleId
+			? list.data?.find((constraint) => constraint.constraintId === openRuleId)
+			: undefined;
+	const dialog = chosenDialog ?? (linked ? { editing: linked } : null);
+	const closeDialog = (): void => {
+		setDialog(null);
+		if (openRuleId) onRuleClosed?.();
 	};
 	const types = offered.data?.types ?? [];
 	// A rule the system adds always applies: it is never deleted.
@@ -268,9 +285,7 @@ export const SchedulingPolicySettings = ({
 							: { branches: [], departments: [] },
 						initial: reachValueOf(dialog.editing),
 					}}
-					onClose={() => {
-						setDialog(null);
-					}}
+					onClose={closeDialog}
 					onSave={async ({
 						lock,
 						appliesToBranchIds,

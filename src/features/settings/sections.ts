@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 /**
  * Settings' navigation: its groups, each with its sections, in the order the
  * list shows them. Sections other than General, Notifications and Plan and
@@ -29,12 +31,18 @@ export const SETTINGS_SECTIONS: ReadonlyArray<SettingsSection> =
 /**
  * The section in the URL. No section shows the list on a phone and General
  * from `md`. `terms` opens one employment terms in Settings › Employment
- * terms (a deep link from a profile).
+ * terms (a deep link from a profile); `rule` opens one work policy rule in
+ * Settings › Work policy (a deep link from an advisory).
  */
 export type SettingsSearch = {
 	section?: SettingsSection;
 	terms?: string;
+	rule?: string;
 };
+
+/** Whether a value is a UUID, the only shape a rule's id in the address takes. */
+const isUuid = (value: unknown): value is string =>
+	z.uuid().safeParse(value).success;
 
 const isSettingsSection = (value: unknown): value is SettingsSection =>
 	(SETTINGS_SECTIONS as ReadonlyArray<unknown>).includes(value);
@@ -51,9 +59,11 @@ const sectionOfOldAddress = (
 
 /**
  * Reads `?section=` (an unknown section is no section) and, with Employment
- * terms, `terms`. Old addresses keep working: `leave` opens Leave types,
- * `approvals&subject=leave` Leave approvals and any other `approvals` Roster
- * approvals.
+ * terms, `terms`; with Work policy, `rule` when it is a UUID. Old addresses
+ * keep working: `leave` opens Leave types, `approvals&subject=leave` Leave
+ * approvals and any other `approvals` Roster approvals. `rule` is always
+ * named, undefined when refused: the root route keeps every raw value of the
+ * address, so a key left out here would still reach the page.
  */
 export const parseSettingsSearch = (
 	search: Record<string, unknown>
@@ -62,11 +72,14 @@ export const parseSettingsSearch = (
 	const section = isSettingsSection(asked)
 		? asked
 		: sectionOfOldAddress(asked, search["subject"]);
-	if (section === undefined) return {};
+	const linkedRule = search["rule"];
+	const rule =
+		section === "scheduling" && isUuid(linkedRule) ? linkedRule : undefined;
+	if (section === undefined) return { rule };
 	const terms = search["terms"];
 	if (section === "employment" && typeof terms === "string" && terms !== "")
-		return { section, terms };
-	return { section };
+		return { section, terms, rule };
+	return { section, rule };
 };
 
 /** Which sections offered only to some people to show. */

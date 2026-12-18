@@ -148,7 +148,18 @@ export const Settings = (): FunctionComponent => {
 					/>
 				);
 			case "scheduling":
-				return <SchedulingPolicySettings companyId={companyId} />;
+				return (
+					<SchedulingPolicySettings
+						companyId={companyId}
+						openRuleId={search.rule}
+						onRuleClosed={() => {
+							void navigate({
+								search: { section: "scheduling" },
+								replace: true,
+							});
+						}}
+					/>
+				);
 			case "roster-approvals":
 				return (
 					<ApprovalsSettings
