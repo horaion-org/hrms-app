@@ -1,6 +1,7 @@
 /*
- * API shapes several features read: a company member named on a record,
- * and the envelope of a paged list.
+ * API shapes several features read: a company member named on a record, a
+ * grade as job titles, skills and people name it, and the envelope of a
+ * paged list.
  */
 import { z } from "zod";
 
@@ -14,6 +15,17 @@ export const memberRefSchema = z.object({
 export const formerMemberRefSchema = memberRefSchema.extend({
 	displayName: z.string().nullable(),
 });
+
+/** A grade of the company's ladder as job titles, skills and a person's grades name it. */
+export const gradeSummarySchema = z.object({
+	gradeId: z.string(),
+	code: z.string(),
+	name: z.string(),
+	/** The place on the ladder, 1 being the lowest. */
+	rank: z.number().int(),
+});
+
+export type GradeSummary = z.infer<typeof gradeSummarySchema>;
 
 const pageTotalSchema = z.object({
 	totalElements: z.number().int().nonnegative(),

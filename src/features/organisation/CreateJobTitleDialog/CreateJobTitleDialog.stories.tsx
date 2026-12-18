@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn, userEvent, within } from "storybook/test";
+import { gradeLadderFixture } from "@/features/grades/fixtures";
 import { CreateJobTitleDialog } from "@/features/organisation/CreateJobTitleDialog";
 import { storyProviders, stubStoryApi } from "@/features/organisation/storyApi";
 import { effectiveWorkspace } from "@/common/testing/effectiveWorkspace";
@@ -12,7 +13,11 @@ const client = new QueryClient({
 const meta = {
 	title: "Features/Organisation/CreateJobTitleDialog",
 	component: CreateJobTitleDialog,
-	args: { companyId: "story-company", onClose: fn() },
+	args: {
+		companyId: "story-company",
+		grades: gradeLadderFixture(),
+		onClose: fn(),
+	},
 	decorators: [storyProviders(client)],
 	beforeEach: ({ parameters }): (() => void) => {
 		const stop = stubStoryApi([], Boolean(parameters["pending"]), client);

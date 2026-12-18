@@ -10,6 +10,7 @@ export const createJobTitleSchema = (
 	departmentId: z.ZodString;
 	name: z.ZodString;
 	description: z.ZodString;
+	gradeId: z.ZodString;
 }> => {
 	const key = "organisation.jobTitles.createDialog";
 	return z.object({
@@ -24,6 +25,8 @@ export const createJobTitleSchema = (
 			.string()
 			.trim()
 			.max(JOB_TITLE_DESCRIPTION_MAX_LENGTH, t(`${key}.descriptionLength`)),
+		// Optional; empty is no grade.
+		gradeId: z.string(),
 	});
 };
 

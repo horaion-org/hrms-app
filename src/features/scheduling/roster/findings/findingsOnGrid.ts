@@ -94,3 +94,26 @@ export const placeFindings = (
 	}
 	return { byCell, byRow, byDate };
 };
+
+/**
+ * The grid's findings with each not-cleared day added to its member's cell,
+ * on the days in view; `placed` itself is left as it is. Without engine
+ * findings the grid starts from nothing placed.
+ */
+export const placeNotCleared = (
+	notCleared: ReadonlyArray<Finding>,
+	visibleDays: ReadonlyArray<string>,
+	placed: GridFindings | undefined
+): GridFindings => {
+	const shownDays = new Set(visibleDays);
+	const byCell = new Map(placed?.byCell ?? []);
+	for (const finding of notCleared) {
+		if (finding.kind !== "notCleared" || !shownDays.has(finding.date)) continue;
+		append(byCell, cellKey(finding.membershipId, finding.date), [finding]);
+	}
+	return {
+		byCell,
+		byRow: placed?.byRow ?? new Map(),
+		byDate: placed?.byDate ?? new Map(),
+	};
+};

@@ -13,6 +13,12 @@ import {
 	type SkillOverview,
 } from "@/features/skills/api";
 import { NAME_LIMITS } from "@/features/organisation/nameSchema";
+import {
+	requirementBody,
+	requirementSchema,
+	requirementValueOf,
+	type RequirementValue,
+} from "@/features/skills/skillRequirement";
 
 const key = "organisation.skills.dialog";
 
@@ -26,6 +32,7 @@ export const skillSettingsSchema = (
 	proficiencyScale: z.ZodEnum<{ ONE_TO_TEN: "ONE_TO_TEN"; NONE: "NONE" }>;
 	tracksExpiry: z.ZodBoolean;
 	validityMonths: z.ZodString;
+	requirement: z.ZodType<RequirementValue, RequirementValue>;
 }> =>
 	z.object({
 		name: unitNameSchema({
@@ -69,6 +76,7 @@ export const skillSettingsSchema = (
 				},
 				t(`${key}.validityRange`)
 			),
+		requirement: requirementSchema(t),
 	});
 
 export type SkillSettingsValues = z.infer<
@@ -90,6 +98,7 @@ export const initialSkillValues = (
 		editing?.validityMonths === null || editing?.validityMonths === undefined
 			? ""
 			: String(editing.validityMonths),
+	requirement: requirementValueOf(editing),
 });
 
 /** What the form sends: empty texts as null, and a validity only with expiry tracking. */
@@ -103,4 +112,5 @@ export const skillBodyOf = (values: SkillSettingsValues): SkillBody => ({
 		values.tracksExpiry && values.validityMonths !== ""
 			? Number(values.validityMonths)
 			: null,
+	...requirementBody(values.requirement),
 });

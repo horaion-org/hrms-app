@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useMemo } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import type { GradeSummary } from "@/common/schemas";
 import type { FunctionComponent } from "@/common/types";
 import { FormRow, formRowIds } from "@/components/forms/FormRow";
 import { Select } from "@/components/forms/Select";
@@ -35,19 +36,32 @@ export type CreateJobTitleDialogProps = {
 	companyId: string;
 	/** Set to edit an existing Job title; its Department is shown but can't change. */
 	editing?: JobTitle;
+	/** The active grades of the ladder, lowest first, the Grade field offers besides None. */
+	grades: ReadonlyArray<GradeSummary>;
 	onClose: () => void;
 };
 
-const FIELDS = ["departmentId", "name", "description"] as const;
+const FIELDS = ["departmentId", "name", "description", "gradeId"] as const;
+
+/** The grades offered: the active ladder, and the grade the title holds even if it was retired since. */
+const offeredGrades = (
+	grades: ReadonlyArray<GradeSummary>,
+	held: GradeSummary | null | undefined
+): ReadonlyArray<GradeSummary> =>
+	held && !grades.some((grade) => grade.gradeId === held.gradeId)
+		? [...grades, held]
+		: grades;
 const CREATE_KEYS = ["job_title:create"] as const;
 
 /**
- * Creates a Job title in one Department, or edits its name and description.
- * Mount when opened and unmount when closed so every attempt starts fresh.
+ * Creates a Job title in one Department, or edits its name, description and
+ * grade. Mount when opened and unmount when closed so every attempt starts
+ * fresh.
  */
 export const CreateJobTitleDialog = ({
 	companyId,
 	editing,
+	grades,
 	onClose,
 }: CreateJobTitleDialogProps): FunctionComponent => {
 	const { t } = useTranslation();
@@ -58,6 +72,9 @@ export const CreateJobTitleDialog = ({
 	const departmentIds = formRowIds(departmentId);
 	const descriptionId = `${formId}-description`;
 	const descriptionIds = formRowIds(descriptionId);
+	const gradeFieldId = `${formId}-grade`;
+	const gradeIds = formRowIds(gradeFieldId);
+	const offered = offeredGrades(grades, editing?.grade);
 	const schema = useMemo(() => createJobTitleSchema(t), [t]);
 	const form = useForm<CreateJobTitleValues>({
 		resolver: zodResolver(schema),
@@ -65,6 +82,7 @@ export const CreateJobTitleDialog = ({
 			departmentId: editing?.departmentId ?? "",
 			name: editing?.name ?? "",
 			description: editing?.description ?? "",
+			gradeId: editing?.grade?.gradeId ?? "",
 		},
 		mode: "onSubmit",
 		reValidateMode: "onChange",
@@ -115,6 +133,8 @@ export const CreateJobTitleDialog = ({
 			onClose={submit.close}
 			onSubmit={(event) =>
 				handleSubmit(async (values) => {
+					const grade =
+						offered.find((offer) => offer.gradeId === values.gradeId) ?? null;
 					const refusal = await submit.run(
 						() => {
 							if (editing)
@@ -122,6 +142,7 @@ export const CreateJobTitleDialog = ({
 									...editing,
 									name: values.name,
 									description: values.description,
+									grade,
 								});
 							const department = choices.find(
 								(choice) => choice.departmentId === values.departmentId
@@ -129,7 +150,11 @@ export const CreateJobTitleDialog = ({
 							return create.mutateAsync({
 								branchId: department?.branchId ?? "",
 								departmentId: values.departmentId,
-								body: { name: values.name, description: values.description },
+								body: {
+									name: values.name,
+									description: values.description,
+									gradeId: grade?.gradeId ?? null,
+								},
 							});
 						},
 						(error) => refusalFor(error, values.name, editing !== undefined, t)
@@ -225,6 +250,38 @@ export const CreateJobTitleDialog = ({
 					rows={3}
 					status={descriptionError ? "error" : undefined}
 					{...register("description")}
+				/>
+			</FormRow>
+			<FormRow
+				error={errors.gradeId?.message}
+				htmlFor={gradeFieldId}
+				label={t(`${key}.grade`)}
+				layout="stacked"
+			>
+				<Controller
+					control={control}
+					name="gradeId"
+					render={({ field }) => (
+						<Select
+							ref={field.ref}
+							aria-describedby={errors.gradeId ? gradeIds.errorId : undefined}
+							aria-invalid={Boolean(errors.gradeId)}
+							aria-labelledby={gradeIds.labelId}
+							className="w-full"
+							disabled={isSubmitting}
+							name={field.name}
+							status={errors.gradeId ? "error" : undefined}
+							value={field.value}
+							options={[
+								{ value: "", label: t(`${key}.noGrade`) },
+								...offered.map((grade) => ({
+									value: grade.gradeId,
+									label: `${grade.code} · ${grade.name}`,
+								})),
+							]}
+							onChange={field.onChange}
+						/>
+					)}
 				/>
 			</FormRow>
 		</CreateFormDialog>

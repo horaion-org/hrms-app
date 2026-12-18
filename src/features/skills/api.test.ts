@@ -6,12 +6,15 @@ import {
 	createSkill,
 	deleteSkill,
 	fetchAssignablePeople,
+	fetchClearance,
+	fetchProgression,
 	fetchSkillCategories,
 	fetchSkillHolders,
 	fetchSkillOverview,
 	searchActiveSkills,
 	updateSkill,
 } from "@/features/skills/api";
+import { gradeFixture, gradeSummaryOf } from "@/features/grades/fixtures";
 import { licenceFixture, skillFixture } from "@/features/skills/fixtures";
 
 const page = (content: Array<unknown>, total = content.length): unknown =>
@@ -65,6 +68,7 @@ describe("skill catalogue client", () => {
 						...skillFixture(),
 						proficiencyScale: "STARS",
 						status: "ARCHIVED",
+						requiredFor: "CONTRACTORS",
 						holders: 0,
 						expiringSoon: 0,
 						expired: 0,
@@ -75,6 +79,7 @@ describe("skill catalogue client", () => {
 		const result = await fetchSkillOverview("c-1", { asOf: "2026-11-05" });
 		expect(result.items[0]?.proficiencyScale).toBe("UNKNOWN");
 		expect(result.items[0]?.status).toBe("UNKNOWN");
+		expect(result.items[0]?.requiredFor).toBe("UNKNOWN");
 	});
 
 	it("reads the categories in use", async () => {
@@ -111,6 +116,10 @@ describe("skill catalogue client", () => {
 			proficiencyScale: "ONE_TO_TEN" as const,
 			tracksExpiry: false,
 			validityMonths: null,
+			requiredFor: "NOBODY" as const,
+			requiredGradeIds: [],
+			requiredFrom: null,
+			requiredFromAge: null,
 		};
 		const calls = stubApi({
 			"POST /api/v1/companies/c-1/skills": {
@@ -130,6 +139,44 @@ describe("skill catalogue client", () => {
 		await deleteSkill("c-1", "skill-forklift");
 		expect(calls.map((call) => call.method)).toEqual(["POST", "PUT", "DELETE"]);
 		expect(calls[1]?.body).toEqual({ ...body, status: "INACTIVE" });
+	});
+
+	it("reads who a skill is required for and sends it", async () => {
+		const licence = licenceFixture({
+			requiredFor: "GRADES",
+			requiredGrades: [gradeSummaryOf(gradeFixture())],
+			requiredFrom: "2026-09-01",
+			requiredFromAge: 60,
+		});
+		const calls = stubApi({
+			"PUT /api/v1/companies/c-1/skills/skill-licence": {
+				status: 200,
+				body: envelope(licence),
+			},
+		});
+		const saved = await updateSkill("c-1", "skill-licence", {
+			name: licence.name,
+			category: licence.category,
+			description: licence.description,
+			proficiencyScale: "NONE",
+			tracksExpiry: true,
+			validityMonths: 12,
+			requiredFor: "GRADES",
+			requiredGradeIds: ["grade-so"],
+			requiredFrom: "2026-09-01",
+			requiredFromAge: 60,
+			status: "ACTIVE",
+		});
+		expect(saved).toMatchObject({
+			requiredFor: "GRADES",
+			requiredGrades: [{ gradeId: "grade-so", code: "SO" }],
+		});
+		expect(calls[0]?.body).toMatchObject({
+			requiredFor: "GRADES",
+			requiredGradeIds: ["grade-so"],
+			requiredFrom: "2026-09-01",
+			requiredFromAge: 60,
+		});
 	});
 });
 
@@ -207,5 +254,34 @@ describe("bulk assignment client", () => {
 			full: 0,
 		});
 		expect(calls[0]?.body).toEqual(body);
+	});
+});
+
+describe("clearance client", () => {
+	it("reads a window and a department of the clearance list", async () => {
+		const calls = stubApi({
+			"GET /api/v1/companies/c-1/clearance": { status: 200, body: page([]) },
+		});
+		await fetchClearance("c-1", {
+			withinDays: 60,
+			departmentId: "d-1",
+			page: 0,
+		});
+		expect(Object.fromEntries(new URLSearchParams(calls[0]?.search))).toEqual({
+			withinDays: "60",
+			departmentId: "d-1",
+			page: "0",
+			size: "100",
+		});
+	});
+
+	it("reads no next grade as null", async () => {
+		stubApi({
+			"GET /api/v1/companies/c-1/member-profiles/m-1/progression": {
+				status: 200,
+				body: envelope(null),
+			},
+		});
+		await expect(fetchProgression("c-1", "m-1")).resolves.toBeNull();
 	});
 });

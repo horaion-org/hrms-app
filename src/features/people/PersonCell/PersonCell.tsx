@@ -4,7 +4,8 @@ import { Avatar } from "@/components/ui/Avatar";
 
 export type PersonCellProps = {
 	name: string;
-	employeeCode: string;
+	/** Shown beneath the name; left out where the row has none. */
+	employeeCode?: string;
 	/** Given, the name links to the person's profile. */
 	membershipId?: string;
 };
@@ -34,7 +35,9 @@ export const PersonCell = ({
 			) : (
 				<p className="truncate text-sm text-neutral-900">{name}</p>
 			)}
-			<p className="truncate text-xs text-neutral-800">{employeeCode}</p>
+			{employeeCode !== undefined && (
+				<p className="truncate text-xs text-neutral-800">{employeeCode}</p>
+			)}
 		</div>
 	</div>
 );

@@ -3,41 +3,15 @@ import { z } from "zod";
 import { apiRequest, apiRequestVoid, fetchList } from "@/common/api-client";
 import { companyPath } from "@/common/companyPath";
 import { isOneOf } from "@/common/isOneOf";
-import { memberRefSchema, type ListPage } from "@/common/schemas";
+import {
+	gradeSummarySchema,
+	memberRefSchema,
+	type ListPage,
+} from "@/common/schemas";
 
 const totalSchema = z.object({
 	page: z.object({ totalElements: z.number().int().nonnegative() }),
 });
-
-const auditEventSchema = z.object({
-	auditEventId: z.string(),
-	action: z.string(),
-	entityType: z.string(),
-	entityId: z.string().nullable(),
-	entityName: z.string().nullable(),
-	actorDisplayName: z.string().nullable(),
-	occurredAt: z.iso.datetime({ offset: true }),
-});
-
-export type AuditEvent = z.infer<typeof auditEventSchema>;
-
-const auditEventPageSchema = z.object({ content: z.array(auditEventSchema) });
-
-/**
- * The audit entity types the Organisation Module reports on; `Company`
- * carries a workspace rename, `Skill` a change to the skill catalogue or a
- * bulk assignment, and `OrganisationImportJob` an organisation import's
- * summary.
- */
-export const ORGANISATION_ENTITY_TYPES = [
-	"Company",
-	"Branch",
-	"Department",
-	"AccessRole",
-	"JobTitle",
-	"Skill",
-	"OrganisationImportJob",
-] as const;
 
 /** A one-row page is enough: only the page's total is read. */
 const countOf = async (path: string): Promise<number> =>
@@ -57,22 +31,6 @@ export const fetchActiveJobTitleCount = (companyId: string): Promise<number> =>
 /** Active skills of the company's catalogue; read under `skill:read`, company-wide. */
 export const fetchActiveSkillCount = (companyId: string): Promise<number> =>
 	countOf(`${companyPath(companyId)}/skill-overview?status=ACTIVE&size=1`);
-
-/** The newest successful Organisation changes, newest first. */
-export const fetchRecentActivity = async (
-	companyId: string,
-	size: number
-): Promise<Array<AuditEvent>> => {
-	const query = new URLSearchParams({ size: String(size) });
-	for (const type of ORGANISATION_ENTITY_TYPES)
-		query.append("entityType", type);
-	return (
-		await apiRequest(
-			`${companyPath(companyId)}/audit-events?${query.toString()}`,
-			auditEventPageSchema
-		)
-	).content;
-};
 
 /** The most rows the API returns in one page (`spring.data.web.pageable.max-page-size`). */
 export const LIST_PAGE_SIZE = 100;
@@ -167,6 +125,8 @@ const jobTitleSchema = z.object({
 	status: unitStatusSchema,
 	/** How many people hold the title; they keep it while it is inactive. */
 	holderCount: z.number().int().nonnegative(),
+	/** The grade the title carries; `null` when none. */
+	grade: gradeSummarySchema.nullable(),
 	/** When the unit was created (an ISO instant); optional until every API the app talks to sends it. */
 	createdAt: z.string().optional(),
 });
@@ -176,7 +136,12 @@ export type JobTitle = z.infer<typeof jobTitleSchema>;
 /** The longest job title description the API keeps, after trimming. */
 export const JOB_TITLE_DESCRIPTION_MAX_LENGTH = 300;
 
-export type CreateJobTitleBody = { name: string; description: string };
+export type CreateJobTitleBody = {
+	name: string;
+	description: string;
+	/** `null` for no grade. */
+	gradeId: string | null;
+};
 
 /** A blank description is sent as none, so the list never shows an empty line. */
 export const descriptionOrNull = (description: string | null): string | null =>
@@ -202,6 +167,7 @@ export const createJobTitle = (
 		body: {
 			name: body.name.trim(),
 			description: descriptionOrNull(body.description),
+			gradeId: body.gradeId,
 		},
 	});
 
@@ -275,33 +241,6 @@ const listPath = (
 	if (branchId) search.set("branchId", branchId);
 	if (departmentId) search.set("departmentId", departmentId);
 	return `${companyPath(companyId)}/${resource}?${search.toString()}`;
-};
-
-/**
- * One page of the company's activity, newest first, limited to
- * `entityTypes` when given (every type otherwise); `page` counts from 1, as
- * people do.
- */
-export const fetchActivityPage = (
-	companyId: string,
-	{
-		page,
-		size,
-		entityTypes,
-	}: { page: number; size: number; entityTypes?: ReadonlyArray<string> },
-	signal?: AbortSignal
-): Promise<ListPage<AuditEvent>> => {
-	// The API counts pages from 0.
-	const query = new URLSearchParams({
-		page: String(page - 1),
-		size: String(size),
-	});
-	for (const type of entityTypes ?? []) query.append("entityType", type);
-	return fetchList(
-		`${companyPath(companyId)}/audit-events?${query.toString()}`,
-		auditEventSchema,
-		signal
-	);
 };
 
 export const companyMemberSchema = memberRefSchema.extend({
@@ -696,10 +635,18 @@ export const updateDepartment = (
 		{ method: "PUT", body: { name, status } }
 	);
 
-/** Replaces a Job title's name, description and status; its Department never changes. */
+/** Replaces a Job title's name, description, status and grade; its Department never changes. */
 export const updateJobTitle = (
 	companyId: string,
-	{ jobTitleId, branchId, departmentId, name, description, status }: JobTitle
+	{
+		jobTitleId,
+		branchId,
+		departmentId,
+		name,
+		description,
+		status,
+		grade,
+	}: JobTitle
 ): Promise<JobTitle> =>
 	apiRequest(
 		`${jobTitlesPath(companyId, branchId, departmentId)}/${encodeURIComponent(jobTitleId)}`,
@@ -711,6 +658,7 @@ export const updateJobTitle = (
 				name: name.trim(),
 				description: descriptionOrNull(description),
 				status,
+				gradeId: grade?.gradeId ?? null,
 			},
 		}
 	);

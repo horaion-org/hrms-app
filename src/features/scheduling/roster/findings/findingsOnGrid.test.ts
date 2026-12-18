@@ -3,6 +3,7 @@ import type { Finding } from "@/features/scheduling/roster/findings/finding";
 import {
 	cellKey,
 	placeFindings,
+	placeNotCleared,
 } from "@/features/scheduling/roster/findings/findingsOnGrid";
 import {
 	emptyFindingsFixture,
@@ -22,6 +23,7 @@ const WEEK = [
 const summary = (finding: Finding): string => {
 	if (finding.kind === "conflict") return finding.conflict.conflictId;
 	if (finding.kind === "message") return finding.message;
+	if (finding.kind === "notCleared") return `notCleared|${finding.date}`;
 	return finding.diagnostic.code;
 };
 
@@ -31,6 +33,46 @@ const summaries = (
 	Object.fromEntries(
 		[...map].map(([key, findings]) => [key, findings.map(summary)])
 	);
+
+const notCleared: Finding = {
+	kind: "notCleared",
+	membershipId: "m-1",
+	date: "2026-10-13",
+	problems: [
+		{
+			kind: "REQUIRED_SKILL_EXPIRED",
+			skillId: "skill-licence",
+			skillName: "Security Officer Licence",
+			jobTitleGradeCode: null,
+			heldGradeCode: null,
+		},
+	],
+};
+
+describe("placeNotCleared", () => {
+	it("given_aNotClearedDayInView_when_placed_then_itJoinsItsMembersCellBesideTheEnginesFindings", () => {
+		const engine = placeFindings(findingsOfEveryKindFixture(), WEEK);
+		const placed = placeNotCleared([notCleared], WEEK, engine);
+
+		expect(placed.byCell.get(cellKey("m-1", "2026-10-13"))).toContain(
+			notCleared
+		);
+		expect(placed.byRow).toBe(engine.byRow);
+		expect(engine.byCell.get(cellKey("m-1", "2026-10-13")) ?? []).not.toContain(
+			notCleared
+		);
+	});
+
+	it("given_noEngineFindingsOrADayOutOfView_when_placed_then_onlyTheDaysInViewAreMarked", () => {
+		const outOfView: Finding = { ...notCleared, date: "2026-12-01" };
+		const placed = placeNotCleared([notCleared, outOfView], WEEK, undefined);
+
+		expect(summaries(placed.byCell)).toEqual({
+			[cellKey("m-1", "2026-10-13")]: ["notCleared|2026-10-13"],
+		});
+		expect(placed.byRow.size).toBe(0);
+	});
+});
 
 describe("placeFindings", () => {
 	it("given_aWeekOfFindings_when_placed_then_marksCellsRowsAndDays", () => {

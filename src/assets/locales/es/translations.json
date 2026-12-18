@@ -1798,7 +1798,9 @@
 				"editSubmit": "Guardar cambios",
 				"editForbidden": "Ya no tienes permiso para cambiar este puesto.",
 				"editFailed": "No pudimos guardar el puesto. Inténtalo de nuevo.",
-				"gone": "Este puesto ya no existe."
+				"gone": "Este puesto ya no existe.",
+				"grade": "Grado",
+				"noGrade": "Ninguno"
 			},
 			"status": {
 				"deactivateTitle": "Desactivar {{name}}",
@@ -1816,7 +1818,9 @@
 				"namedByConstraints_one": "{{count}} restricción nombra este puesto y requerirá atención.",
 				"namedByConstraints_other": "{{count}} restricciones nombran este puesto y requerirán atención."
 			},
-			"department": "Departamento"
+			"department": "Departamento",
+			"grade": "Grado",
+			"noGrade": "—"
 		},
 		"activity": {
 			"title": "Actividad reciente",
@@ -2745,7 +2749,61 @@
 				"editForbidden": "Ya no tiene permiso para cambiar habilidades.",
 				"failed": "No pudimos crear la habilidad. Inténtelo de nuevo.",
 				"editFailed": "No pudimos guardar la habilidad. Inténtelo de nuevo."
-			}
+			},
+			"clearance": {
+				"problem": {
+					"REQUIRED_SKILL_MISSING": "No la tiene",
+					"REQUIRED_SKILL_EXPIRED": "Caducada",
+					"REQUIRED_SKILL_NOT_YET_ISSUED": "Aún no válida",
+					"REQUIRED_SKILL_WITHOUT_EXPIRY": "Sin fecha de caducidad",
+					"GRADE_NOT_RECORDED": "Grado no registrado",
+					"ABOVE_HELD_GRADE": "Por encima de su grado",
+					"AGE_UNKNOWN": "Fecha de nacimiento no registrada",
+					"UNKNOWN": "No habilitado"
+				},
+				"label": "Habilitación",
+				"controls": "Controles de la lista de habilitación",
+				"person": "Persona",
+				"jobTitleAndGrade": "Puesto y grado",
+				"today": "Hoy",
+				"expiring": "Caduca",
+				"none": "—",
+				"role": "{{jobTitle}} · {{grade}}",
+				"problemOf": "{{problem}}: {{skill}}",
+				"expiresOn": "{{skill}}, {{date}}",
+				"window": "Caduca en",
+				"windowDays": "{{count}} días",
+				"department": "Departamento",
+				"allDepartments": "Todos los departamentos",
+				"empty": "Todos están habilitados y nada caduca pronto.",
+				"failed": "No pudimos cargar la lista de habilitación. Inténtalo de nuevo."
+			},
+			"required": "Obligatoria",
+			"requirement": {
+				"label": "Obligatoria para",
+				"choices": {
+					"NOBODY": "Nadie",
+					"EVERYONE": "Todos",
+					"GRADES": "Grados elegidos"
+				},
+				"grades": "Grados",
+				"noGrades": "Aún no hay grados activos.",
+				"gradeAndAbove": "Añadir este grado y los superiores",
+				"gradeAndAbovePlaceholder": "Elige un grado",
+				"gradesRequired": "Elige al menos un grado.",
+				"from": "Desde",
+				"fromHint": "Opcional. Obligatoria desde este día.",
+				"fromAge": "Desde la edad",
+				"fromAgeHint": "Opcional.",
+				"fromAgeRange": "Usa una edad de 1 a 99, o déjalo vacío.",
+				"nobodyShort": "—",
+				"everyoneShort": "Todos",
+				"fromAgeShort": "{{age}}+",
+				"gradesFromAgeShort": "{{grades}} · {{age}}+"
+			},
+			"tabs": "Vistas de habilidades",
+			"catalogueTab": "Catálogo",
+			"clearanceTab": "Habilitación"
 		},
 		"accessAreas": {
 			"dashboard": {
@@ -2844,7 +2902,74 @@
 				"leftOut_other": "{{count}} permisos nuevos dejados fuera"
 			}
 		},
-		"stillUpdatingWrite": "El acceso aún se está actualizando tras un cambio reciente, así que esto no se guardó. Inténtalo de nuevo en unos segundos."
+		"stillUpdatingWrite": "El acceso aún se está actualizando tras un cambio reciente, así que esto no se guardó. Inténtalo de nuevo en unos segundos.",
+		"grades": {
+			"toast": {
+				"created": "Grado creado",
+				"updated": "Grado guardado",
+				"reordered": "Orden guardado"
+			},
+			"title": "Grados",
+			"subtitle": "La escala de grados, del más bajo al más alto.",
+			"caption": "Grados de la escala",
+			"create": "Añadir grado",
+			"label": "Grados",
+			"toolbar": "Controles de la lista de grados",
+			"empty": "Aún no hay grados.",
+			"failed": "No pudimos cargar los grados. Inténtalo de nuevo.",
+			"rank": "Nivel",
+			"code": "Código",
+			"name": "Nombre",
+			"monthsInGradeBelow": "Meses en el grado inferior",
+			"months_one": "{{count}} mes",
+			"months_other": "{{count}} meses",
+			"none": "—",
+			"statusUnknown": "Desconocido",
+			"moveUp": "Subir",
+			"moveDown": "Bajar",
+			"moveFailed": "El orden no se guardó. Inténtalo de nuevo.",
+			"moveForbidden": "No tienes permiso para reordenar los grados.",
+			"dialog": {
+				"title": "Añadir grado",
+				"editTitle": "Editar grado",
+				"description": "Añade un grado en lo más alto de la escala.",
+				"editDescription": "Cambia {{code}}.",
+				"submit": "Añadir grado",
+				"editSubmit": "Guardar",
+				"cancel": "Cancelar",
+				"code": "Código",
+				"codePlaceholder": "p. ej. SSO",
+				"codeHint": "De 2 a 16 caracteres",
+				"codeRequired": "Escribe un código.",
+				"codeLength": "Usa de 2 a 16 caracteres.",
+				"codeCharacters": "Usa solo letras, números, espacios y . ’ & - en el código.",
+				"name": "Nombre",
+				"namePlaceholder": "p. ej. Oficial de seguridad sénior",
+				"nameHint": "De {{min}} a {{max}} caracteres",
+				"nameCounter": "{{count}}/{{max}}",
+				"nameRequired": "Escribe un nombre.",
+				"nameLength": "Usa de {{min}} a {{max}} caracteres.",
+				"nameCharacters": "Usa solo letras, números, espacios y . ’ & - en el nombre.",
+				"months": "Meses en el grado inferior",
+				"monthsHint": "Opcional. Antes de poder tener este grado.",
+				"monthsRange": "Usa de 0 a 120 meses enteros, o déjalo vacío.",
+				"status": "Estado",
+				"forbidden": "No tienes permiso para añadir grados.",
+				"editForbidden": "No tienes permiso para editar grados.",
+				"failed": "El grado no se añadió. Inténtalo de nuevo.",
+				"editFailed": "El grado no se guardó. Inténtalo de nuevo."
+			},
+			"refusal": {
+				"notFound": "Este grado ya no existe.",
+				"inactive": "Este grado está inactivo. Elige otro.",
+				"codeConflict": "{{code}} ya es un código de grado.",
+				"invalidOrder": "Los grados cambiaron. Se han recargado; inténtalo de nuevo.",
+				"invalidCode": "Revisa el código e inténtalo de nuevo.",
+				"invalidName": "Revisa el nombre e inténtalo de nuevo.",
+				"memberGradeDateTaken": "Ya hay un grado que empieza en esta fecha.",
+				"memberGradeNotFound": "Esta entrada de grado ya no existe."
+			}
+		}
 	},
 	"shell": {
 		"welcome": "Te damos la bienvenida, <name>{{name}}</name>.",
@@ -3436,6 +3561,44 @@
 			"nobody": "Aquí no hay nadie para quien puedas solicitar. Elige otra sucursal u otro departamento e inténtalo de nuevo.",
 			"cancel": "Cancelar",
 			"continue": "Continuar"
+		},
+		"grades": {
+			"toast": {
+				"added": "Grado añadido",
+				"removed": "Grado quitado"
+			},
+			"title": "Grados",
+			"add": "Añadir grado",
+			"loading": "Cargando…",
+			"failed": "No pudimos cargar los grados.",
+			"empty": "Sin grado registrado.",
+			"grade": "Grado",
+			"from": "Desde",
+			"actions": "Acciones",
+			"remove": "Quitar {{grade}} desde {{date}}",
+			"removeFailed": "El grado no se quitó. Inténtalo de nuevo.",
+			"forbidden": "No tienes permiso para cambiar los grados de esta persona.",
+			"next": "Siguiente: {{code}} desde {{date}}",
+			"stillNeeded": "Aún necesita",
+			"confirmRemove": {
+				"title": "¿Quitar {{grade}} a {{name}}?",
+				"description": "Su grado anterior vuelve a aplicarse desde ese día.",
+				"confirm": "Quitar",
+				"cancel": "Cancelar"
+			},
+			"dialog": {
+				"title": "Añadir grado",
+				"description": "{{name}} lo tiene desde el día elegido.",
+				"grade": "Grado",
+				"gradePlaceholder": "Elige un grado",
+				"gradeRequired": "Elige un grado.",
+				"from": "Desde",
+				"fromRequired": "Elige un día.",
+				"submit": "Añadir grado",
+				"cancel": "Cancelar",
+				"failed": "El grado no se añadió. Inténtalo de nuevo."
+			},
+			"none": "—"
 		}
 	},
 	"numberStepper": {
@@ -4540,7 +4703,8 @@
 				"dateShort_other": "{{day}}: faltan {{count}} personas. Ver en Avisos",
 				"tileLabel_one": "{{label}}, por revisar: {{count}}",
 				"tileLabel_other": "{{label}}, por revisar: {{count}}"
-			}
+			},
+			"notCleared": "No habilitado: {{reason}}"
 		},
 		"scheduleMenu": {
 			"label": "Más acciones para {{name}}"
@@ -4632,7 +4796,8 @@
 				"forbidden": "Ya no tienes permiso para publicar o rechazar este cuadrante.",
 				"failed": "No pudimos guardar la decisión. Inténtalo de nuevo.",
 				"approvalPending": "Este cuadrante ya está pendiente de aprobación. Vuelve a cargar la página para ver en qué punto está.",
-				"noApprover": "Un paso del flujo de aprobación de este departamento no tiene a nadie que pueda aprobarlo. Pide a un administrador que lo cambie en Ajustes › Aprobaciones."
+				"noApprover": "Un paso del flujo de aprobación de este departamento no tiene a nadie que pueda aprobarlo. Pide a un administrador que lo cambie en Ajustes › Aprobaciones.",
+				"shiftsNotCleared": "Algunos turnos son de personas no habilitadas ese día. Cámbialos y después publica."
 			},
 			"shortShifts_one": "A {{count}} turno todavía le falta gente, y el personal verá el cuadrante tal como está. Busca cobertura desde Avisos, o publícalo tal como está.",
 			"shortShifts_other": "A {{count}} turnos todavía les falta gente, y el personal verá el cuadrante tal como está. Busca cobertura desde Avisos, o publícalo tal como está.",
@@ -4966,7 +5131,8 @@
 				"WORKS_ON_DAY_OFF": "{{name}} trabaja en su {{dayType}} el {{day}}.",
 				"COVERAGE_CHANGED_one": "{{shift}}, {{day}}: {{before}} → {{after}} persona.",
 				"COVERAGE_CHANGED_other": "{{shift}}, {{day}}: {{before}} → {{after}} personas.",
-				"UNKNOWN": "Otra comprobación se aplica a este cambio."
+				"UNKNOWN": "Otra comprobación se aplica a este cambio.",
+				"NOT_CLEARED": "No está habilitado para trabajar este día: revisa su habilitación."
 			},
 			"error": {
 				"revision": "Alguien cambió este cuadrante después de que lo abrieras. Revisa tu cambio de nuevo.",
@@ -5109,7 +5275,8 @@
 				"REST_DAY": "Día de descanso: aún no se ofrece",
 				"OUTSIDE_AVAILABILITY": "No disponible a esa hora",
 				"HOURS_UNKNOWN": "Horas de trabajo sin definir",
-				"UNKNOWN": "No puede cubrirlo"
+				"UNKNOWN": "No puede cubrirlo",
+				"NOT_CLEARED": "No habilitado"
 			},
 			"list": {
 				"suggested": "Sugerido",

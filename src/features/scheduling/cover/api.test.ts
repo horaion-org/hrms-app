@@ -81,6 +81,26 @@ describe("cover options client", () => {
 		expect(parsed.options[0]?.cells[0]).toEqual(option.cells[0]);
 	});
 
+	it("reads someone not cleared to work that day as its own reason, not UNKNOWN", async () => {
+		stubApi({
+			[`POST ${COVER_OPTIONS}`]: {
+				status: 200,
+				body: envelope(
+					coverOptionsFixture({
+						unavailable: [{ membershipId: "m-1", reason: "NOT_CLEARED" }],
+					})
+				),
+			},
+		});
+
+		const parsed = await fetchCoverOptions("c-1", UNIT, "s-1", {
+			...GAP,
+			expectedRevision: 1,
+		});
+
+		expect(parsed.unavailable[0]?.reason).toBe("NOT_CLEARED");
+	});
+
 	it("keys each gap's list at its revision below the schedule's own key", () => {
 		expect(coverOptionsKey("c-1", "s-1", GAP, 3)).toEqual([
 			...scheduleKey("c-1", "s-1"),

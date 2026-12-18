@@ -36,12 +36,8 @@ import {
 import { formatPeriod } from "@/features/scheduling/periods";
 import { publishModeOf } from "@/features/scheduling/schedules/PublishScheduleDialog";
 import { CheckedPublishDialog } from "@/features/scheduling/rulesCheck/CheckedPublishDialog";
-import { hasRosterHours } from "@/features/scheduling/hours/rosterHoursRows";
-import {
-	useRosterHours,
-	type RosterHoursState,
-} from "@/features/scheduling/hours/useRosterHours";
-import { useRosterPreferenceOutcomes } from "@/features/scheduling/preferenceOutcomes/usePreferenceOutcomes";
+import { useRosterReads } from "@/features/scheduling/roster/useRosterReads";
+import type { RosterHoursState } from "@/features/scheduling/hours/useRosterHours";
 import { RegenerateMonthDialog } from "@/features/scheduling/months/RegenerateMonthDialog";
 import { RegenerateScheduleDialog } from "@/features/scheduling/schedules/RegenerateScheduleDialog";
 import { regenerationOf } from "@/features/scheduling/schedules/regeneration";
@@ -100,8 +96,6 @@ import {
 	useScheduleAssignments,
 	type AssignmentList,
 } from "@/features/scheduling/schedules/useScheduleAssignments";
-import { useScheduleConstraints } from "@/features/scheduling/schedules/useScheduleConstraints";
-import { useScheduleShifts } from "@/features/scheduling/schedules/useScheduleShifts";
 import { WithdrawApprovalDialog } from "@/features/scheduling/schedules/WithdrawApprovalDialog";
 import {
 	startingContextQuery,
@@ -339,31 +333,15 @@ const ApiSchedule = ({
 		runId,
 		state.status === "ready" ? state.schedule.rosterRevision : 0
 	);
-	// The roster's hours by person, while the hours ledger holds its days.
-	const rosterHours = useRosterHours(
-		companyId,
-		unit,
-		scheduleId,
-		runId,
-		state.status === "ready" ? state.schedule.rosterRevision : 0,
-		state.status === "ready" && hasRosterHours(state.schedule)
-	);
-	// What the roster made of each person's shift preferences, said in a chosen day's panel.
-	const preferenceOutcomes = useRosterPreferenceOutcomes(
-		companyId,
-		unit,
-		scheduleId,
-		runId,
-		state.status === "ready" ? state.schedule.rosterRevision : 0
-	);
-	// The frozen shifts and constraints only name what the findings refer to.
-	const rosterSchedule = showsRoster ? state.schedule : undefined;
-	const shifts = useScheduleShifts(
-		companyId,
-		rosterSchedule,
-		rosterSchedule?.scheduleId
-	);
-	const constraints = useScheduleConstraints(companyId, rosterSchedule);
+	// Hours, preference outcomes, the frozen shifts and constraints, and who is not cleared, read beside the rows.
+	const { rosterHours, preferenceOutcomes, shifts, constraints, notCleared } =
+		useRosterReads(
+			companyId,
+			unit,
+			scheduleId,
+			runId,
+			state.status === "ready" ? state.schedule : undefined
+		);
 	const approval = useScheduleApproval(
 		companyId,
 		state.status === "ready" ? state.schedule : undefined
@@ -761,6 +739,7 @@ const ApiSchedule = ({
 					editing={editing}
 					hours={rosterHours}
 					monthsBeforeRun={runMonths.beforeRun}
+					notCleared={notCleared}
 					preferenceOutcomes={preferenceOutcomes}
 					schedule={schedule}
 					shifts={readyItems(shifts)}

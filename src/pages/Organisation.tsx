@@ -6,6 +6,7 @@ import type { FunctionComponent } from "@/common/types";
 import { ActivityItem } from "@/components/ui/ActivityItem";
 import { OverflowMenu, OverflowMenuItem } from "@/components/ui/OverflowMenu";
 import { StatCard } from "@/components/ui/StatCard";
+import { useGrades } from "@/features/grades/useGrades";
 import { describeActivity } from "@/features/organisation/activity";
 import { ActivityTitle } from "@/features/organisation/ActivityTitle";
 import { failedReadProblem } from "@/features/organisation/listColumns";
@@ -27,8 +28,12 @@ export const Organisation = (): FunctionComponent => {
 	// The overview fails only when the workspace read does; the same read, to say why and read it again.
 	const workspace = useQuery({ ...workspaceQuery, retry });
 	const navigate = useNavigate();
+	const access = useAccess();
 	// Importing creates branches, which needs the key company-wide.
-	const canImport = useAccess().can("branch:create", COMPANY_SCOPE);
+	const canImport = access.can("branch:create", COMPANY_SCOPE);
+	// The ladder is read by anyone who may read people somewhere.
+	const canReadGrades = access.canAnywhere("member_profile:read");
+	const grades = useGrades(companyId);
 	const numbers = new Intl.NumberFormat(i18n.language);
 	const figure = (stat: Visible<{ count: number | undefined }>): string =>
 		!stat.hidden && stat.count !== undefined
@@ -107,6 +112,14 @@ export const Organisation = (): FunctionComponent => {
 								caption={t("organisation.skills.caption")}
 								title={t("organisation.skills.title")}
 								value={figure(overview.skills)}
+							/>
+						)}
+						{canReadGrades && (
+							<StatCard
+								action={viewAll("/organisation/grades")}
+								caption={t("organisation.grades.caption")}
+								title={t("organisation.grades.title")}
+								value={figure({ hidden: false, count: grades.data?.length })}
 							/>
 						)}
 					</div>

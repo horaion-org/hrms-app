@@ -12,9 +12,11 @@ import {
 	fetchActiveDepartmentCount,
 	fetchActiveJobTitleCount,
 	fetchActiveSkillCount,
+} from "@/features/organisation/api";
+import {
 	fetchRecentActivity,
 	type AuditEvent,
-} from "@/features/organisation/api";
+} from "@/features/organisation/auditEvents";
 
 export const RECENT_ACTIVITY_SIZE = 4;
 

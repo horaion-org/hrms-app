@@ -4,7 +4,7 @@ import type { ListPage } from "@/common/schemas";
 import {
 	type AuditEvent,
 	fetchActivityPage,
-} from "@/features/organisation/api";
+} from "@/features/organisation/auditEvents";
 import { administrativeMeta } from "@/features/workspace/queryAccess";
 import { retry } from "@/features/workspace/retry";
 import { COMPANY_SCOPE } from "@/features/workspace/scopes";

@@ -30,6 +30,24 @@ const OVERVIEW = "GET /api/v1/companies/c-1/skill-overview";
 const CATEGORIES = "GET /api/v1/companies/c-1/skill-categories";
 const SKILLS = "POST /api/v1/companies/c-1/skills";
 const FORKLIFT = "/api/v1/companies/c-1/skills/skill-forklift";
+const CLEARANCE = "GET /api/v1/companies/c-1/clearance";
+const notCleared = {
+	membershipId: "m-1",
+	displayName: "Kent Chua",
+	departmentId: "d-1",
+	jobTitleName: "Security Officer",
+	heldGradeCode: "SO",
+	problemsToday: [
+		{
+			kind: "REQUIRED_SKILL_EXPIRED",
+			skillId: "skill-licence",
+			skillName: "Security Officer Licence",
+			jobTitleGradeCode: null,
+			heldGradeCode: null,
+		},
+	],
+	expiring: [],
+};
 const EVERY_KEY = [
 	"skill:read",
 	"skill:create",
@@ -91,7 +109,93 @@ const rowOf = async (
 	return row;
 };
 
+describe("Skills clearance", () => {
+	it("offers no Clearance tab without member_profile:read", async () => {
+		stubApi({ ...routes(["skill:read"]), [OVERVIEW]: pageReply([forklift]) });
+		await open();
+
+		await screen.findByRole("table", { name: "Skills" });
+		expect(screen.getByRole("tab", { name: "Catalogue" })).toBeVisible();
+		expect(screen.queryByRole("tab", { name: "Clearance" })).toBeNull();
+	});
+
+	it("lists who is not cleared today, and reads again for another window", async () => {
+		const calls = stubApi({
+			...routes(),
+			[OVERVIEW]: pageReply([forklift]),
+			[CLEARANCE]: pageReply([notCleared]),
+		});
+		await open();
+
+		await userEvent.click(
+			await screen.findByRole("tab", { name: "Clearance" })
+		);
+		const table = await screen.findByRole("table", { name: "Clearance" });
+		const row = await rowOf(table, "Kent Chua");
+		expect(
+			within(row).getByText("Expired: Security Officer Licence")
+		).toBeVisible();
+		expect(
+			within(row).getByRole("cell", { name: "Security Officer · SO" })
+		).toBeVisible();
+		const windows = (): Array<string | null> =>
+			calls
+				.filter((call) => call.path === "/api/v1/companies/c-1/clearance")
+				.map((call) => new URLSearchParams(call.search).get("withinDays"));
+		expect(windows()).toEqual(["30"]);
+
+		await userEvent.click(
+			screen.getByRole("button", { name: "Expiring within" })
+		);
+		await userEvent.click(
+			await screen.findByRole("option", { name: "90 days" })
+		);
+		await waitFor(() => {
+			expect(windows()).toEqual(["30", "90"]);
+		});
+	});
+});
+
 describe("Skills", () => {
+	it("says who a skill is required for: everyone, or the codes of its grades", async () => {
+		stubApi({
+			...routes(),
+			[OVERVIEW]: pageReply([
+				overviewFixture(
+					licenceFixture({
+						requiredFor: "GRADES",
+						requiredGrades: [
+							{
+								gradeId: "grade-so",
+								code: "SO",
+								name: "Security Officer",
+								rank: 1,
+							},
+							{
+								gradeId: "grade-ss",
+								code: "SS",
+								name: "Security Supervisor",
+								rank: 3,
+							},
+						],
+					})
+				),
+				overviewFixture(skillFixture({ requiredFor: "EVERYONE" })),
+			]),
+		});
+		await open();
+
+		const table = await screen.findByRole("table", { name: "Skills" });
+		const licenceRow = await rowOf(table, "Security Officer Licence");
+		expect(
+			within(licenceRow).getByRole("cell", { name: "SO, SS" })
+		).toBeVisible();
+		const forkliftRow = await rowOf(table, "Forklift");
+		expect(
+			within(forkliftRow).getByRole("cell", { name: "Everyone" })
+		).toBeVisible();
+	});
+
 	it("lists the catalogue with how each is measured, its holders and expiring credentials", async () => {
 		const calls = stubApi({
 			...routes(),
@@ -125,6 +229,7 @@ describe("Skills", () => {
 			"Category",
 			"Measured by",
 			"Expiry",
+			"Required",
 			"People",
 			"Status",
 			"Created",
@@ -230,6 +335,10 @@ describe("Skills", () => {
 			proficiencyScale: "NONE",
 			tracksExpiry: true,
 			validityMonths: 12,
+			requiredFor: "NOBODY",
+			requiredGradeIds: [],
+			requiredFrom: null,
+			requiredFromAge: null,
 		});
 	});
 

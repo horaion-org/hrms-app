@@ -131,6 +131,7 @@ const TWO_DUTY_MANAGERS = {
 						description: null,
 						status: "ACTIVE",
 						holderCount: 2,
+						grade: null,
 					},
 				],
 				page: { totalElements: 1 },

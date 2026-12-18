@@ -1537,6 +1537,44 @@
 			"nobody": "There’s no one here you may apply for. Choose another branch or department, then try again.",
 			"cancel": "Cancel",
 			"continue": "Continue"
+		},
+		"grades": {
+			"toast": {
+				"added": "Grade added",
+				"removed": "Grade removed"
+			},
+			"title": "Grades",
+			"add": "Add grade",
+			"loading": "Loading…",
+			"failed": "We couldn’t load the grades.",
+			"empty": "No grade recorded.",
+			"grade": "Grade",
+			"from": "From",
+			"actions": "Actions",
+			"remove": "Remove {{grade}} from {{date}}",
+			"removeFailed": "The grade was not removed. Please try again.",
+			"forbidden": "You don’t have permission to change this person’s grades.",
+			"next": "Next: {{code}} from {{date}}",
+			"stillNeeded": "Still needed",
+			"confirmRemove": {
+				"title": "Remove {{grade}} from {{name}}?",
+				"description": "Their grade before it applies again from that day.",
+				"confirm": "Remove",
+				"cancel": "Cancel"
+			},
+			"dialog": {
+				"title": "Add grade",
+				"description": "{{name}} holds it from the day chosen.",
+				"grade": "Grade",
+				"gradePlaceholder": "Choose a grade",
+				"gradeRequired": "Choose a grade.",
+				"from": "From",
+				"fromRequired": "Choose a day.",
+				"submit": "Add grade",
+				"cancel": "Cancel",
+				"failed": "The grade was not added. Please try again."
+			},
+			"none": "—"
 		}
 	},
 	"settings": {
@@ -2162,7 +2200,9 @@
 				"editSubmit": "Save changes",
 				"editForbidden": "You no longer have permission to change this job title.",
 				"editFailed": "We couldn’t save the job title. Try again.",
-				"gone": "This job title no longer exists."
+				"gone": "This job title no longer exists.",
+				"grade": "Grade",
+				"noGrade": "None"
 			},
 			"status": {
 				"deactivateTitle": "Deactivate {{name}}",
@@ -2184,7 +2224,9 @@
 			"people": "People",
 			"peopleCount_one": "{{count}} person",
 			"peopleCount_other": "{{count}} people",
-			"systemRole": "System Role"
+			"systemRole": "System Role",
+			"grade": "Grade",
+			"noGrade": "—"
 		},
 		"accessRoles": {
 			"defaults": {
@@ -3504,7 +3546,61 @@
 				"editForbidden": "You no longer have permission to change skills.",
 				"failed": "We couldn’t create the skill. Try again.",
 				"editFailed": "We couldn’t save the skill. Try again."
-			}
+			},
+			"clearance": {
+				"problem": {
+					"REQUIRED_SKILL_MISSING": "Not held",
+					"REQUIRED_SKILL_EXPIRED": "Expired",
+					"REQUIRED_SKILL_NOT_YET_ISSUED": "Not yet valid",
+					"REQUIRED_SKILL_WITHOUT_EXPIRY": "No expiry date",
+					"GRADE_NOT_RECORDED": "Grade not recorded",
+					"ABOVE_HELD_GRADE": "Above held grade",
+					"AGE_UNKNOWN": "Date of birth not recorded",
+					"UNKNOWN": "Not cleared"
+				},
+				"label": "Clearance",
+				"controls": "Clearance list controls",
+				"person": "Person",
+				"jobTitleAndGrade": "Job title and grade",
+				"today": "Today",
+				"expiring": "Expiring",
+				"none": "—",
+				"role": "{{jobTitle}} · {{grade}}",
+				"problemOf": "{{problem}}: {{skill}}",
+				"expiresOn": "{{skill}}, {{date}}",
+				"window": "Expiring within",
+				"windowDays": "{{count}} days",
+				"department": "Department",
+				"allDepartments": "All departments",
+				"empty": "Everyone is cleared and nothing expires soon.",
+				"failed": "We couldn’t load the clearance list. Please try again."
+			},
+			"required": "Required",
+			"requirement": {
+				"label": "Required for",
+				"choices": {
+					"NOBODY": "Nobody",
+					"EVERYONE": "Everyone",
+					"GRADES": "Chosen grades"
+				},
+				"grades": "Grades",
+				"noGrades": "No active grades yet.",
+				"gradeAndAbove": "Add this grade and above",
+				"gradeAndAbovePlaceholder": "Choose a grade",
+				"gradesRequired": "Choose at least one grade.",
+				"from": "From",
+				"fromHint": "Optional. Required from this day.",
+				"fromAge": "From age",
+				"fromAgeHint": "Optional.",
+				"fromAgeRange": "Use an age from 1 to 99, or leave it empty.",
+				"nobodyShort": "—",
+				"everyoneShort": "Everyone",
+				"fromAgeShort": "{{age}}+",
+				"gradesFromAgeShort": "{{grades}} · {{age}}+"
+			},
+			"tabs": "Skills views",
+			"catalogueTab": "Catalogue",
+			"clearanceTab": "Clearance"
 		},
 		"accessAreas": {
 			"dashboard": {
@@ -3603,7 +3699,74 @@
 				"leftOut_other": "{{count}} new permissions left out"
 			}
 		},
-		"stillUpdatingWrite": "Access is still being updated after a recent change, so this wasn’t saved. Try again in a few seconds."
+		"stillUpdatingWrite": "Access is still being updated after a recent change, so this wasn’t saved. Try again in a few seconds.",
+		"grades": {
+			"toast": {
+				"created": "Grade created",
+				"updated": "Grade saved",
+				"reordered": "Order saved"
+			},
+			"title": "Grades",
+			"subtitle": "The grade ladder, lowest first.",
+			"caption": "Grades on the ladder",
+			"create": "Add grade",
+			"label": "Grades",
+			"toolbar": "Grade list controls",
+			"empty": "No grades yet.",
+			"failed": "We couldn’t load the grades. Please try again.",
+			"rank": "Rank",
+			"code": "Code",
+			"name": "Name",
+			"monthsInGradeBelow": "Months in grade below",
+			"months_one": "{{count}} month",
+			"months_other": "{{count}} months",
+			"none": "—",
+			"statusUnknown": "Unknown",
+			"moveUp": "Move up",
+			"moveDown": "Move down",
+			"moveFailed": "The order was not saved. Please try again.",
+			"moveForbidden": "You don’t have permission to reorder grades.",
+			"dialog": {
+				"title": "Add grade",
+				"editTitle": "Edit grade",
+				"description": "Add a grade at the top of the ladder.",
+				"editDescription": "Change {{code}}.",
+				"submit": "Add grade",
+				"editSubmit": "Save",
+				"cancel": "Cancel",
+				"code": "Code",
+				"codePlaceholder": "e.g. SSO",
+				"codeHint": "2 to 16 characters",
+				"codeRequired": "Enter a code.",
+				"codeLength": "Use 2 to 16 characters.",
+				"codeCharacters": "Use only letters, numbers, spaces and . ’ & - in the code.",
+				"name": "Name",
+				"namePlaceholder": "e.g. Senior Security Officer",
+				"nameHint": "{{min}} to {{max}} characters",
+				"nameCounter": "{{count}}/{{max}}",
+				"nameRequired": "Enter a name.",
+				"nameLength": "Use {{min}} to {{max}} characters.",
+				"nameCharacters": "Use only letters, numbers, spaces and . ’ & - in the name.",
+				"months": "Months in the grade below",
+				"monthsHint": "Optional. Before someone may hold this grade.",
+				"monthsRange": "Use 0 to 120 whole months, or leave it empty.",
+				"status": "Status",
+				"forbidden": "You don’t have permission to add grades.",
+				"editForbidden": "You don’t have permission to edit grades.",
+				"failed": "The grade was not added. Please try again.",
+				"editFailed": "The grade was not saved. Please try again."
+			},
+			"refusal": {
+				"notFound": "This grade no longer exists.",
+				"inactive": "This grade is inactive. Choose another.",
+				"codeConflict": "{{code}} is already a grade code.",
+				"invalidOrder": "The grades changed. They have been reloaded; try again.",
+				"invalidCode": "Check the code and try again.",
+				"invalidName": "Check the name and try again.",
+				"memberGradeDateTaken": "A grade already starts on this date.",
+				"memberGradeNotFound": "This grade entry no longer exists."
+			}
+		}
 	},
 	"workspace": {
 		"branchSelector": {
@@ -4740,7 +4903,8 @@
 				"dateShort_other": "{{day}}: {{count}} people short. Show in Issues",
 				"tileLabel_one": "{{label}}, needs a look: {{count}}",
 				"tileLabel_other": "{{label}}, needs a look: {{count}}"
-			}
+			},
+			"notCleared": "Not cleared: {{reason}}"
 		},
 		"scheduleMenu": {
 			"label": "More actions for {{name}}"
@@ -4832,7 +4996,8 @@
 				"forbidden": "You no longer have permission to publish or reject this roster.",
 				"failed": "We couldn’t save the decision. Try again.",
 				"approvalPending": "This roster is already waiting for approval. Reload the page to see where it stands.",
-				"noApprover": "A step of this department’s approval flow has nobody who can approve it. Ask an admin to change it in Settings › Approvals."
+				"noApprover": "A step of this department’s approval flow has nobody who can approve it. Ask an admin to change it in Settings › Approvals.",
+				"shiftsNotCleared": "Some shifts go to people not cleared that day. Change them, then publish."
 			},
 			"shortShifts_one": "{{count}} shift is still short of people, and staff will see the roster as it is. Find cover for it from Issues, or publish as it is.",
 			"shortShifts_other": "{{count}} shifts are still short of people, and staff will see the roster as it is. Find cover for them from Issues, or publish as it is.",
@@ -5166,7 +5331,8 @@
 				"WORKS_ON_DAY_OFF": "{{name}} works on their {{dayType}} on {{day}}.",
 				"COVERAGE_CHANGED_one": "{{shift}}, {{day}}: {{before}} → {{after}} person.",
 				"COVERAGE_CHANGED_other": "{{shift}}, {{day}}: {{before}} → {{after}} people.",
-				"UNKNOWN": "Another check applies to this change."
+				"UNKNOWN": "Another check applies to this change.",
+				"NOT_CLEARED": "Not cleared to work this day: see the person’s clearance."
 			},
 			"error": {
 				"revision": "Someone changed this roster since you opened it. Check your change again.",
@@ -5309,7 +5475,8 @@
 				"REST_DAY": "Rest day: not offered yet",
 				"OUTSIDE_AVAILABILITY": "Not available then",
 				"HOURS_UNKNOWN": "Working hours not set",
-				"UNKNOWN": "Can't help"
+				"UNKNOWN": "Can't help",
+				"NOT_CLEARED": "Not cleared"
 			},
 			"list": {
 				"suggested": "Suggested",

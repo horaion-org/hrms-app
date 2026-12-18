@@ -192,6 +192,7 @@ const routes = (
 				description: null,
 				status: "ACTIVE",
 				holderCount: 1,
+				grade: null,
 			},
 		]),
 		[`GET ${COMPANY}/me/colleagues`]: page([
@@ -363,6 +364,7 @@ describe("A person's profile", () => {
 				"Department & role information",
 				"Access",
 				"Skills & proficiency (0)",
+				"Grades",
 			]);
 		});
 	});
