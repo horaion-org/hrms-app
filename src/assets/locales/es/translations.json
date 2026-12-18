@@ -43,7 +43,8 @@
 			"LEAVE_REQUEST_CHANGED": "Tu permiso cambió.",
 			"LEAVE_REQUEST_CANCELLED": "Tu permiso se canceló.",
 			"COVER_OFFER_SENT": "Te ofrecen un turno.",
-			"COVER_OFFER_ANSWERED": "Han respondido a tu oferta de cobertura."
+			"COVER_OFFER_ANSWERED": "Han respondido a tu oferta de cobertura.",
+			"NEW_ADVISORIES": "Nuevos avisos normativos para tu empresa."
 		},
 		"justNow": "Ahora mismo",
 		"delete": "Eliminar notificación",
@@ -53,7 +54,8 @@
 			"leave": "Permiso",
 			"schedule": "Horario",
 			"other": "Notificación",
-			"people": "Personas"
+			"people": "Personas",
+			"advisories": "Avisos"
 		},
 		"importResult": {
 			"finished": "Importación terminada: {{added}} añadidas, {{skipped}} omitidas, {{failed}} con error.",
@@ -702,6 +704,10 @@
 				"title": "General",
 				"description": "Nombre del espacio de trabajo, idioma, zona horaria y formato de fecha."
 			},
+			"profile": {
+				"title": "Perfil de la empresa",
+				"description": "País, sector y tipo de negocio, para los avisos normativos."
+			},
 			"notifications": {
 				"title": "Notificaciones",
 				"description": "Sobre qué se te avisa y cómo."
@@ -767,7 +773,6 @@
 			"defaultLanguage": "Idioma predeterminado",
 			"timeZone": "Zona horaria",
 			"dateFormat": "Formato de fecha",
-			"country": "País",
 			"languages": {
 				"en": "Inglés"
 			},
@@ -779,15 +784,12 @@
 				"monthDayYear": "MM DD AAAA",
 				"yearMonthDay": "AAAA MM DD"
 			},
-			"countries": {
-				"sg": "Singapur"
-			},
 			"cancel": "Cancelar",
 			"save": "Guardar cambios",
 			"failed": "No pudimos cargar los datos de tu espacio de trabajo. Inténtalo de nuevo.",
 			"saving": "Guardando…",
 			"saved": "Nombre del espacio de trabajo guardado.",
-			"preferencesUnavailable": "El idioma, la zona horaria, el formato de fecha y el país aún no se pueden cambiar.",
+			"preferencesUnavailable": "El idioma, la zona horaria y el formato de fecha aún no se pueden cambiar.",
 			"renameUnavailable": "Solo quienes pueden actualizar la empresa pueden cambiar el nombre del espacio de trabajo.",
 			"renameForbidden": "Ya no tienes permiso para cambiar el nombre de este espacio de trabajo.",
 			"saveFailed": "No pudimos guardar el nombre del espacio de trabajo. Inténtalo de nuevo.",
@@ -1027,6 +1029,60 @@
 				"editFailed": "No pudimos guardar el tipo de permiso. Inténtalo de nuevo.",
 				"reachRejected": "Una sucursal o un departamento que elegiste ya no existe. Vuelve a elegir."
 			}
+		},
+		"profile": {
+			"industries": {
+				"HOSPITALITY": "Hostelería y alojamiento",
+				"FOOD_AND_BEVERAGE": "Restauración",
+				"RETAIL": "Comercio minorista",
+				"HEALTHCARE": "Sanidad",
+				"SECURITY": "Seguridad",
+				"CLEANING": "Limpieza",
+				"LOGISTICS": "Logística",
+				"MANUFACTURING": "Fabricación",
+				"CONSTRUCTION": "Construcción",
+				"EDUCATION": "Educación",
+				"OTHER": "Otro"
+			},
+			"businessTypes": {
+				"HOTEL": "Hotel",
+				"SERVICED_APARTMENT": "Apartamento con servicios",
+				"ATTRACTION": "Atracción turística",
+				"RESTAURANT": "Restaurante",
+				"CAFE": "Cafetería",
+				"BAR": "Bar",
+				"FAST_FOOD": "Comida rápida",
+				"CATERING": "Catering",
+				"SUPERMARKET": "Supermercado",
+				"CONVENIENCE_STORE": "Tienda de conveniencia",
+				"DEPARTMENT_STORE": "Grandes almacenes",
+				"SPECIALITY_STORE": "Tienda especializada",
+				"HOSPITAL": "Hospital",
+				"CLINIC": "Clínica",
+				"NURSING_HOME": "Residencia de mayores"
+			},
+			"saved": "Perfil de la empresa guardado.",
+			"validation": {
+				"country": "Elige un país.",
+				"industry": "Elige un sector de la lista.",
+				"businessType": "Elige un tipo de negocio de la lista."
+			},
+			"rejected": "Este tipo de negocio no pertenece al sector, o el país no es válido. Revísalos e inténtalo de nuevo.",
+			"forbidden": "Ya no tienes permiso para cambiar el perfil de la empresa.",
+			"saveFailed": "No pudimos guardar el perfil de la empresa. Inténtalo de nuevo.",
+			"country": "País",
+			"industry": "Sector",
+			"businessType": "Tipo de negocio",
+			"notChosen": "Sin elegir",
+			"notListed": "No está en la lista",
+			"countrySearch": "Buscar países",
+			"countryEmpty": "No se encontraron países.",
+			"cancel": "Cancelar",
+			"save": "Guardar cambios",
+			"saving": "Guardando…",
+			"readOnly": "Solo quienes pueden actualizar la empresa pueden cambiar el perfil.",
+			"failed": "No pudimos cargar el perfil de la empresa. Inténtalo de nuevo.",
+			"hidden": "No tienes permiso para ver el perfil de la empresa."
 		}
 	},
 	"combobox": {
@@ -1375,6 +1431,18 @@
 					"read": "Las cifras, sin abrir los cuadrantes de los que salen"
 				}
 			},
+			"advisory": {
+				"name": "Avisos normativos",
+				"description": "Lo que encontró una revisión con IA al comparar las reglas de la empresa con la normativa.",
+				"actions": {
+					"read": "Ver avisos",
+					"run": "Lanzar una revisión"
+				},
+				"actionHints": {
+					"read": "Ver la página de avisos y su última revisión",
+					"run": "Iniciar una revisión con Revisar ahora"
+				}
+			},
 			"leave_request": {
 				"name": "Permisos",
 				"description": "Las solicitudes de permiso de cada persona y el tipo de permiso. Ver los motivos se concede por separado.",
@@ -1482,8 +1550,8 @@
 					"update": "Renombrar el espacio de trabajo"
 				},
 				"actionHints": {
-					"read": "Pensado para los datos propios de la empresa; todavía no se usa",
-					"update": "Cambiar el nombre del espacio de trabajo en Ajustes › General"
+					"read": "Ver el perfil de la empresa en Ajustes",
+					"update": "Cambiar el nombre del espacio de trabajo y el perfil de la empresa"
 				}
 			},
 			"branch": {
@@ -2712,6 +2780,10 @@
 				"name": "Informes",
 				"description": "Cifras de los cuadrantes: turnos sin cubrir, plantilla, horas extra y cambios tras publicar"
 			},
+			"advisories": {
+				"name": "Avisos normativos",
+				"description": "Avisos con IA sobre las reglas de la empresa, y lanzar una revisión"
+			},
 			"settingsCompany": {
 				"name": "Datos de la empresa",
 				"description": "Los datos propios de la empresa"
@@ -2790,7 +2862,8 @@
 			"myRoster": "Mi cuadrante",
 			"people": "Personas",
 			"organisation": "Organización",
-			"reports": "Informes"
+			"reports": "Informes",
+			"advisories": "Avisos"
 		},
 		"comingSoon": "Este módulo estará disponible pronto.",
 		"menu": "Menú",
@@ -6876,5 +6949,77 @@
 	"expandableList": {
 		"showAll": "Mostrar los {{count}}",
 		"showFewer": "Mostrar menos"
+	},
+	"advisories": {
+		"refusals": {
+			"industryNotSet": "Elige primero el sector en Perfil de la empresa.",
+			"noRegulations": "Aún no hay normativa para tu perfil. Prueba mañana.",
+			"runOpen": "Ya hay una revisión en curso.",
+			"coolingDown_one": "Revisado hace poco. Vuelve a intentarlo en {{count}} minuto.",
+			"coolingDown_other": "Revisado hace poco. Vuelve a intentarlo en {{count}} minutos.",
+			"coolingDownSoon": "Revisado hace poco. Vuelve a intentarlo pronto.",
+			"switchedOff": "Las revisiones están desactivadas aquí.",
+			"forbidden": "Ya no puedes lanzar revisiones.",
+			"stillUpdating": "Los accesos aún se están actualizando tras un cambio reciente. Inténtalo de nuevo en unos segundos.",
+			"failed": "No pudimos iniciar la revisión. Inténtalo de nuevo."
+		},
+		"run": {
+			"started": "Revisión iniciada.",
+			"button": "Revisar ahora"
+		},
+		"source": {
+			"label": "Fuente",
+			"open": "Abrir",
+			"openLabel": "Abrir la fuente: {{title}}",
+			"quoted": "Cita"
+		},
+		"priority": {
+			"HIGH": "Alta",
+			"MEDIUM": "Media",
+			"LOW": "Baja"
+		},
+		"item": {
+			"new": "Nuevo",
+			"actBy": "Actuar antes del {{date}}",
+			"details": "Detalles",
+			"action": "Acción"
+		},
+		"groups": {
+			"DISCREPANCY": "Discrepancias",
+			"UPCOMING_CHANGE": "Próximos cambios",
+			"FOR_YOUR_AWARENESS": "Para tu información"
+		},
+		"check": {
+			"NO_CHANGE": "Revisado el {{date}} · Sin cambios desde el {{since}}",
+			"RUN_STARTED": "Revisado el {{date}} · Hay cambios, revisión iniciada",
+			"RUN_ALREADY_OPEN": "Revisado el {{date}} · Revisión ya en curso",
+			"TOO_MANY_RULES": "Revisado el {{date}} · Demasiadas reglas para comparar",
+			"NO_REGULATIONS_TO_COMPARE": "Revisado el {{date}} · Aún no hay normativa",
+			"RESEARCH_NOT_DONE": "Revisado el {{date}} · Normativa aún no lista",
+			"UNKNOWN": "Revisado el {{date}}",
+			"never": "Aún sin revisar"
+		},
+		"notice": {
+			"running": "Revisando tus reglas…",
+			"failed": {
+				"MODEL_UNAVAILABLE": "La última revisión falló · Servicio de IA no disponible",
+				"ANSWER_REJECTED": "La última revisión falló · Respuesta rechazada",
+				"TIMED_OUT": "La última revisión falló · Tardó demasiado",
+				"PROCESSING_FAILED": "La última revisión falló · Error nuestro",
+				"NO_REGULATIONS_TO_COMPARE": "Última revisión · Sin normativa que comparar",
+				"TOO_MANY_RULES": "Última revisión · Demasiadas reglas para comparar",
+				"UNKNOWN": "La última revisión falló"
+			}
+		},
+		"title": "Avisos normativos",
+		"aiLabel": "Orientación con IA, no asesoría legal.",
+		"hidden": "No tienes permiso para ver los avisos.",
+		"failed": "No pudimos cargar los avisos. Inténtalo de nuevo.",
+		"empty": {
+			"noIndustry": "Sin sector. Elígelo en <0>Perfil de la empresa</0>.",
+			"noRegulations": "Aún no hay normativa para tu perfil.",
+			"noAdvisories": "La última revisión no dejó avisos.",
+			"notCheckedYet": "Aún no hay revisiones."
+		}
 	}
 }

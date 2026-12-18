@@ -43,7 +43,8 @@
 			"LEAVE_REQUEST_CHANGED": "Your leave was changed.",
 			"LEAVE_REQUEST_CANCELLED": "Your leave was cancelled.",
 			"COVER_OFFER_SENT": "You’re offered a shift.",
-			"COVER_OFFER_ANSWERED": "Your cover offer was answered."
+			"COVER_OFFER_ANSWERED": "Your cover offer was answered.",
+			"NEW_ADVISORIES": "New regulation advisories for your company."
 		},
 		"justNow": "Just now",
 		"delete": "Delete notification",
@@ -53,7 +54,8 @@
 			"leave": "Leave",
 			"schedule": "Schedule",
 			"other": "Notification",
-			"people": "People"
+			"people": "People",
+			"advisories": "Advisories"
 		},
 		"importResult": {
 			"finished": "Import finished: {{added}} added, {{skipped}} skipped, {{failed}} failed.",
@@ -956,7 +958,8 @@
 			"myRoster": "My roster",
 			"people": "People",
 			"organisation": "Organisation",
-			"reports": "Reports"
+			"reports": "Reports",
+			"advisories": "Advisories"
 		},
 		"comingSoon": "This Module is coming soon.",
 		"notifications": "Notifications",
@@ -1553,6 +1556,10 @@
 				"title": "General",
 				"description": "Workspace name, language, time zone and date format."
 			},
+			"profile": {
+				"title": "Company profile",
+				"description": "Country, industry and business type, for regulation advisories."
+			},
 			"notifications": {
 				"title": "Notifications",
 				"description": "What you are told about, and how."
@@ -1618,7 +1625,6 @@
 			"defaultLanguage": "Default Language",
 			"timeZone": "Time Zone",
 			"dateFormat": "Date Format",
-			"country": "Country",
 			"languages": {
 				"en": "English"
 			},
@@ -1629,9 +1635,6 @@
 				"dayMonthYear": "DD MM YYYY",
 				"monthDayYear": "MM DD YYYY",
 				"yearMonthDay": "YYYY MM DD"
-			},
-			"countries": {
-				"sg": "Singapore"
 			},
 			"cancel": "Cancel",
 			"save": "Save Changes",
@@ -1644,7 +1647,7 @@
 			},
 			"saving": "Saving…",
 			"saved": "Workspace name saved.",
-			"preferencesUnavailable": "Language, time zone, date format and country can’t be changed yet.",
+			"preferencesUnavailable": "Language, time zone and date format can’t be changed yet.",
 			"renameUnavailable": "Only people who can update the company can rename the workspace.",
 			"renameForbidden": "You no longer have permission to rename this workspace.",
 			"saveFailed": "We couldn’t save the workspace name. Please try again."
@@ -1878,6 +1881,60 @@
 				"addedSince_one": "{{count}} added since",
 				"addedSince_other": "{{count}} added since"
 			}
+		},
+		"profile": {
+			"industries": {
+				"HOSPITALITY": "Hospitality",
+				"FOOD_AND_BEVERAGE": "Food and beverage",
+				"RETAIL": "Retail",
+				"HEALTHCARE": "Healthcare",
+				"SECURITY": "Security",
+				"CLEANING": "Cleaning",
+				"LOGISTICS": "Logistics",
+				"MANUFACTURING": "Manufacturing",
+				"CONSTRUCTION": "Construction",
+				"EDUCATION": "Education",
+				"OTHER": "Other"
+			},
+			"businessTypes": {
+				"HOTEL": "Hotel",
+				"SERVICED_APARTMENT": "Serviced apartment",
+				"ATTRACTION": "Attraction",
+				"RESTAURANT": "Restaurant",
+				"CAFE": "Café",
+				"BAR": "Bar",
+				"FAST_FOOD": "Fast food",
+				"CATERING": "Catering",
+				"SUPERMARKET": "Supermarket",
+				"CONVENIENCE_STORE": "Convenience store",
+				"DEPARTMENT_STORE": "Department store",
+				"SPECIALITY_STORE": "Speciality store",
+				"HOSPITAL": "Hospital",
+				"CLINIC": "Clinic",
+				"NURSING_HOME": "Nursing home"
+			},
+			"saved": "Company profile saved.",
+			"validation": {
+				"country": "Choose a country.",
+				"industry": "Choose an industry from the list.",
+				"businessType": "Choose a business type from the list."
+			},
+			"rejected": "This business type doesn’t belong to the industry, or the country isn’t known. Check them and try again.",
+			"forbidden": "You no longer have permission to change the company profile.",
+			"saveFailed": "We couldn’t save the company profile. Please try again.",
+			"country": "Country",
+			"industry": "Industry",
+			"businessType": "Business type",
+			"notChosen": "Not chosen",
+			"notListed": "Not listed",
+			"countrySearch": "Search countries",
+			"countryEmpty": "No countries found.",
+			"cancel": "Cancel",
+			"save": "Save changes",
+			"saving": "Saving…",
+			"readOnly": "Only people who can update the company can change the profile.",
+			"failed": "We couldn’t load the company profile. Please try again.",
+			"hidden": "You don’t have permission to see the company profile."
 		}
 	},
 	"organisation": {
@@ -2600,6 +2657,18 @@
 					"read": "The figures, without opening the rosters behind them"
 				}
 			},
+			"advisory": {
+				"name": "Regulation advisories",
+				"description": "What an AI check found when comparing the company’s rules with the regulations.",
+				"actions": {
+					"read": "See advisories",
+					"run": "Run a check"
+				},
+				"actionHints": {
+					"read": "See the advisories page and its latest check",
+					"run": "Start a check with Check now"
+				}
+			},
 			"leave_request": {
 				"name": "Leave",
 				"description": "Each person’s leave requests and the kind of leave. The reasons are a separate permission.",
@@ -2649,8 +2718,8 @@
 					"update": "Rename the workspace"
 				},
 				"actionHints": {
-					"read": "Meant for the company’s own details; nothing uses it yet",
-					"update": "Change the workspace name on Settings › General"
+					"read": "See the company profile in Settings",
+					"update": "Rename the workspace and change the company profile"
 				}
 			},
 			"branch": {
@@ -3469,6 +3538,10 @@
 			"reports": {
 				"name": "Reports",
 				"description": "Figures across rosters: shifts short, staffing, overtime and changes after publishing"
+			},
+			"advisories": {
+				"name": "Regulation advisories",
+				"description": "AI advisories on the company’s rules, and running a check"
 			},
 			"settingsCompany": {
 				"name": "Company details",
@@ -6876,5 +6949,77 @@
 	"expandableList": {
 		"showAll": "Show all {{count}}",
 		"showFewer": "Show fewer"
+	},
+	"advisories": {
+		"refusals": {
+			"industryNotSet": "Set your industry in Company profile first.",
+			"noRegulations": "No regulations found for your profile yet. Try tomorrow.",
+			"runOpen": "A check is already running.",
+			"coolingDown_one": "Checked recently. Try again in {{count}} minute.",
+			"coolingDown_other": "Checked recently. Try again in {{count}} minutes.",
+			"coolingDownSoon": "Checked recently. Try again soon.",
+			"switchedOff": "Checks are switched off here.",
+			"forbidden": "You can no longer run checks.",
+			"stillUpdating": "Access is still being updated after a recent change. Try again in a few seconds.",
+			"failed": "We couldn’t start the check. Please try again."
+		},
+		"run": {
+			"started": "Check started.",
+			"button": "Check now"
+		},
+		"source": {
+			"label": "Source",
+			"open": "Open",
+			"openLabel": "Open the source: {{title}}",
+			"quoted": "Quoted"
+		},
+		"priority": {
+			"HIGH": "High",
+			"MEDIUM": "Medium",
+			"LOW": "Low"
+		},
+		"item": {
+			"new": "New",
+			"actBy": "Act by {{date}}",
+			"details": "Details",
+			"action": "Action"
+		},
+		"groups": {
+			"DISCREPANCY": "Discrepancies",
+			"UPCOMING_CHANGE": "Upcoming changes",
+			"FOR_YOUR_AWARENESS": "For your awareness"
+		},
+		"check": {
+			"NO_CHANGE": "Checked {{date}} · No changes since {{since}}",
+			"RUN_STARTED": "Checked {{date}} · Changes found, check started",
+			"RUN_ALREADY_OPEN": "Checked {{date}} · Check already running",
+			"TOO_MANY_RULES": "Checked {{date}} · Too many rules to compare",
+			"NO_REGULATIONS_TO_COMPARE": "Checked {{date}} · No regulations found yet",
+			"RESEARCH_NOT_DONE": "Checked {{date}} · Regulations not ready yet",
+			"UNKNOWN": "Checked {{date}}",
+			"never": "Not checked yet"
+		},
+		"notice": {
+			"running": "Checking your rules…",
+			"failed": {
+				"MODEL_UNAVAILABLE": "Last check failed · AI service unavailable",
+				"ANSWER_REJECTED": "Last check failed · Answer rejected",
+				"TIMED_OUT": "Last check failed · Took too long",
+				"PROCESSING_FAILED": "Last check failed · Our error",
+				"NO_REGULATIONS_TO_COMPARE": "Last check · No regulations to compare",
+				"TOO_MANY_RULES": "Last check · Too many rules to compare",
+				"UNKNOWN": "Last check failed"
+			}
+		},
+		"title": "Regulation advisories",
+		"aiLabel": "AI guidance, not legal advice.",
+		"hidden": "You don’t have permission to see advisories.",
+		"failed": "We couldn’t load the advisories. Please try again.",
+		"empty": {
+			"noIndustry": "No industry set. Set it in <0>Company profile</0>.",
+			"noRegulations": "No regulations found for your profile yet.",
+			"noAdvisories": "No advisories from the last check.",
+			"notCheckedYet": "No check yet."
+		}
 	}
 }
