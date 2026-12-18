@@ -19,10 +19,12 @@ import type { Advisories } from "@/features/advisories/api";
 import {
 	ADVISORIES_FIXTURE,
 	ADVISORIES_FIXTURE_MODEL_WORDS,
+	ADVISORIES_FIXTURE_RULE_NAME_WORDS,
 	FAILED_RUN,
 	NOTHING_YET_FIXTURE,
 	PENDING_RUN,
 	SUCCEEDED_RUN,
+	WORK_POLICY_RULE,
 } from "@/features/advisories/fixtures";
 import { endSession } from "@/features/auth/session";
 import { renderAuthApp } from "@/features/auth/testing";
@@ -36,12 +38,17 @@ const READ_AND_RUN = ["advisory:read", "advisory:run"];
  * The page's own words, with every fold closed (section 1 of the plan,
  * 13_hrms-app-regulation-advisory.md): at most 37 for its fixed parts (title,
  * AI label, check line, Check now, run notice, three group headings) and 8 per
- * advisory shown. The fixture shows three advisories.
+ * advisory shown, its figure labels and rule chips included. The fixture
+ * shows three advisories; the model's words and the company's rule names are
+ * counted apart, as the fixture states them.
  */
 const FIXED_WORDS = 37;
 const WORDS_PER_ADVISORY = 8;
 const WORD_BUDGET =
-	FIXED_WORDS + 3 * WORDS_PER_ADVISORY + ADVISORIES_FIXTURE_MODEL_WORDS;
+	FIXED_WORDS +
+	3 * WORDS_PER_ADVISORY +
+	ADVISORIES_FIXTURE_MODEL_WORDS +
+	ADVISORIES_FIXTURE_RULE_NAME_WORDS;
 
 let app: OpenedApp | undefined;
 beforeEach(() => {
@@ -255,6 +262,46 @@ describe("Advisories", () => {
 		expect(await screen.findByRole("alert")).toHaveTextContent(words);
 	});
 
+	it("says research is in progress when a check is refused for want of regulations", async () => {
+		const user = userEvent.setup();
+		stubApi(
+			routes(READ_AND_RUN, {
+				[`GET ${ADVISORIES}`]: answered({
+					...ADVISORIES_FIXTURE,
+					researchInProgress: true,
+				}),
+				[`POST ${RUNS}`]: problemReply(409, "NO_REGULATIONS_TO_COMPARE"),
+			})
+		);
+		await open();
+
+		await user.click(await screen.findByRole("button", { name: "Check now" }));
+
+		expect(await screen.findByRole("alert")).toHaveTextContent(
+			"Researching regulations for your profile. This takes a few minutes."
+		);
+	});
+
+	it("opens a related rule from its chip on the rule's own screen", async () => {
+		const user = userEvent.setup();
+		stubApi(routes(READ));
+		const opened = await open();
+
+		await user.click(
+			await screen.findByRole("link", {
+				name: "Work policy · Most hours a day",
+			})
+		);
+
+		await waitFor(() => {
+			expect(opened.router.state.location.pathname).toBe("/settings");
+		});
+		expect(opened.router.state.location.search).toEqual({
+			section: "scheduling",
+			rule: WORK_POLICY_RULE.ruleId,
+		});
+	});
+
 	it("follows the check already running instead of reporting a refusal", async () => {
 		const user = userEvent.setup();
 		const calls = stubApi(
@@ -307,6 +354,18 @@ describe("Advisories", () => {
 				},
 			},
 			"No regulations found for your profile yet.",
+		],
+		[
+			"research in progress and no regulations yet",
+			{
+				...NOTHING_YET_FIXTURE,
+				researchInProgress: true,
+				latestCheck: {
+					checkedOn: "2026-12-17",
+					result: "RESEARCH_NOT_DONE",
+				},
+			},
+			"Researching regulations for your profile. This takes a few minutes.",
 		],
 		[
 			"no advisories from the last check",
