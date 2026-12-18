@@ -10,8 +10,10 @@ import {
 	type FindingNames,
 	type FindingNameSources,
 } from "@/features/scheduling/roster/findings/findingNames";
+import type { Finding } from "@/features/scheduling/roster/findings/finding";
 import {
 	placeFindings,
+	placeNotCleared,
 	type GridFindings,
 } from "@/features/scheduling/roster/findings/findingsOnGrid";
 import {
@@ -103,6 +105,8 @@ export type RosterViewInput = {
 	daysBefore?: DaysBeforeRunState;
 	/** What the month reads say of the weeks before the run (`monthsBeforeRunOf`); none where none are read. */
 	monthsBeforeRun?: MonthsBeforeRun;
+	/** The days members are not cleared to work: marked on the grid and said in a chosen day's panel, never counted in Issues. */
+	notCleared?: ReadonlyArray<Finding>;
 };
 
 /** Everything the roster shows that follows from its rows and its view. */
@@ -236,6 +240,7 @@ export const rosterViewOf = ({
 	changesLeave,
 	daysBefore,
 	monthsBeforeRun,
+	notCleared = [],
 }: RosterViewInput): RosterView => {
 	// The days this schedule covers: its whole week, or a run of it (API ADR-0113).
 	const period = { start: schedule.coveredFrom, end: schedule.coveredTo };
@@ -272,11 +277,17 @@ export const rosterViewOf = ({
 	const findings = schedule.generation?.findings ?? null;
 	const counts = findings ? findingCounts(findings) : null;
 	// Names whenever there is a finding to show, information notes ("Rest carried in from before") included.
+	const showsEngineFindings =
+		findings !== null &&
+		counts !== null &&
+		(hasFindings(counts) || findings.diagnostics.length > 0);
 	const names =
-		findings &&
-		counts &&
-		(hasFindings(counts) || findings.diagnostics.length > 0)
-			? findingNames(findings, { assignments, shifts, constraints })
+		showsEngineFindings || notCleared.length > 0
+			? findingNames(findings ?? { members: [] }, {
+					assignments,
+					shifts,
+					constraints,
+				})
 			: null;
 	const changed = changedDays(assignments);
 	const leaveAndCover = leaveAndCoverDays(assignments);
@@ -330,7 +341,12 @@ export const rosterViewOf = ({
 		(row) => row.membershipId === chosenRow?.member?.membershipId
 	);
 	const chosenCell = chosenMemberRow?.days[chosenRow?.day ?? ""];
-	const placed = findings && names ? placeFindings(findings, days) : undefined;
+	const enginePlaced =
+		findings && names ? placeFindings(findings, days) : undefined;
+	const placed =
+		notCleared.length > 0
+			? placeNotCleared(notCleared, days, enginePlaced)
+			: enginePlaced;
 	return {
 		period,
 		days,

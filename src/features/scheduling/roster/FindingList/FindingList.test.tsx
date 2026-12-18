@@ -36,6 +36,48 @@ const morningCover: Finding = {
 };
 
 describe("FindingList", () => {
+	it("given_aNotClearedDay_when_listed_then_saysNotClearedAndTheFirstReasonsSkill", () => {
+		const notCleared: Finding = {
+			kind: "notCleared",
+			membershipId: "m-1",
+			date: "2026-10-13",
+			problems: [
+				{
+					kind: "ABOVE_HELD_GRADE",
+					skillId: null,
+					skillName: null,
+					jobTitleGradeCode: "SS",
+					heldGradeCode: "SO",
+				},
+			],
+		};
+		render(
+			<FindingList
+				names={names}
+				findings={[
+					{
+						...notCleared,
+						problems: [
+							{
+								kind: "REQUIRED_SKILL_EXPIRED",
+								skillId: "skill-licence",
+								skillName: "Security Officer Licence",
+								jobTitleGradeCode: null,
+								heldGradeCode: null,
+							},
+						],
+					},
+					notCleared,
+				]}
+			/>
+		);
+
+		expect(
+			screen.getByText("Not cleared: Security Officer Licence")
+		).toBeVisible();
+		expect(screen.getByText("Not cleared: SS")).toBeVisible();
+	});
+
 	it("given_findCoverAndAShiftLeftShort_when_listed_then_aFindCoverButtonForItsShiftAndDay", async () => {
 		const onFindCover = vi.fn();
 		render(

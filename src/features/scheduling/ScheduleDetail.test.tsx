@@ -25,6 +25,7 @@ import {
 } from "@/common/testing/stubApi";
 import { endSession } from "@/features/auth/session";
 import { renderAuthApp } from "@/features/auth/testing";
+import { scheduleClearanceDayFixture } from "@/features/scheduling/clearance/fixtures";
 import { frozenConstraintsFixture } from "@/features/scheduling/constraints/fixtures";
 import {
 	emptyFindingsFixture,
@@ -2571,6 +2572,20 @@ describe("what a roster reader is offered", () => {
 		await waitFor(() => {
 			expect(postsOf(calls, ROSTER_CHECK)).toHaveLength(1);
 		});
+	});
+
+	it("given_aNotClearedDay_when_opened_then_theGridMarksItsMember", async () => {
+		await openRoster({
+			...generatedRoster(["schedule:read"]),
+			[`GET ${SCHEDULE}/clearance`]: ok({
+				scheduleId: "s-1",
+				days: [scheduleClearanceDayFixture()],
+			}),
+		});
+
+		expect(
+			await screen.findByRole("button", { name: /^Aisha Rahman: 1 issue/ })
+		).toBeVisible();
 	});
 
 	it("given_noShiftPreferenceRead_when_opened_then_theRostersPreferencesAreNeverAsked", async () => {

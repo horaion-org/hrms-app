@@ -23,6 +23,7 @@ const WEEK = [
 const summary = (finding: Finding): string => {
 	if (finding.kind === "conflict") return finding.conflict.conflictId;
 	if (finding.kind === "message") return finding.message;
+	if (finding.kind === "notCleared") return `notCleared|${finding.date}`;
 	return finding.diagnostic.code;
 };
 

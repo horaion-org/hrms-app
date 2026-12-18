@@ -333,8 +333,8 @@ const ApiSchedule = ({
 		runId,
 		state.status === "ready" ? state.schedule.rosterRevision : 0
 	);
-	// Hours, preference outcomes and the frozen shifts and constraints, read beside the rows.
-	const { rosterHours, preferenceOutcomes, shifts, constraints } =
+	// Hours, preference outcomes, the frozen shifts and constraints, and who is not cleared, read beside the rows.
+	const { rosterHours, preferenceOutcomes, shifts, constraints, notCleared } =
 		useRosterReads(
 			companyId,
 			unit,
@@ -739,6 +739,7 @@ const ApiSchedule = ({
 					editing={editing}
 					hours={rosterHours}
 					monthsBeforeRun={runMonths.beforeRun}
+					notCleared={notCleared}
 					preferenceOutcomes={preferenceOutcomes}
 					schedule={schedule}
 					shifts={readyItems(shifts)}

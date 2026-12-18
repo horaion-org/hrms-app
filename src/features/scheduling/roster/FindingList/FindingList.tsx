@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { formattingLocale } from "@/common/formattingLocale";
@@ -15,6 +16,8 @@ import {
 } from "@/features/scheduling/roster/findings/finding";
 import type { FindingNames } from "@/features/scheduling/roster/findings/findingNames";
 import { ruleLabel } from "@/features/scheduling/roster/findings/ruleLabel";
+import type { ClearanceProblem } from "@/features/skills/api";
+import { clearanceProblemLabelKey } from "@/features/skills/clearanceWords";
 import { FINDING_TONE_ICONS } from "./findingToneIcons";
 
 export type FindingListProps = {
@@ -27,6 +30,20 @@ export type FindingListProps = {
 };
 
 const key = "scheduling.findings";
+
+/** What the first reason is about: its skill or the job title's grade, or else the reason itself. */
+const notClearedReason = (
+	problems: ReadonlyArray<ClearanceProblem>,
+	t: TFunction
+): string => {
+	const [first] = problems;
+	if (!first) return "";
+	return (
+		first.skillName ??
+		first.jobTitleGradeCode ??
+		t(clearanceProblemLabelKey(first.kind))
+	);
+};
 
 /**
  * Findings as the Issues panel lists them, each led by its tone's outline
@@ -135,6 +152,17 @@ export const FindingList = ({
 					);
 				// The app's own sentence says it in full; the engine's, with its raw dates, is left out.
 				return <p className="text-neutral-900">{sentence}</p>;
+			}
+			case "notCleared": {
+				const day = dayOf(finding.date);
+				return (
+					<p className="text-neutral-900">
+						{day && <span className="mr-2 text-neutral-700">{day}</span>}
+						{t(`${key}.notCleared`, {
+							reason: notClearedReason(finding.problems, t),
+						})}
+					</p>
+				);
 			}
 		}
 	};

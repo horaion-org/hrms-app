@@ -4703,7 +4703,8 @@
 				"dateShort_other": "{{day}}: faltan {{count}} personas. Ver en Avisos",
 				"tileLabel_one": "{{label}}, por revisar: {{count}}",
 				"tileLabel_other": "{{label}}, por revisar: {{count}}"
-			}
+			},
+			"notCleared": "No habilitado: {{reason}}"
 		},
 		"scheduleMenu": {
 			"label": "Más acciones para {{name}}"
@@ -4795,7 +4796,8 @@
 				"forbidden": "Ya no tienes permiso para publicar o rechazar este cuadrante.",
 				"failed": "No pudimos guardar la decisión. Inténtalo de nuevo.",
 				"approvalPending": "Este cuadrante ya está pendiente de aprobación. Vuelve a cargar la página para ver en qué punto está.",
-				"noApprover": "Un paso del flujo de aprobación de este departamento no tiene a nadie que pueda aprobarlo. Pide a un administrador que lo cambie en Ajustes › Aprobaciones."
+				"noApprover": "Un paso del flujo de aprobación de este departamento no tiene a nadie que pueda aprobarlo. Pide a un administrador que lo cambie en Ajustes › Aprobaciones.",
+				"shiftsNotCleared": "Algunos turnos son de personas no habilitadas ese día. Cámbialos y después publica."
 			},
 			"shortShifts_one": "A {{count}} turno todavía le falta gente, y el personal verá el cuadrante tal como está. Busca cobertura desde Avisos, o publícalo tal como está.",
 			"shortShifts_other": "A {{count}} turnos todavía les falta gente, y el personal verá el cuadrante tal como está. Busca cobertura desde Avisos, o publícalo tal como está.",
@@ -5129,7 +5131,8 @@
 				"WORKS_ON_DAY_OFF": "{{name}} trabaja en su {{dayType}} el {{day}}.",
 				"COVERAGE_CHANGED_one": "{{shift}}, {{day}}: {{before}} → {{after}} persona.",
 				"COVERAGE_CHANGED_other": "{{shift}}, {{day}}: {{before}} → {{after}} personas.",
-				"UNKNOWN": "Otra comprobación se aplica a este cambio."
+				"UNKNOWN": "Otra comprobación se aplica a este cambio.",
+				"NOT_CLEARED": "No está habilitado para trabajar este día: revisa su habilitación."
 			},
 			"error": {
 				"revision": "Alguien cambió este cuadrante después de que lo abrieras. Revisa tu cambio de nuevo.",
@@ -5272,7 +5275,8 @@
 				"REST_DAY": "Día de descanso: aún no se ofrece",
 				"OUTSIDE_AVAILABILITY": "No disponible a esa hora",
 				"HOURS_UNKNOWN": "Horas de trabajo sin definir",
-				"UNKNOWN": "No puede cubrirlo"
+				"UNKNOWN": "No puede cubrirlo",
+				"NOT_CLEARED": "No habilitado"
 			},
 			"list": {
 				"suggested": "Sugerido",

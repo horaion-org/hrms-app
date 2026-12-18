@@ -7,6 +7,7 @@ import { CountBadge } from "@/components/ui/CountBadge";
 import { DaySwitcher } from "@/components/ui/DaySwitcher";
 import type { DescriptionListItem } from "@/components/ui/DescriptionList";
 import { LastRosterChange } from "@/features/scheduling/rosterChanges/LastRosterChange";
+import type { Finding } from "@/features/scheduling/roster/findings/finding";
 import type { FindingNameSources } from "@/features/scheduling/roster/findings/findingNames";
 import { legendOf } from "@/features/scheduling/roster/roster";
 import {
@@ -106,6 +107,8 @@ export type GeneratedRosterProps = {
 	departmentWeeks?: DepartmentWeeks;
 	/** The roster's shift preference outcomes by person and day, said in a chosen day's panel; none without. */
 	preferenceOutcomes?: PreferenceOutcomeLookup;
+	/** The days members are not cleared to work, marked on the grid and said in a chosen day's panel; none without. */
+	notCleared?: ReadonlyArray<Finding>;
 	/** Told how many shifts are still short whenever Issues changes, so Publish can warn of them. */
 	onShortShiftsChange?: (count: number) => void;
 };
@@ -148,6 +151,7 @@ export const GeneratedRoster = ({
 	offeredDays,
 	departmentWeeks,
 	preferenceOutcomes,
+	notCleared,
 	onShortShiftsChange,
 }: GeneratedRosterProps): FunctionComponent => {
 	const { t, i18n } = useTranslation();
@@ -188,6 +192,7 @@ export const GeneratedRoster = ({
 		departmentWeeks,
 		daysBefore,
 		monthsBeforeRun,
+		notCleared,
 	});
 	const { rows, days, period, openList } = roster;
 	// A list or Find cover keeps to the grid's height and scrolls inside, so it never makes the row taller.

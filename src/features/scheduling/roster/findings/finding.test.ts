@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { scheduleClearanceDayFixture } from "@/features/scheduling/clearance/fixtures";
 import {
 	findingTone,
+	findingWeight,
 	messageFindings,
+	notClearedFindings,
 	strongestTone,
 	type Finding,
 } from "@/features/scheduling/roster/findings/finding";
@@ -49,6 +52,25 @@ describe("findingTone", () => {
 		expect(findingTone(conflict)).toBe("error");
 		expect(findingTone(message)).toBe("error");
 	});
+
+	it("given_aNotClearedDay_when_tonedAndWeighed_then_anErrorStandingForOnePerson", () => {
+		const notCleared: Finding = {
+			kind: "notCleared",
+			membershipId: "m-1",
+			date: "2026-10-13",
+			problems: [
+				{
+					kind: "REQUIRED_SKILL_EXPIRED",
+					skillId: "skill-licence",
+					skillName: "Security Officer Licence",
+					jobTitleGradeCode: null,
+					heldGradeCode: null,
+				},
+			],
+		};
+		expect(findingTone(notCleared)).toBe("error");
+		expect(findingWeight(notCleared)).toBe(1);
+	});
 });
 
 describe("strongestTone", () => {
@@ -61,6 +83,21 @@ describe("strongestTone", () => {
 
 	it("given_noFindings_when_compared_then_isInfo", () => {
 		expect(strongestTone([])).toBe("info");
+	});
+});
+
+describe("notClearedFindings", () => {
+	it("given_notClearedDays_when_mapped_then_oneFindingEachWithItsMemberDayAndReasons", () => {
+		const day = scheduleClearanceDayFixture();
+
+		expect(notClearedFindings([day])).toEqual([
+			{
+				kind: "notCleared",
+				membershipId: "m-1",
+				date: "2026-10-13",
+				problems: day.problems,
+			},
+		]);
 	});
 });
 

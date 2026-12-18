@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { scheduleClearanceDayFixture } from "@/features/scheduling/clearance/fixtures";
+import { notClearedFindings } from "@/features/scheduling/roster/findings/finding";
 import type { RosterSearch } from "@/features/scheduling/roster/rosterSearch";
 import type { ScheduleAssignment } from "@/features/scheduling/schedules/api";
 import {
@@ -219,6 +221,27 @@ describe("rosterViewOf", () => {
 				});
 		}
 	);
+});
+
+describe("rosterViewOf with not-cleared days", () => {
+	const notCleared = notClearedFindings([scheduleClearanceDayFixture()]);
+
+	it("given_aNotClearedDay_when_viewed_then_itsCellIsMarkedAndIssuesCountsNothingMore", () => {
+		const roster = viewOf({ notCleared });
+
+		expect(roster.placed?.byCell.get("m-1|2026-10-13")).toEqual(notCleared);
+		expect(roster.names).not.toBeNull();
+		expect(roster.listCounts.issues).toBe(viewOf({}).listCounts.issues);
+	});
+
+	it("given_theNotClearedDayChosen_when_viewed_then_itsPanelSaysIt", () => {
+		const { chosenDayNotes } = viewOf({
+			notCleared,
+			view: { week: "2026-10-12", cell: "m-1|2026-10-13" },
+		});
+
+		expect(chosenDayNotes?.findings?.list).toEqual(notCleared);
+	});
 });
 
 describe("sidePanelOf", () => {

@@ -1,7 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { I18nextProvider } from "react-i18next";
-import { render, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, expect, it, vi } from "vitest";
+import { configureApiClient, resetApiClient } from "@/common/api-client";
+import { problemReply, stubApi } from "@/common/testing/stubApi";
 import { authTestI18n } from "@/features/auth/testingI18n";
 import type { Schedule } from "@/features/scheduling/schedules/api";
 import { generatedScheduleFixture } from "@/features/scheduling/schedules/fixtures";
@@ -47,4 +50,33 @@ it("says a whole-week schedule becomes final for its week", () => {
 	).toHaveTextContent(
 		"Publishing makes this roster final for its week. It can’t be regenerated"
 	);
+});
+
+it("says why a roster with shifts for people not cleared that day is not published", async () => {
+	configureApiClient({
+		accessToken: () => Promise.resolve("test-pass"),
+		renew: () => Promise.resolve({ kind: "expired" }),
+		onUnauthenticated: () => {},
+	});
+	stubApi({
+		"POST /api/v1/companies/c-1/branches/b-1/departments/d-1/schedules/s-1/approval":
+			problemReply(409, "SCHEDULE_SHIFTS_NOT_CLEARED"),
+	});
+	renderDialog(generatedScheduleFixture({ status: "GENERATED" }));
+	const dialog = screen.getByRole("dialog", { name: "Publish these days?" });
+
+	await userEvent.click(
+		within(dialog).getByRole("button", { name: /^Publish/ })
+	);
+
+	expect(
+		await within(dialog).findByText(
+			"Some shifts go to people not cleared that day. Change them, then publish."
+		)
+	).toBeVisible();
+});
+
+afterEach(() => {
+	resetApiClient();
+	vi.unstubAllGlobals();
 });

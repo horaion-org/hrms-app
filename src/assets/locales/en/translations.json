@@ -4903,7 +4903,8 @@
 				"dateShort_other": "{{day}}: {{count}} people short. Show in Issues",
 				"tileLabel_one": "{{label}}, needs a look: {{count}}",
 				"tileLabel_other": "{{label}}, needs a look: {{count}}"
-			}
+			},
+			"notCleared": "Not cleared: {{reason}}"
 		},
 		"scheduleMenu": {
 			"label": "More actions for {{name}}"
@@ -4995,7 +4996,8 @@
 				"forbidden": "You no longer have permission to publish or reject this roster.",
 				"failed": "We couldn’t save the decision. Try again.",
 				"approvalPending": "This roster is already waiting for approval. Reload the page to see where it stands.",
-				"noApprover": "A step of this department’s approval flow has nobody who can approve it. Ask an admin to change it in Settings › Approvals."
+				"noApprover": "A step of this department’s approval flow has nobody who can approve it. Ask an admin to change it in Settings › Approvals.",
+				"shiftsNotCleared": "Some shifts go to people not cleared that day. Change them, then publish."
 			},
 			"shortShifts_one": "{{count}} shift is still short of people, and staff will see the roster as it is. Find cover for it from Issues, or publish as it is.",
 			"shortShifts_other": "{{count}} shifts are still short of people, and staff will see the roster as it is. Find cover for them from Issues, or publish as it is.",
@@ -5329,7 +5331,8 @@
 				"WORKS_ON_DAY_OFF": "{{name}} works on their {{dayType}} on {{day}}.",
 				"COVERAGE_CHANGED_one": "{{shift}}, {{day}}: {{before}} → {{after}} person.",
 				"COVERAGE_CHANGED_other": "{{shift}}, {{day}}: {{before}} → {{after}} people.",
-				"UNKNOWN": "Another check applies to this change."
+				"UNKNOWN": "Another check applies to this change.",
+				"NOT_CLEARED": "Not cleared to work this day: see the person’s clearance."
 			},
 			"error": {
 				"revision": "Someone changed this roster since you opened it. Check your change again.",
@@ -5472,7 +5475,8 @@
 				"REST_DAY": "Rest day: not offered yet",
 				"OUTSIDE_AVAILABILITY": "Not available then",
 				"HOURS_UNKNOWN": "Working hours not set",
-				"UNKNOWN": "Can't help"
+				"UNKNOWN": "Can't help",
+				"NOT_CLEARED": "Not cleared"
 			},
 			"list": {
 				"suggested": "Suggested",

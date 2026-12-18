@@ -33,6 +33,7 @@ const unavailableReasonSchema = z
 		"ROLE_NOT_HELD",
 		"SHIFT_NOT_ON_DAY",
 		"NOT_SCHEDULABLE_NOW",
+		"NOT_CLEARED",
 		"ALREADY_WORKING",
 		"REST_DAY",
 		"OUTSIDE_AVAILABILITY",

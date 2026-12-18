@@ -1,10 +1,16 @@
+import { useMemo } from "react";
 import type { DepartmentPath } from "@/common/companyPath";
+import { useScheduleClearance } from "@/features/scheduling/clearance/useScheduleClearance";
 import { hasRosterHours } from "@/features/scheduling/hours/rosterHoursRows";
 import {
 	useRosterHours,
 	type RosterHoursState,
 } from "@/features/scheduling/hours/useRosterHours";
 import { useRosterPreferenceOutcomes } from "@/features/scheduling/preferenceOutcomes/usePreferenceOutcomes";
+import {
+	notClearedFindings,
+	type Finding,
+} from "@/features/scheduling/roster/findings/finding";
 import type { Schedule } from "@/features/scheduling/schedules/api";
 import {
 	useScheduleConstraints,
@@ -26,6 +32,8 @@ export type RosterReads = {
 	shifts: ShiftList;
 	/** The frozen constraints, which only name what the findings refer to. */
 	constraints: ConstraintList;
+	/** The days members are not cleared to work, as findings; none until read, or when they can't be. */
+	notCleared: ReadonlyArray<Finding>;
 };
 
 /**
@@ -63,5 +71,16 @@ export const useRosterReads = (
 		rosterSchedule?.scheduleId
 	);
 	const constraints = useScheduleConstraints(companyId, rosterSchedule);
-	return { rosterHours, preferenceOutcomes, shifts, constraints };
+	const clearanceDays = useScheduleClearance(
+		companyId,
+		unit,
+		scheduleId,
+		runId,
+		revision
+	);
+	const notCleared = useMemo(
+		() => notClearedFindings(clearanceDays ?? []),
+		[clearanceDays]
+	);
+	return { rosterHours, preferenceOutcomes, shifts, constraints, notCleared };
 };
