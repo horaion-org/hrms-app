@@ -38,7 +38,11 @@ export const Advisories = (): FunctionComponent => {
 	// A check already running is followed, not reported as a refusal.
 	const refusal =
 		startRun.error && !isRunAlreadyOpen(startRun.error)
-			? advisoryRunRefusal(startRun.error, t)
+			? advisoryRunRefusal(
+					startRun.error,
+					t,
+					advisories?.researchInProgress ?? false
+				)
 			: undefined;
 	const emptyState = advisories && emptyStateOf(advisories);
 

@@ -36,23 +36,29 @@ describe("advisoryRunRefusal", () => {
 		[503, "DECISION_ENGINE_STALE", "advisories.refusals.stillUpdating"],
 		[404, "COMPANY_NOT_FOUND", "advisories.refusals.failed"],
 	])("words %s %s", (status, code, copy) => {
-		expect(advisoryRunRefusal(problem(status, code), t)).toBe(copy);
+		expect(advisoryRunRefusal(problem(status, code), t, false)).toBe(copy);
 	});
 
 	it("says how many minutes to wait after a recent check, rounded up", () => {
-		expect(advisoryRunRefusal(problem(429, "RATE_LIMITED", 90), t)).toBe(
+		expect(advisoryRunRefusal(problem(429, "RATE_LIMITED", 90), t, false)).toBe(
 			"advisories.refusals.coolingDown:2"
 		);
 	});
 
 	it("asks to wait a little when the API names no wait", () => {
-		expect(advisoryRunRefusal(problem(429, "RATE_LIMITED"), t)).toBe(
+		expect(advisoryRunRefusal(problem(429, "RATE_LIMITED"), t, false)).toBe(
 			"advisories.refusals.coolingDownSoon"
 		);
 	});
 
+	it("says research is in progress instead of asking to try tomorrow", () => {
+		expect(
+			advisoryRunRefusal(problem(409, "NO_REGULATIONS_TO_COMPARE"), t, true)
+		).toBe("advisories.empty.researching");
+	});
+
 	it("reads a network failure as a failed start", () => {
-		expect(advisoryRunRefusal(new Error("offline"), t)).toBe(
+		expect(advisoryRunRefusal(new Error("offline"), t, false)).toBe(
 			"advisories.refusals.failed"
 		);
 	});

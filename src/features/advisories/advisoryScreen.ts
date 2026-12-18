@@ -1,9 +1,11 @@
+import type { TFunction } from "i18next";
 import {
 	ADVISORY_TYPES,
 	isOpenRun,
 	type Advisories,
 	type Advisory,
 	type AdvisoryCheckResult,
+	type AdvisoryRelatedRule,
 	type AdvisoryRun,
 	type AdvisoryRunFailure,
 } from "@/features/advisories/api";
@@ -47,7 +49,11 @@ export const runNoticeOf = (
 
 /** Which empty state shows in place of the list. */
 export type EmptyState =
-	"noIndustry" | "noRegulations" | "noAdvisories" | "notCheckedYet";
+	| "noIndustry"
+	| "noRegulations"
+	| "researching"
+	| "noAdvisories"
+	| "notCheckedYet";
 
 const WAITING_FOR_REGULATIONS: ReadonlyArray<AdvisoryCheckResult> = [
 	"NO_REGULATIONS_TO_COMPARE",
@@ -58,7 +64,8 @@ const WAITING_FOR_REGULATIONS: ReadonlyArray<AdvisoryCheckResult> = [
  * The empty state, or undefined when there are advisories to list. A
  * succeeded run comes before the industry: a company that was compared had
  * an industry, so an API that does not send `industrySet` yet (read as
- * false) never hides "no advisories".
+ * false) never hides "no advisories". With no regulations yet, research in
+ * progress for the profile says so instead.
  */
 export const emptyStateOf = (
 	advisories: Advisories
@@ -72,8 +79,122 @@ export const emptyStateOf = (
 			WAITING_FOR_REGULATIONS.includes(checkResult)) ||
 		advisories.latestRun?.failure === "NO_REGULATIONS_TO_COMPARE"
 	)
-		return "noRegulations";
+		return advisories.researchInProgress ? "researching" : "noRegulations";
 	return "notCheckedYet";
+};
+
+/** Where a related rule lives, as its chip names it. */
+export type RulePlace =
+	"workPolicy" | "constraints" | "shifts" | "employmentTerms";
+
+/**
+ * Where a related rule lives: a constraint of the work policy or of a
+ * department, a shift, or employment terms. None for a kind or level a newer
+ * API adds.
+ */
+export const rulePlaceOf = (
+	rule: AdvisoryRelatedRule
+): RulePlace | undefined => {
+	if (rule.kind === "EMPLOYMENT_TERMS") return "employmentTerms";
+	if (rule.kind === "SHIFT") return "shifts";
+	if (rule.kind !== "CONSTRAINT") return undefined;
+	if (rule.level === "COMPANY") return "workPolicy";
+	return rule.level === "DEPARTMENT" ? "constraints" : undefined;
+};
+
+/** The screen that opens a related rule for editing, as a link's props. */
+export type RuleLink =
+	| { to: "/settings"; search: { section: "employment"; terms: string } }
+	| { to: "/settings"; search: { section: "scheduling"; rule: string } }
+	| {
+			to: "/scheduling";
+			search: {
+				view: "shifts";
+				branch?: string;
+				department: string;
+				shift: string;
+			};
+	  }
+	| {
+			to: "/scheduling";
+			search: {
+				view: "constraints";
+				branch?: string;
+				department: string;
+				rule: string;
+			};
+	  };
+
+/**
+ * The link that opens a related rule on its own screen. It carries ids
+ * only, never an action; the screen opens the rule only when its own list
+ * holds it. A shift or a department constraint names its department's
+ * Branch too, when known, so Scheduling lists the Branch that holds it. No
+ * link once the rule no longer exists (no name), nor when the department a
+ * shift or a department constraint needs is missing.
+ */
+export const ruleLink = (rule: AdvisoryRelatedRule): RuleLink | undefined => {
+	if (rule.name === null) return undefined;
+	const { ruleId, departmentId } = rule;
+	const branch = rule.branchId === null ? {} : { branch: rule.branchId };
+	switch (rulePlaceOf(rule)) {
+		case "employmentTerms":
+			return {
+				to: "/settings",
+				search: { section: "employment", terms: ruleId },
+			};
+		case "workPolicy":
+			return {
+				to: "/settings",
+				search: { section: "scheduling", rule: ruleId },
+			};
+		case "shifts":
+			return departmentId === null
+				? undefined
+				: {
+						to: "/scheduling",
+						search: {
+							view: "shifts",
+							...branch,
+							department: departmentId,
+							shift: ruleId,
+						},
+					};
+		case "constraints":
+			return departmentId === null
+				? undefined
+				: {
+						to: "/scheduling",
+						search: {
+							view: "constraints",
+							...branch,
+							department: departmentId,
+							rule: ruleId,
+						},
+					};
+		case undefined:
+			return undefined;
+	}
+};
+
+/**
+ * A related rule's chip label: where it lives, its department when it has
+ * one, and its name, e.g. "Constraints · Kitchen · Most hours a day". A rule
+ * that no longer exists says so.
+ */
+export const ruleLabelOf = (
+	rule: AdvisoryRelatedRule,
+	t: TFunction
+): string => {
+	if (rule.name === null) return t("advisories.rule.gone");
+	const place = rulePlaceOf(rule);
+	return [
+		place && t(`advisories.rule.places.${place}`),
+		rule.departmentName,
+		rule.name,
+	]
+		.filter((part): part is string => Boolean(part))
+		.join(" · ");
 };
 
 /** The latest daily check, as its line words it. */
