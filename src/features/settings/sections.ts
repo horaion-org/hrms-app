@@ -4,7 +4,7 @@
  * billing are offered only to people who may use them (`settingsAccess.ts`).
  */
 export const SETTINGS_GROUPS = [
-	{ group: "workspace", sections: ["general", "notifications"] },
+	{ group: "workspace", sections: ["general", "profile", "notifications"] },
 	{
 		group: "rostering",
 		sections: ["employment", "scheduling", "roster-approvals"],

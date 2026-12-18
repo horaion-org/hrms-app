@@ -94,7 +94,9 @@ it("shows the General settings prefilled with the current company's name", async
 	]);
 	// Only the groups with something offered are listed.
 	expect(within(sections).getAllByRole("list")).toHaveLength(2);
-	expect(within(sections).getByRole("list", { name: "Workspace" })).toBeVisible();
+	expect(
+		within(sections).getByRole("list", { name: "Workspace" })
+	).toBeVisible();
 	expect(within(sections).getByRole("list", { name: "Account" })).toBeVisible();
 
 	const general = screen.getByRole("region", { name: "General" });
@@ -116,9 +118,10 @@ it("shows the General settings prefilled with the current company's name", async
 	expect(
 		within(general).getByRole("button", { name: "Date Format" })
 	).toHaveTextContent("DD MM YYYY");
+	// The country is chosen in Company profile, not here.
 	expect(
-		within(general).getByRole("button", { name: "Country" })
-	).toHaveTextContent("Singapore");
+		within(general).queryByRole("button", { name: "Country" })
+	).not.toBeInTheDocument();
 	// No company:update in this workspace, so the name is shown read-only.
 	expect(
 		within(general).getByRole("textbox", { name: "Workspace Name" })
@@ -161,7 +164,9 @@ it("sends the old Access roles address to the roles page", async () => {
 	const opened = await open("/settings?section=access");
 
 	await waitFor(() => {
-		expect(opened.router.state.location.pathname).toBe("/settings/access-roles");
+		expect(opened.router.state.location.pathname).toBe(
+			"/settings/access-roles"
+		);
 	});
 });
 
@@ -254,7 +259,9 @@ it("shows the list alone on a phone until a section is chosen, then the section 
 		"max-md:hidden"
 	);
 
-	await userEvent.click(within(list).getByRole("link", { name: "Notifications" }));
+	await userEvent.click(
+		within(list).getByRole("link", { name: "Notifications" })
+	);
 	const panel = await screen.findByRole("region", { name: "Notifications" });
 	expect(panel).not.toHaveClass("max-md:hidden");
 	expect(list).toHaveClass("max-md:hidden");
@@ -587,5 +594,95 @@ describe("workspace name", () => {
 				"You no longer have permission to rename this workspace."
 			)
 		).toHaveAttribute("role", "alert");
+	});
+});
+
+describe("Company profile", () => {
+	const PROFILE = "/api/v1/companies/c-1/profile";
+	const HOTEL = {
+		companyId: "c-1",
+		country: "SG",
+		industry: "HOSPITALITY",
+		businessType: "HOTEL",
+	};
+
+	const routes = (
+		permissions: Array<string>
+	): Record<string, StubReply | Array<StubReply>> => ({
+		[REFRESH]: accessPassReply(),
+		[ME]: currentUserReply(),
+		[WORKSPACE]: workspaceReply([
+			{ uuid: "c-1", name: "Horaion", permissions },
+		]),
+		[`GET ${PROFILE}`]: { status: 200, body: envelope(HOTEL) },
+		[`PUT ${PROFILE}`]: {
+			status: 200,
+			body: envelope({ ...HOTEL, industry: "RETAIL", businessType: null }),
+		},
+	});
+
+	const renderToasts = ({ queryClient }: OpenedApp): void => {
+		render(
+			<I18nextProvider i18n={authTestI18n}>
+				<QueryClientProvider client={queryClient}>
+					<SuccessNotifications />
+				</QueryClientProvider>
+			</I18nextProvider>
+		);
+	};
+
+	it("saves another industry, clearing the business type, and confirms it", async () => {
+		const user = userEvent.setup();
+		const calls = stubApi(routes(["company:read", "company:update"]));
+		renderToasts(await open("/settings?section=profile"));
+		const panel = await screen.findByRole("region", {
+			name: "Company profile",
+		});
+		const industry = await within(panel).findByRole("button", {
+			name: "Industry",
+		});
+		expect(industry).toHaveTextContent("Hospitality");
+
+		await user.click(industry);
+		await user.click(await screen.findByRole("option", { name: "Retail" }));
+		await user.click(
+			within(panel).getByRole("button", { name: "Save changes" })
+		);
+
+		expect(await screen.findByRole("status")).toHaveTextContent(
+			"Company profile saved."
+		);
+		expect(
+			calls.filter((call) => call.method === "PUT" && call.path === PROFILE)
+		).toEqual([
+			expect.objectContaining({
+				body: { country: "SG", industry: "RETAIL", businessType: null },
+			}),
+		]);
+	});
+
+	it("shows the profile read-only to someone who may only read the company", async () => {
+		stubApi(routes(["company:read"]));
+		await open("/settings?section=profile");
+		const panel = await screen.findByRole("region", {
+			name: "Company profile",
+		});
+
+		expect(
+			await within(panel).findByText(
+				"Only people who can update the company can change the profile."
+			)
+		).toBeVisible();
+		expect(
+			within(panel).getByRole("button", { name: "Industry" })
+		).toBeDisabled();
+	});
+
+	it("leaves Company profile out of the list without the key to read the company", async () => {
+		stubApi(routes([]));
+		await open();
+		await screen.findByRole("textbox", { name: "Workspace Name" });
+
+		expect(screen.queryByRole("link", { name: "Company profile" })).toBeNull();
 	});
 });

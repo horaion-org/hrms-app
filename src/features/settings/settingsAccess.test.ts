@@ -22,6 +22,7 @@ const accessWith = (
 });
 
 const NOTHING: OptionalSections = {
+	profile: false,
 	employment: false,
 	scheduling: false,
 	"roster-approvals": false,
@@ -34,6 +35,7 @@ const NOTHING: OptionalSections = {
 
 describe("offeredSections", () => {
 	it.each([
+		["profile", "company:read"],
 		["employment", "employment_terms:read"],
 		["scheduling", "scheduling_policy:read"],
 		["leave-types", "leave_type:read"],
@@ -49,19 +51,18 @@ describe("offeredSections", () => {
 	);
 
 	it("offers both approvals with the approval flow read key company-wide", () => {
-		expect(
-			offeredSections(accessWith(["approval_flow:read"]), {})
-		).toEqual({
+		expect(offeredSections(accessWith(["approval_flow:read"]), {})).toEqual({
 			...NOTHING,
 			"roster-approvals": true,
 			"leave-approvals": true,
 		});
-		expect(
-			offeredSections(accessWith([], ["approval_flow:read"]), {})
-		).toEqual(NOTHING);
+		expect(offeredSections(accessWith([], ["approval_flow:read"]), {})).toEqual(
+			NOTHING
+		);
 	});
 
 	it.each([
+		"profile",
 		"employment",
 		"scheduling",
 		"roster-approvals",
@@ -118,9 +119,7 @@ describe("sectionForAccess", () => {
 				"leave-types"
 			)
 		).toBe("leave-types");
-		expect(sectionForAccess(accessWith([]), "leave-types")).toBe(
-			"leave-types"
-		);
+		expect(sectionForAccess(accessWith([]), "leave-types")).toBe("leave-types");
 		expect(
 			sectionForAccess(accessWith([], ["leave_duration:read"]), "data")
 		).toBe("data");

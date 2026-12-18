@@ -47,6 +47,7 @@ describe("parseSettingsSearch", () => {
 
 describe("visibleGroups and selectedSection", () => {
 	const nothing: OptionalSections = {
+		profile: false,
 		employment: false,
 		scheduling: false,
 		"roster-approvals": false,
@@ -57,6 +58,7 @@ describe("visibleGroups and selectedSection", () => {
 		data: false,
 	};
 	const everything: OptionalSections = {
+		profile: true,
 		employment: true,
 		scheduling: true,
 		"roster-approvals": true,
@@ -69,7 +71,7 @@ describe("visibleGroups and selectedSection", () => {
 
 	it("lists every group in order when everything is offered", () => {
 		expect(visibleGroups(everything)).toEqual([
-			{ group: "workspace", sections: ["general", "notifications"] },
+			{ group: "workspace", sections: ["general", "profile", "notifications"] },
 			{
 				group: "rostering",
 				sections: ["employment", "scheduling", "roster-approvals"],

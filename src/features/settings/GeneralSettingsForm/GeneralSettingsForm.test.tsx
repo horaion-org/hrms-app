@@ -12,7 +12,6 @@ const loaded: GeneralSettingsValues = {
 	defaultLanguage: "en",
 	timeZone: "Asia/Singapore",
 	dateFormat: "DD MM YYYY",
-	country: "SG",
 };
 
 type Save = (workspaceName: string) => Promise<string>;
@@ -66,7 +65,6 @@ it("prefills every field from the loaded settings with labelled controls", () =>
 		["Default Language", "English"],
 		["Time Zone", "Singapore (GMT +8)"],
 		["Date Format", "DD MM YYYY"],
-		["Country", "Singapore"],
 	] as const) {
 		expect(screen.getByRole("button", { name })).toHaveTextContent(value);
 	}
@@ -74,20 +72,18 @@ it("prefills every field from the loaded settings with labelled controls", () =>
 
 it("keeps the preferences fixed and says so right beside them", () => {
 	renderForm();
-	for (const name of [
-		"Default Language",
-		"Time Zone",
-		"Date Format",
-		"Country",
-	])
+	for (const name of ["Default Language", "Time Zone", "Date Format"])
 		expect(screen.getByRole("button", { name })).toBeDisabled();
 	const reason = screen.getByText(
-		"Language, time zone, date format and country can’t be changed yet."
+		"Language, time zone and date format can’t be changed yet."
 	);
 	expect(reason).toBeVisible();
 	expect(reason.previousElementSibling).toContainElement(
-		screen.getByRole("button", { name: "Country" })
+		screen.getByRole("button", { name: "Date Format" })
 	);
+	expect(
+		screen.queryByRole("button", { name: "Country" })
+	).not.toBeInTheDocument();
 });
 
 it("enables Save Changes only once the workspace name changed", async () => {

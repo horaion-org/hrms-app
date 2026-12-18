@@ -10,6 +10,7 @@ import type { Access } from "@/features/workspace/useAccess";
 
 /** The sections offered with a company-wide read key. */
 const READ_KEYS = {
+	profile: "company:read",
 	employment: "employment_terms:read",
 	scheduling: "scheduling_policy:read",
 	"roster-approvals": "approval_flow:read",
@@ -21,10 +22,11 @@ const READ_KEYS = {
 type AccessChecks = Pick<Access, "can" | "canAnywhere">;
 
 /**
- * Which optional Settings sections to offer. Employment terms, Work policy,
- * both approvals and Leave types are offered with their read key
- * company-wide, and also when the link names them (`?section=leave-types`),
- * so the section opens to say the person may not see it. Leave durations is
+ * Which optional Settings sections to offer. Company profile, Employment
+ * terms, Work policy, both approvals and Leave types are offered with their
+ * read key company-wide, and also when the link names them
+ * (`?section=leave-types`), so the section opens to say the person may not
+ * see it. Leave durations is
  * offered with its read key anywhere, since department admins manage their
  * own durations, or when the link names it. Access roles are offered when
  * the key is held anywhere (the list shows the roles where it is), Import
@@ -37,6 +39,7 @@ export const offeredSections = (
 	const offered = (section: keyof typeof READ_KEYS): boolean =>
 		access.can(READ_KEYS[section], COMPANY_SCOPE) || search.section === section;
 	return {
+		profile: offered("profile"),
 		employment: offered("employment"),
 		scheduling: offered("scheduling"),
 		"roster-approvals": offered("roster-approvals"),
