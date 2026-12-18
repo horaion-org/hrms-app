@@ -7040,6 +7040,80 @@
 			"researching": "Investigando la normativa para tu perfil. Tarda unos minutos.",
 			"noAdvisories": "La última revisión no dejó avisos.",
 			"notCheckedYet": "Aún no hay revisiones."
+		},
+		"counts": {
+			"label": "Cómo estás",
+			"toFix": "Por corregir",
+			"comingUp": "Próximamente",
+			"matches": "Coinciden"
+		},
+		"comparisons": {
+			"title": "Tus reglas",
+			"keys": {
+				"BREAK_DURING_A_SHIFT": "Pausas",
+				"MOST_WORK_HOURS_A_DAY": "Horas al día",
+				"MOST_OVERTIME_HOURS_A_MONTH": "Horas extra al mes",
+				"REST_DAYS_A_WEEK": "Días de descanso a la semana",
+				"LONGEST_RUN_WITHOUT_A_REST_DAY": "Días sin descanso"
+			},
+			"units": {
+				"HOURS_one": "{{count}} hora",
+				"HOURS_other": "{{count}} horas",
+				"DAYS_one": "{{count}} día",
+				"DAYS_other": "{{count}} días"
+			},
+			"law": {
+				"AT_MOST": "Como máximo {{figure}}",
+				"AT_LEAST": "Como mínimo {{figure}}",
+				"BY": "Antes de {{figure}}"
+			},
+			"yours": "Tuyo",
+			"lawLabel": "Ley",
+			"none": "Ninguna",
+			"inPlace": "Incluida",
+			"statuses": {
+				"MATCHES": "Coincide",
+				"DIFFERS": "Difiere",
+				"NOT_SET": "Sin definir"
+			},
+			"fix": "Corregir",
+			"fixShifts_one": "Corregir {{count}} turno",
+			"fixShifts_other": "Corregir {{count}} turnos",
+			"fixRules_one": "Corregir {{count}} regla",
+			"fixRules_other": "Corregir {{count}} reglas",
+			"openMatch": "{{name}}: {{figure}}, coincide con la ley. Abrir la regla.",
+			"openNotSet": "{{name}}: sin definir. Ley: {{law}}. Abrir Política de trabajo."
+		},
+		"comingUp": {
+			"title": "Próximamente"
+		},
+		"alsoWorthALook": "También conviene revisar",
+		"handledOutside": {
+			"title": "{{count}} se gestionan fuera de Horaion"
+		},
+		"decided": {
+			"title": "{{count}} decididas",
+			"undo": "Deshacer",
+			"undoLabel": "Deshacer la decisión sobre {{name}}"
+		},
+		"decisions": {
+			"notApplicable": "No nos aplica",
+			"later": "Más tarde",
+			"kinds": {
+				"NOT_APPLICABLE": "No nos aplica",
+				"LATER": "Más tarde",
+				"UNKNOWN": "Decidida"
+			},
+			"laterUntil": "Más tarde, hasta el {{date}}",
+			"saved": "Decisión guardada.",
+			"undone": "Decisión deshecha.",
+			"refusals": {
+				"changed": "Esto cambió desde que se cargó la página, así que se ha vuelto a leer.",
+				"forbidden": "Ya no puedes decidir sobre los avisos.",
+				"failed": "No pudimos guardarlo. Inténtalo de nuevo.",
+				"stillUpdating": "Los accesos aún se están actualizando tras un cambio reciente. Inténtalo de nuevo en unos segundos."
+			},
+			"menuLabel": "Decidir sobre {{name}}"
 		}
 	}
 }

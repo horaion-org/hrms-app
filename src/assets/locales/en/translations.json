@@ -7040,6 +7040,80 @@
 			"researching": "Researching regulations for your profile. This takes a few minutes.",
 			"noAdvisories": "No advisories from the last check.",
 			"notCheckedYet": "No check yet."
+		},
+		"counts": {
+			"label": "Where you stand",
+			"toFix": "To fix",
+			"comingUp": "Coming up",
+			"matches": "Matches"
+		},
+		"comparisons": {
+			"title": "Your rules",
+			"keys": {
+				"BREAK_DURING_A_SHIFT": "Breaks",
+				"MOST_WORK_HOURS_A_DAY": "Hours a day",
+				"MOST_OVERTIME_HOURS_A_MONTH": "Overtime a month",
+				"REST_DAYS_A_WEEK": "Rest days a week",
+				"LONGEST_RUN_WITHOUT_A_REST_DAY": "Days without a rest day"
+			},
+			"units": {
+				"HOURS_one": "{{count}} hour",
+				"HOURS_other": "{{count}} hours",
+				"DAYS_one": "{{count}} day",
+				"DAYS_other": "{{count}} days"
+			},
+			"law": {
+				"AT_MOST": "At most {{figure}}",
+				"AT_LEAST": "At least {{figure}}",
+				"BY": "By {{figure}}"
+			},
+			"yours": "Yours",
+			"lawLabel": "Law",
+			"none": "None",
+			"inPlace": "In place",
+			"statuses": {
+				"MATCHES": "Matches",
+				"DIFFERS": "Differs",
+				"NOT_SET": "Not set"
+			},
+			"fix": "Fix",
+			"fixShifts_one": "Fix {{count}} shift",
+			"fixShifts_other": "Fix {{count}} shifts",
+			"fixRules_one": "Fix {{count}} rule",
+			"fixRules_other": "Fix {{count}} rules",
+			"openMatch": "{{name}}: {{figure}}, matches the law. Open the rule.",
+			"openNotSet": "{{name}}: not set. Law: {{law}}. Open Work policy."
+		},
+		"comingUp": {
+			"title": "Coming up"
+		},
+		"alsoWorthALook": "Also worth a look",
+		"handledOutside": {
+			"title": "{{count}} handled outside Horaion"
+		},
+		"decided": {
+			"title": "{{count}} decided",
+			"undo": "Undo",
+			"undoLabel": "Undo the decision on {{name}}"
+		},
+		"decisions": {
+			"notApplicable": "Not applicable to us",
+			"later": "Later",
+			"kinds": {
+				"NOT_APPLICABLE": "Not applicable to us",
+				"LATER": "Later",
+				"UNKNOWN": "Decided"
+			},
+			"laterUntil": "Later, until {{date}}",
+			"saved": "Decision saved.",
+			"undone": "Decision undone.",
+			"refusals": {
+				"changed": "This item changed since the page loaded, so the page was read again.",
+				"forbidden": "You can no longer decide on advisories.",
+				"failed": "We couldn’t save that. Please try again.",
+				"stillUpdating": "Access is still being updated after a recent change. Try again in a few seconds."
+			},
+			"menuLabel": "Decide on {{name}}"
 		}
 	}
 }
