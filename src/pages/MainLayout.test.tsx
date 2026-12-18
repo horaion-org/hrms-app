@@ -115,7 +115,7 @@ describe("MainLayout side menu", () => {
 			},
 		});
 		const navigation = await openDashboard();
-		await within(navigation).findByRole("link", { name: "Reports" });
+		await within(navigation).findByRole("link", { name: "Advisories" });
 
 		const labels = within(navigation)
 			.getAllByRole("link")
@@ -130,6 +130,7 @@ describe("MainLayout side menu", () => {
 			"Shift preferences",
 			"Availability",
 			"Reports",
+			"Advisories",
 		]);
 	});
 
