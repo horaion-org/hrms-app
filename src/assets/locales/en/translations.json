@@ -3557,7 +3557,23 @@
 					"ABOVE_HELD_GRADE": "Above held grade",
 					"AGE_UNKNOWN": "Date of birth not recorded",
 					"UNKNOWN": "Not cleared"
-				}
+				},
+				"label": "Clearance",
+				"controls": "Clearance list controls",
+				"person": "Person",
+				"jobTitleAndGrade": "Job title and grade",
+				"today": "Today",
+				"expiring": "Expiring",
+				"none": "—",
+				"role": "{{jobTitle}} · {{grade}}",
+				"problemOf": "{{problem}}: {{skill}}",
+				"expiresOn": "{{skill}}, {{date}}",
+				"window": "Expiring within",
+				"windowDays": "{{count}} days",
+				"department": "Department",
+				"allDepartments": "All departments",
+				"empty": "Everyone is cleared and nothing expires soon.",
+				"failed": "We couldn’t load the clearance list. Please try again."
 			},
 			"required": "Required",
 			"requirement": {
@@ -3581,7 +3597,10 @@
 				"everyoneShort": "Everyone",
 				"fromAgeShort": "{{age}}+",
 				"gradesFromAgeShort": "{{grades}} · {{age}}+"
-			}
+			},
+			"tabs": "Skills views",
+			"catalogueTab": "Catalogue",
+			"clearanceTab": "Clearance"
 		},
 		"accessAreas": {
 			"dashboard": {

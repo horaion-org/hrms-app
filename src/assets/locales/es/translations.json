@@ -2760,7 +2760,23 @@
 					"ABOVE_HELD_GRADE": "Por encima de su grado",
 					"AGE_UNKNOWN": "Fecha de nacimiento no registrada",
 					"UNKNOWN": "No habilitado"
-				}
+				},
+				"label": "Habilitación",
+				"controls": "Controles de la lista de habilitación",
+				"person": "Persona",
+				"jobTitleAndGrade": "Puesto y grado",
+				"today": "Hoy",
+				"expiring": "Caduca",
+				"none": "—",
+				"role": "{{jobTitle}} · {{grade}}",
+				"problemOf": "{{problem}}: {{skill}}",
+				"expiresOn": "{{skill}}, {{date}}",
+				"window": "Caduca en",
+				"windowDays": "{{count}} días",
+				"department": "Departamento",
+				"allDepartments": "Todos los departamentos",
+				"empty": "Todos están habilitados y nada caduca pronto.",
+				"failed": "No pudimos cargar la lista de habilitación. Inténtalo de nuevo."
 			},
 			"required": "Obligatoria",
 			"requirement": {
@@ -2784,7 +2800,10 @@
 				"everyoneShort": "Todos",
 				"fromAgeShort": "{{age}}+",
 				"gradesFromAgeShort": "{{grades}} · {{age}}+"
-			}
+			},
+			"tabs": "Vistas de habilidades",
+			"catalogueTab": "Catálogo",
+			"clearanceTab": "Habilitación"
 		},
 		"accessAreas": {
 			"dashboard": {
