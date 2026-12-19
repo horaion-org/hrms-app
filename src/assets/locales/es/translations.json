@@ -3032,7 +3032,9 @@
 				"clientContact": "Contacto del cliente",
 				"supervisor": "Supervisor del sitio",
 				"supervisorSet": "Asignado",
-				"requirements": "Requisitos"
+				"requirements": "Requisitos",
+				"officers": "Agentes",
+				"approvedOfficersOnly": "Solo agentes aprobados"
 			},
 			"dialog": {
 				"title": "Crear sitio",
@@ -3079,7 +3081,8 @@
 				"endBeforeStart": "El fin debe ser igual o posterior al inicio.",
 				"forbidden": "No tienes permiso para cambiar sitios aquí.",
 				"failed": "No pudimos crear el sitio. Inténtalo de nuevo.",
-				"editFailed": "No pudimos guardar el sitio. Inténtalo de nuevo."
+				"editFailed": "No pudimos guardar el sitio. Inténtalo de nuevo.",
+				"approvedOfficersOnly": "Solo agentes aprobados"
 			},
 			"refusal": {
 				"codeConflict": "Ya existe un sitio con el código {{code}}.",
@@ -3145,6 +3148,55 @@
 				"toast": {
 					"saved": "Agente guardado",
 					"removed": "Agente quitado"
+				},
+				"title": "Agentes",
+				"add": "Añadir agente",
+				"label": "Agentes de {{code}}",
+				"empty": "Ningún agente en la lista",
+				"loadFailed": "No pudimos cargar los agentes.",
+				"name": "Nombre",
+				"statusHeader": "Estado",
+				"decidedOn": "Fecha",
+				"note": "Nota",
+				"none": "—",
+				"menu": "Acciones de {{name}}",
+				"change": "Cambiar",
+				"remove": "Quitar",
+				"status": {
+					"APPROVED": "Aprobado",
+					"NOT_TO_BE_DEPLOYED": "No desplegar",
+					"UNKNOWN": "Desconocido"
+				},
+				"failed": "No pudimos guardar el agente. Inténtalo de nuevo.",
+				"removeFailed": "No pudimos quitar el agente. Inténtalo de nuevo.",
+				"refusal": {
+					"memberNotFound": "Esta persona ya no es miembro.",
+					"exists": "Esta persona ya está en la lista.",
+					"note": "La nota no se aceptó.",
+					"notFound": "Esta persona ya no está en la lista."
+				},
+				"dialog": {
+					"title": "Añadir agente",
+					"editTitle": "Cambiar agente",
+					"description": "En {{code}}",
+					"editDescription": "{{name}} en {{code}}",
+					"submit": "Guardar",
+					"cancel": "Cancelar",
+					"person": "Persona",
+					"personHint": "Busca por nombre",
+					"personPlaceholder": "Elige una persona",
+					"personRequired": "Elige una persona.",
+					"status": "Estado",
+					"decidedOn": "Fecha de la decisión",
+					"note": "Nota",
+					"noteCounter": "{{count}}/{{max}}",
+					"noteTooLong": "Como máximo 200 caracteres"
+				},
+				"confirmRemove": {
+					"title": "¿Quitar a {{name}} de {{code}}?",
+					"description": "Se puede volver a añadir más tarde.",
+					"confirm": "Quitar",
+					"cancel": "Cancelar"
 				}
 			}
 		}

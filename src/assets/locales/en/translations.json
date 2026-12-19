@@ -3841,7 +3841,9 @@
 				"clientContact": "Client contact",
 				"supervisor": "Site supervisor",
 				"supervisorSet": "Assigned",
-				"requirements": "Requirements"
+				"requirements": "Requirements",
+				"officers": "Officers",
+				"approvedOfficersOnly": "Approved officers only"
 			},
 			"dialog": {
 				"title": "Create site",
@@ -3888,7 +3890,8 @@
 				"endBeforeStart": "End on or after the start.",
 				"forbidden": "You don’t have permission to change sites here.",
 				"failed": "We couldn’t create the site. Try again.",
-				"editFailed": "We couldn’t save the site. Try again."
+				"editFailed": "We couldn’t save the site. Try again.",
+				"approvedOfficersOnly": "Approved officers only"
 			},
 			"refusal": {
 				"codeConflict": "A site with code {{code}} already exists.",
@@ -3954,6 +3957,55 @@
 				"toast": {
 					"saved": "Officer saved",
 					"removed": "Officer removed"
+				},
+				"title": "Officers",
+				"add": "Add officer",
+				"label": "Officers of {{code}}",
+				"empty": "No officers listed",
+				"loadFailed": "We couldn’t load the officers.",
+				"name": "Name",
+				"statusHeader": "Status",
+				"decidedOn": "Date",
+				"note": "Note",
+				"none": "—",
+				"menu": "Actions for {{name}}",
+				"change": "Change",
+				"remove": "Remove",
+				"status": {
+					"APPROVED": "Approved",
+					"NOT_TO_BE_DEPLOYED": "Not to be deployed",
+					"UNKNOWN": "Unknown"
+				},
+				"failed": "We couldn’t save the officer. Try again.",
+				"removeFailed": "We couldn’t remove the officer. Try again.",
+				"refusal": {
+					"memberNotFound": "This person is no longer a member.",
+					"exists": "This person is already listed.",
+					"note": "The note wasn’t accepted.",
+					"notFound": "This person is no longer listed."
+				},
+				"dialog": {
+					"title": "Add officer",
+					"editTitle": "Change officer",
+					"description": "At {{code}}",
+					"editDescription": "{{name}} at {{code}}",
+					"submit": "Save",
+					"cancel": "Cancel",
+					"person": "Person",
+					"personHint": "Search by name",
+					"personPlaceholder": "Choose a person",
+					"personRequired": "Choose a person.",
+					"status": "Status",
+					"decidedOn": "Date decided",
+					"note": "Note",
+					"noteCounter": "{{count}}/{{max}}",
+					"noteTooLong": "At most 200 characters"
+				},
+				"confirmRemove": {
+					"title": "Remove {{name}} from {{code}}?",
+					"description": "They can be added again later.",
+					"confirm": "Remove",
+					"cancel": "Cancel"
 				}
 			}
 		}

@@ -20,6 +20,7 @@ import {
 	POST_DEPARTMENT,
 	SITE_BRANCH,
 	postsFixture,
+	siteOfficersFixture,
 	siteSummaryOf,
 	sitesFixture,
 } from "@/features/sites/fixtures";
@@ -27,7 +28,7 @@ import {
 /*
  * The signed-in app on the Sites and posts page, for the page's and its
  * dialogs' tests: company c-1, branch b-1, every site and post of
- * `fixtures.ts`, and the lists the dialogs offer.
+ * `fixtures.ts` (CBP's two officers), and the lists the dialogs offer.
  */
 
 export const COMPANY = "/api/v1/companies/c-1";
@@ -97,6 +98,8 @@ export const sitesRoutes = (
 		[`GET ${SITES}/site-cbp/posts`]: ok(
 			posts.filter((post) => post.siteId === "site-cbp")
 		),
+		[`GET ${SITES}/site-mbt/officers`]: ok([]),
+		[`GET ${SITES}/site-cbp/officers`]: ok(siteOfficersFixture()),
 		[`GET ${COMPANY}/shifts`]: ok([]),
 		[`GET ${COMPANY}/branches`]: page([SITE_BRANCH]),
 		[`GET ${COMPANY}/departments`]: page([POST_DEPARTMENT]),

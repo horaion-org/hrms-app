@@ -3,6 +3,7 @@ import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { FunctionComponent } from "@/common/types";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { DatePicker } from "@/components/forms/DatePicker";
 import { FormRow, formRowIds } from "@/components/forms/FormRow";
 import { Input } from "@/components/forms/Input";
@@ -295,6 +296,11 @@ export const SiteDialog = ({
 					{...register("requirements")}
 				/>
 			)}
+			<Checkbox
+				disabled={isSubmitting}
+				label={t(`${key}.approvedOfficersOnly`)}
+				{...register("approvedOfficersOnly")}
+			/>
 			{editing &&
 				row(
 					"status",

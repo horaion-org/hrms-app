@@ -50,6 +50,7 @@ export type SiteValues = {
 	/** The supervisor's membership id; empty for none. */
 	supervisorId: string;
 	requirements: string;
+	approvedOfficersOnly: boolean;
 	status: (typeof SITE_STATUSES)[number];
 };
 
@@ -109,6 +110,7 @@ export const siteSchema = (t: TFunction): z.ZodType<SiteValues, SiteValues> =>
 				SITE_TEXT_LIMITS.requirements,
 				t(`${key}.textTooLong`)
 			),
+			approvedOfficersOnly: z.boolean(),
 			status: z.enum(SITE_STATUSES),
 		})
 		.refine(
@@ -139,6 +141,7 @@ export const initialSiteValues = (
 	clientContactName: editing?.clientContactName ?? "",
 	supervisorId: editing?.siteSupervisorMembershipId ?? "",
 	requirements: editing?.requirements ?? "",
+	approvedOfficersOnly: editing?.approvedOfficersOnly ?? false,
 	status: editing?.status === "INACTIVE" ? "INACTIVE" : "ACTIVE",
 });
 
@@ -160,5 +163,5 @@ export const siteBodyOf = (values: SiteValues): SaveSiteBody => ({
 	clientContactName: orNull(values.clientContactName),
 	siteSupervisorMembershipId: orNull(values.supervisorId),
 	requirements: orNull(values.requirements),
-	approvedOfficersOnly: false,
+	approvedOfficersOnly: values.approvedOfficersOnly,
 });

@@ -20,8 +20,9 @@ const key = "organisation.sites.details";
 
 /**
  * A site's contract details: client, address, contract period and hours,
- * client contact, supervisor and requirements, "—" where none is set. Edit
- * shows with `branch:update` at the site's Branch.
+ * client contact, supervisor and requirements, "—" where none is set, and
+ * an Officers row when only approved officers may work there. Edit shows
+ * with `branch:update` at the site's Branch.
  */
 export const SiteDetails = ({
 	site,
@@ -80,6 +81,14 @@ export const SiteDetails = ({
 						label: t(`${key}.requirements`),
 						value: site.requirements ?? none,
 					},
+					...(site.approvedOfficersOnly
+						? [
+								{
+									label: t(`${key}.officers`),
+									value: t(`${key}.approvedOfficersOnly`),
+								},
+							]
+						: []),
 				]}
 			/>
 		</Card>

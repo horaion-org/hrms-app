@@ -20,6 +20,7 @@ import { PostDialog } from "@/features/sites/PostDialog";
 import { siteColumns } from "@/features/sites/siteColumns";
 import { SiteDetails } from "@/features/sites/SiteDetails";
 import { SiteDialog } from "@/features/sites/SiteDialog";
+import { SiteOfficersCard } from "@/features/sites/SiteOfficersCard";
 import { usePosts, useSitesPosts } from "@/features/sites/usePosts";
 import { useSite, useSites } from "@/features/sites/useSites";
 import { Can } from "@/features/workspace/Can";
@@ -178,6 +179,12 @@ export const SitesAndPosts = (): FunctionComponent => {
 										: t(`${key}.posts.empty`)
 								}
 							/>
+							<Can
+								at={branchScope(site.data.branchId)}
+								permission="branch:update"
+							>
+								<SiteOfficersCard companyId={companyId} site={site.data} />
+							</Can>
 						</div>
 					)}
 				</div>

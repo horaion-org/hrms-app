@@ -49,4 +49,28 @@ describe("SiteDetails", () => {
 
 		expect(within(card).getAllByText("—")).toHaveLength(2);
 	});
+
+	it("says only approved officers work at the site when set, and nothing otherwise", async () => {
+		stubApi({
+			...sitesRoutes(),
+			[`GET ${SITES}/site-mbt`]: {
+				status: 200,
+				body: envelope(siteFixture({ approvedOfficersOnly: true })),
+			},
+		});
+		await openSites();
+		const card = await details();
+
+		expect(within(card).getByText("Approved officers only")).toBeVisible();
+	});
+
+	it("leaves the officers row out when any officer may work there", async () => {
+		stubApi(sitesRoutes());
+		await openSites();
+		const card = await details();
+
+		expect(
+			within(card).queryByText("Approved officers only")
+		).not.toBeInTheDocument();
+	});
 });
