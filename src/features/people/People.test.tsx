@@ -20,6 +20,7 @@ import {
 } from "@/common/testing/stubApi";
 import { endSession } from "@/features/auth/session";
 import { renderAuthApp } from "@/features/auth/testing";
+import { siteAssignmentFixture } from "@/features/sites/fixtures";
 import {
 	FIVE_DAY_WEEK,
 	PART_TIME_20,
@@ -198,6 +199,24 @@ const peopleCalls = (
 ): Array<string> => searchesOf(calls, PEOPLE_PATH);
 
 describe("People", () => {
+	it("names each person's assigned site in the Site column", async () => {
+		stubApi({
+			...baseRoutes(),
+			[PEOPLE]: pageReply([person("m-1", "Moses Lee")], 1),
+			"GET /api/v1/companies/c-1/site-assignments": {
+				status: 200,
+				body: envelope([siteAssignmentFixture()]),
+			},
+		});
+		await open("/people");
+		const table = await screen.findByRole("table", { name: "People" });
+		const [moses] = bodyRows(table) as [HTMLElement];
+
+		expect(
+			await within(moses).findByRole("cell", { name: "MBT" })
+		).toBeVisible();
+	});
+
 	it("lists the company's people a page at a time, sorted by name on the server", async () => {
 		const calls = stubApi({
 			...baseRoutes(),
@@ -239,6 +258,7 @@ describe("People", () => {
 			"Employee",
 			"Department",
 			"Job title",
+			"Site",
 			"Contact",
 			"Status",
 			"Actions",
@@ -254,6 +274,7 @@ describe("People", () => {
 			"MLMoses LeeEMP-m-1",
 			"Front Office",
 			"Front office manager",
+			"—",
 			"+6591234821m-1@company.com",
 			"Active",
 			"",
@@ -268,6 +289,7 @@ describe("People", () => {
 		).toEqual([
 			"Select Daniel Koh",
 			"DKDaniel KohEMP-m-2",
+			"—",
 			"—",
 			"—",
 			"m-2@company.com",

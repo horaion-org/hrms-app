@@ -1579,7 +1579,14 @@
 		"site": {
 			"toast": {
 				"saved": "Site saved"
-			}
+			},
+			"title": "Assigned site",
+			"none": "None",
+			"label": "Site",
+			"loading": "Loading…",
+			"failed": "We couldn’t load the assigned site.",
+			"saveFailed": "We couldn’t save the site. Try again.",
+			"column": "Site"
 		}
 	},
 	"settings": {

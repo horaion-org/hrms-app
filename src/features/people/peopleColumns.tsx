@@ -17,12 +17,15 @@ import type { CanAt } from "@/features/workspace/scopes";
  * field, so a header's sort goes to the server as it is. Every row can be
  * viewed (the API lists only readable rows); `can` decides which can be
  * edited, each row by where it is filed, since read and update may be
- * granted at different places. Phones keep the person and the actions;
+ * granted at different places. The Site column names each person's
+ * assigned site (`siteByMembership`). Phones keep the person and the actions;
  * Status joins from `sm` and the rest from `md`.
  */
 export const peopleColumns = (
 	t: TFunction,
-	can: CanAt
+	can: CanAt,
+	/** Each person's assigned site's code, by membership id; none without one. */
+	siteByMembership: Readonly<Record<string, string>> = {}
 ): Array<DataTableColumn<MemberProfile>> => {
 	const status = statusColumn<MemberProfile>(t);
 	return [
@@ -54,6 +57,14 @@ export const peopleColumns = (
 			cell: (person) => person.jobTitleName ?? t("people.notSet"),
 			summary: (person) => person.jobTitleName,
 			sortValue: (person) => person.jobTitleName ?? "",
+			hideBelow: "md",
+		},
+		{
+			id: "site",
+			header: t("people.site.column"),
+			cell: (person) =>
+				siteByMembership[person.membershipId] ?? t("people.notSet"),
+			summary: (person) => siteByMembership[person.membershipId],
 			hideBelow: "md",
 		},
 		{
