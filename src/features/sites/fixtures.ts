@@ -213,7 +213,11 @@ export const siteCoverageFixture = (): SiteCoverage => ({
 					open: 14,
 					daysWithoutRoster: 7,
 				}),
-				postCoverageFixture({ postId: "post-cbp-p02", required: 14, filled: 14 }),
+				postCoverageFixture({
+					postId: "post-cbp-p02",
+					required: 14,
+					filled: 14,
+				}),
 			],
 		},
 	],

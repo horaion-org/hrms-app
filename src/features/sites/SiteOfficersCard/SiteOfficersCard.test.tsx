@@ -66,7 +66,9 @@ describe("SiteOfficersCard", () => {
 		await userEvent.click(screen.getByRole("button", { name: "Add officer" }));
 		const dialog = await screen.findByRole("dialog", { name: "Add officer" });
 		await userEvent.click(within(dialog).getByLabelText("Person"));
-		await userEvent.click(await screen.findByRole("option", { name: "Chen Wei" }));
+		await userEvent.click(
+			await screen.findByRole("option", { name: "Chen Wei" })
+		);
 		await userEvent.click(
 			within(dialog).getByRole("radio", { name: "Not to be deployed" })
 		);
@@ -75,9 +77,10 @@ describe("SiteOfficersCard", () => {
 		await waitFor(() => {
 			expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 		});
-		expect(
-			calls.find((call) => call.method === "PUT")?.body
-		).toMatchObject({ status: "NOT_TO_BE_DEPLOYED", note: null });
+		expect(calls.find((call) => call.method === "PUT")?.body).toMatchObject({
+			status: "NOT_TO_BE_DEPLOYED",
+			note: null,
+		});
 	});
 
 	it("changes an entry and keeps its person, without the note in the toast", async () => {
@@ -91,9 +94,13 @@ describe("SiteOfficersCard", () => {
 		await openCbpOfficers();
 
 		await chooseMenuItem("Ben Lim", "Change");
-		const dialog = await screen.findByRole("dialog", { name: "Change officer" });
+		const dialog = await screen.findByRole("dialog", {
+			name: "Change officer",
+		});
 		expect(within(dialog).queryByLabelText("Person")).toBeNull();
-		await userEvent.click(within(dialog).getByRole("radio", { name: "Approved" }));
+		await userEvent.click(
+			within(dialog).getByRole("radio", { name: "Approved" })
+		);
 		await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
 
 		await waitFor(() => {
@@ -124,11 +131,15 @@ describe("SiteOfficersCard", () => {
 			name: "Remove Aisha Rahman from CBP?",
 		});
 		expect(calls.some((call) => call.method === "DELETE")).toBe(false);
-		await userEvent.click(within(confirm).getByRole("button", { name: "Remove" }));
+		await userEvent.click(
+			within(confirm).getByRole("button", { name: "Remove" })
+		);
 
 		await waitFor(() => {
 			expect(
-				calls.filter((call) => call.method === "DELETE").map((call) => call.path)
+				calls
+					.filter((call) => call.method === "DELETE")
+					.map((call) => call.path)
 			).toEqual([`${CBP_OFFICERS}/m-1`]);
 		});
 	});

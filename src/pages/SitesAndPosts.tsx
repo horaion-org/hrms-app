@@ -197,9 +197,10 @@ export const SitesAndPosts = (): FunctionComponent => {
 									coverageByPost,
 									canEditPosts,
 									(post) => {
-									if (site.data)
-										setOpen({ kind: "editPost", site: site.data, post });
-								})}
+										if (site.data)
+											setOpen({ kind: "editPost", site: site.data, post });
+									}
+								)}
 								emptyState={
 									posts.isPending
 										? t("organisation.list.loading")

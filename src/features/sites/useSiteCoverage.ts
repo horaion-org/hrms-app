@@ -1,4 +1,8 @@
-import { skipToken, useQuery, type UseQueryResult } from "@tanstack/react-query";
+import {
+	skipToken,
+	useQuery,
+	type UseQueryResult,
+} from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { ISO_DATE_FORMAT } from "@/common/isoDate";
 import type { DayRange } from "@/features/dashboard/api";

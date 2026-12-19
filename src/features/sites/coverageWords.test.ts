@@ -38,9 +38,9 @@ describe("postStaffing", () => {
 
 describe("coverage totals", () => {
 	it("keys every site's posts by post id", () => {
-		expect(
-			Object.keys(coverageByPostOf(siteCoverageFixture())).sort()
-		).toEqual(["post-cbp-p01", "post-cbp-p02", "post-mbt-p01", "post-mbt-p02"]);
+		expect(Object.keys(coverageByPostOf(siteCoverageFixture())).sort()).toEqual(
+			["post-cbp-p01", "post-cbp-p02", "post-mbt-p01", "post-mbt-p02"]
+		);
 		expect(coverageByPostOf(undefined)).toEqual({});
 	});
 

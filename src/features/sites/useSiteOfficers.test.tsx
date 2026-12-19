@@ -23,7 +23,8 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-const OFFICER = "/api/v1/companies/c-1/branches/b-1/sites/site-cbp/officers/m-1";
+const OFFICER =
+	"/api/v1/companies/c-1/branches/b-1/sites/site-cbp/officers/m-1";
 const ENTRY = { branchId: "b-1", siteId: "site-cbp", membershipId: "m-1" };
 
 it.each([

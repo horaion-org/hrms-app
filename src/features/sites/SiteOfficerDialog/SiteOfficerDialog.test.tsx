@@ -62,8 +62,12 @@ describe("SiteOfficerDialog", () => {
 		show(onSubmit, siteOfficerFixture());
 		const dialog = screen.getByRole("dialog", { name: "Change officer" });
 
-		expect(within(dialog).getByRole("radio", { name: "Approved" })).toBeChecked();
-		await userEvent.clear(within(dialog).getByRole("textbox", { name: "Note" }));
+		expect(
+			within(dialog).getByRole("radio", { name: "Approved" })
+		).toBeChecked();
+		await userEvent.clear(
+			within(dialog).getByRole("textbox", { name: "Note" })
+		);
 		await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
 
 		await waitFor(() => {

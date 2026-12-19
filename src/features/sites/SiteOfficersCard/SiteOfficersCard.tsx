@@ -10,7 +10,11 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { PeopleIcon } from "@/components/ui/Icon";
 import { OverflowMenu, OverflowMenuItem } from "@/components/ui/OverflowMenu";
-import type { Site, SiteOfficer, SiteOfficerStatus } from "@/features/sites/api";
+import type {
+	Site,
+	SiteOfficer,
+	SiteOfficerStatus,
+} from "@/features/sites/api";
 import { SiteOfficerDialog } from "@/features/sites/SiteOfficerDialog";
 import { siteOfficerRemovalRefusal } from "@/features/sites/siteRefusal";
 import {

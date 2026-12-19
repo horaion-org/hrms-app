@@ -9,7 +9,10 @@ const client = new QueryClient({
 	defaultOptions: { queries: { retry: false, staleTime: Infinity } },
 });
 const SITES_KEY = ["organisation", COMPANY, "sites", "b-1"];
-client.setQueryData([...SITES_KEY, "site-cbp", "officers"], siteOfficersFixture());
+client.setQueryData(
+	[...SITES_KEY, "site-cbp", "officers"],
+	siteOfficersFixture()
+);
 client.setQueryData([...SITES_KEY, "site-mbt", "officers"], []);
 
 const cbp = siteFixture({
