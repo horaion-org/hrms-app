@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 import { MINUTES_PER_DAY, minutesOfDay } from "@/common/timeOfDay";
 import type { Post } from "@/features/sites/api";
+import type { ShiftSlot } from "@/features/sites/shiftPresets";
 import {
 	WEEKDAYS,
 	type DepartmentShift,
@@ -80,6 +81,20 @@ export const coverageText = (
 	return t(`${key}.joined`, { first: span, second: length });
 };
 
+/** What a preset's shifts would cover, as `coverageText` words it. */
+export const presetCoverage = (
+	slots: ReadonlyArray<ShiftSlot>,
+	t: TFunction
+): string =>
+	coverageText(
+		slots.map((slot) => ({
+			startTime: slot.start,
+			endTime: slot.end,
+			days: [...slot.days],
+		})),
+		t
+	);
+
 /** The most of these shifts that run on any one day of the week. */
 const shiftsOnBusiestDay = (shifts: ReadonlyArray<CoverageShift>): number =>
 	Math.max(
@@ -106,3 +121,13 @@ export const officersPerDay = (
 					shiftsOnBusiestDay(shiftsByPost[post.postId] ?? []),
 			0
 		);
+
+/** Live shifts by the post they staff; shifts of no post are left out. */
+export const shiftsByPostOf = (
+	shifts: ReadonlyArray<DepartmentShift>
+): Record<string, Array<DepartmentShift>> => {
+	const byPost: Record<string, Array<DepartmentShift>> = {};
+	for (const shift of shifts)
+		if (shift.postId !== null) (byPost[shift.postId] ??= []).push(shift);
+	return byPost;
+};

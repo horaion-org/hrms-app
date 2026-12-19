@@ -7,6 +7,7 @@ import { ActivityItem } from "@/components/ui/ActivityItem";
 import { OverflowMenu, OverflowMenuItem } from "@/components/ui/OverflowMenu";
 import { StatCard } from "@/components/ui/StatCard";
 import { useGrades } from "@/features/grades/useGrades";
+import { useSites } from "@/features/sites/useSites";
 import { describeActivity } from "@/features/organisation/activity";
 import { ActivityTitle } from "@/features/organisation/ActivityTitle";
 import { failedReadProblem } from "@/features/organisation/listColumns";
@@ -34,6 +35,7 @@ export const Organisation = (): FunctionComponent => {
 	// The ladder is read by anyone who may read people somewhere.
 	const canReadGrades = access.canAnywhere("member_profile:read");
 	const grades = useGrades(companyId);
+	const sites = useSites(companyId, {});
 	const numbers = new Intl.NumberFormat(i18n.language);
 	const figure = (stat: Visible<{ count: number | undefined }>): string =>
 		!stat.hidden && stat.count !== undefined
@@ -120,6 +122,17 @@ export const Organisation = (): FunctionComponent => {
 								caption={t("organisation.grades.caption")}
 								title={t("organisation.grades.title")}
 								value={figure({ hidden: false, count: grades.data?.length })}
+							/>
+						)}
+						{sites.status !== "hidden" && (
+							<StatCard
+								action={viewAll("/organisation/sites")}
+								caption={t("organisation.sites.caption")}
+								title={t("organisation.sites.title")}
+								value={figure({
+									hidden: false,
+									count: sites.status === "ready" ? sites.total : undefined,
+								})}
 							/>
 						)}
 					</div>

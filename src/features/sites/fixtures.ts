@@ -136,3 +136,22 @@ export const siteAssignmentFixture = (
 	siteName: "Marina Bay Tower",
 	...overrides,
 });
+
+/** Branch b-1 as the branch list sends it, for the site dialog's Branch field. */
+export const SITE_BRANCH = {
+	branchId: "b-1",
+	name: "Main branch",
+	code: "MB",
+	city: "Singapore",
+	country: "SG",
+	timeZone: "Asia/Singapore",
+	status: "ACTIVE",
+};
+
+/** Department d-1 of branch b-1, which staffs every post here. */
+export const POST_DEPARTMENT = {
+	departmentId: "d-1",
+	branchId: "b-1",
+	name: "Patrol",
+	status: "ACTIVE",
+};

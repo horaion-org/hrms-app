@@ -1,6 +1,7 @@
 import type { Post, Site } from "@/features/sites/api";
 import {
 	WEEKDAYS,
+	type DepartmentShift,
 	type ShiftBody,
 	type Weekday,
 } from "@/features/scheduling/shifts/api";
@@ -41,6 +42,18 @@ export const PRESETS: Record<PresetKey, ReadonlyArray<ShiftSlot>> = {
 	custom: [{ label: "Shift", start: "09:00", end: "17:00", days: WEEKDAYS }],
 };
 
+/** The post types the post dialog suggests; any other text may be typed. */
+export const POST_TYPE_SUGGESTIONS = ["Static", "Patrol", "Control room"];
+
+/** The suggested and newly typed post types, once each, that contain `query`. */
+export const postTypeOptions = (
+	created: ReadonlyArray<string>,
+	query: string
+): Array<string> =>
+	[...new Set([...POST_TYPE_SUGGESTIONS, ...created])].filter((type) =>
+		type.toLowerCase().includes(query.trim().toLowerCase())
+	);
+
 /** A post shift's colour by the post's type; any other type takes the picker's first colour. */
 const COLOUR_BY_POST_TYPE: Record<string, string> = {
 	static: SHIFT_COLOURS[12].value,
@@ -73,3 +86,20 @@ export const postShiftBodies = (
 		carriesOvertime: false,
 		postId: post.postId,
 	}));
+
+/** A post shift's save body as it is, open to `jobTitleIds` instead of its own. */
+export const retitledShiftBody = (
+	shift: DepartmentShift,
+	jobTitleIds: ReadonlyArray<string>
+): ShiftBody => ({
+	name: shift.name,
+	group: shift.group,
+	colour: shift.colour,
+	startTime: shift.startTime,
+	endTime: shift.endTime,
+	days: shift.days,
+	jobTitleIds: [...jobTitleIds],
+	unpaidBreakMinutes: shift.unpaidBreakMinutes,
+	carriesOvertime: shift.carriesOvertime,
+	postId: shift.postId,
+});

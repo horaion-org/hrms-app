@@ -40,6 +40,7 @@ import { Route as AuthenticatedAppOrganisationBranchesRouteImport } from './rout
 import { Route as AuthenticatedAppOrganisationDepartmentsRouteImport } from './routes/_authenticated._app.organisation.departments'
 import { Route as AuthenticatedAppOrganisationGradesRouteImport } from './routes/_authenticated._app.organisation.grades'
 import { Route as AuthenticatedAppOrganisationJobTitlesRouteImport } from './routes/_authenticated._app.organisation.job-titles'
+import { Route as AuthenticatedAppOrganisationSitesRouteImport } from './routes/_authenticated._app.organisation.sites'
 import { Route as AuthenticatedAppOrganisationSkillsRouteImport } from './routes/_authenticated._app.organisation.skills'
 import { Route as AuthenticatedAppOrganisationSystemRolesRouteImport } from './routes/_authenticated._app.organisation.system-roles'
 import { Route as AuthenticatedAppPeopleMembershipIdRouteImport } from './routes/_authenticated._app.people_.$membershipId'
@@ -229,6 +230,12 @@ const AuthenticatedAppOrganisationJobTitlesRoute =
     path: '/organisation/job-titles',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppOrganisationSitesRoute =
+  AuthenticatedAppOrganisationSitesRouteImport.update({
+    id: '/organisation/sites',
+    path: '/organisation/sites',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppOrganisationSkillsRoute =
   AuthenticatedAppOrganisationSkillsRouteImport.update({
     id: '/organisation/skills',
@@ -373,6 +380,7 @@ export interface FileRoutesByFullPath {
   '/organisation/departments': typeof AuthenticatedAppOrganisationDepartmentsRoute
   '/organisation/grades': typeof AuthenticatedAppOrganisationGradesRoute
   '/organisation/job-titles': typeof AuthenticatedAppOrganisationJobTitlesRoute
+  '/organisation/sites': typeof AuthenticatedAppOrganisationSitesRoute
   '/organisation/skills': typeof AuthenticatedAppOrganisationSkillsRoute
   '/organisation/system-roles': typeof AuthenticatedAppOrganisationSystemRolesRoute
   '/people/$membershipId': typeof AuthenticatedAppPeopleMembershipIdRoute
@@ -423,6 +431,7 @@ export interface FileRoutesByTo {
   '/organisation/departments': typeof AuthenticatedAppOrganisationDepartmentsRoute
   '/organisation/grades': typeof AuthenticatedAppOrganisationGradesRoute
   '/organisation/job-titles': typeof AuthenticatedAppOrganisationJobTitlesRoute
+  '/organisation/sites': typeof AuthenticatedAppOrganisationSitesRoute
   '/organisation/skills': typeof AuthenticatedAppOrganisationSkillsRoute
   '/organisation/system-roles': typeof AuthenticatedAppOrganisationSystemRolesRoute
   '/people/$membershipId': typeof AuthenticatedAppPeopleMembershipIdRoute
@@ -476,6 +485,7 @@ export interface FileRoutesById {
   '/_authenticated/_app/organisation/departments': typeof AuthenticatedAppOrganisationDepartmentsRoute
   '/_authenticated/_app/organisation/grades': typeof AuthenticatedAppOrganisationGradesRoute
   '/_authenticated/_app/organisation/job-titles': typeof AuthenticatedAppOrganisationJobTitlesRoute
+  '/_authenticated/_app/organisation/sites': typeof AuthenticatedAppOrganisationSitesRoute
   '/_authenticated/_app/organisation/skills': typeof AuthenticatedAppOrganisationSkillsRoute
   '/_authenticated/_app/organisation/system-roles': typeof AuthenticatedAppOrganisationSystemRolesRoute
   '/_authenticated/_app/people_/$membershipId': typeof AuthenticatedAppPeopleMembershipIdRoute
@@ -528,6 +538,7 @@ export interface FileRouteTypes {
     | '/organisation/departments'
     | '/organisation/grades'
     | '/organisation/job-titles'
+    | '/organisation/sites'
     | '/organisation/skills'
     | '/organisation/system-roles'
     | '/people/$membershipId'
@@ -578,6 +589,7 @@ export interface FileRouteTypes {
     | '/organisation/departments'
     | '/organisation/grades'
     | '/organisation/job-titles'
+    | '/organisation/sites'
     | '/organisation/skills'
     | '/organisation/system-roles'
     | '/people/$membershipId'
@@ -630,6 +642,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/organisation/departments'
     | '/_authenticated/_app/organisation/grades'
     | '/_authenticated/_app/organisation/job-titles'
+    | '/_authenticated/_app/organisation/sites'
     | '/_authenticated/_app/organisation/skills'
     | '/_authenticated/_app/organisation/system-roles'
     | '/_authenticated/_app/people_/$membershipId'
@@ -883,6 +896,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppOrganisationJobTitlesRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/_app/organisation/sites': {
+      id: '/_authenticated/_app/organisation/sites'
+      path: '/organisation/sites'
+      fullPath: '/organisation/sites'
+      preLoaderRoute: typeof AuthenticatedAppOrganisationSitesRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/_app/organisation/skills': {
       id: '/_authenticated/_app/organisation/skills'
       path: '/organisation/skills'
@@ -1040,6 +1060,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppOrganisationDepartmentsRoute: typeof AuthenticatedAppOrganisationDepartmentsRoute
   AuthenticatedAppOrganisationGradesRoute: typeof AuthenticatedAppOrganisationGradesRoute
   AuthenticatedAppOrganisationJobTitlesRoute: typeof AuthenticatedAppOrganisationJobTitlesRoute
+  AuthenticatedAppOrganisationSitesRoute: typeof AuthenticatedAppOrganisationSitesRoute
   AuthenticatedAppOrganisationSkillsRoute: typeof AuthenticatedAppOrganisationSkillsRoute
   AuthenticatedAppOrganisationSystemRolesRoute: typeof AuthenticatedAppOrganisationSystemRolesRoute
   AuthenticatedAppPeopleMembershipIdRoute: typeof AuthenticatedAppPeopleMembershipIdRoute
@@ -1087,6 +1108,8 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
     AuthenticatedAppOrganisationGradesRoute,
   AuthenticatedAppOrganisationJobTitlesRoute:
     AuthenticatedAppOrganisationJobTitlesRoute,
+  AuthenticatedAppOrganisationSitesRoute:
+    AuthenticatedAppOrganisationSitesRoute,
   AuthenticatedAppOrganisationSkillsRoute:
     AuthenticatedAppOrganisationSkillsRoute,
   AuthenticatedAppOrganisationSystemRolesRoute:

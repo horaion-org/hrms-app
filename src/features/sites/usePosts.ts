@@ -1,11 +1,14 @@
 import {
+	queryOptions,
 	skipToken,
 	useMutation,
+	useQueries,
 	useQuery,
 	useQueryClient,
 	type UseMutationResult,
 	type UseQueryResult,
 } from "@tanstack/react-query";
+import type { QueryOptionsFor } from "@/common/query-client";
 import {
 	createPost,
 	fetchPosts,
@@ -18,12 +21,11 @@ import { sitesKey, type SiteRef } from "@/features/sites/useSites";
 import { administrativeMeta } from "@/features/workspace/queryAccess";
 import { retry } from "@/features/workspace/retry";
 
-/** A site's posts; `site` undefined asks for nothing. */
-export const usePosts = (
+const postsQuery = (
 	companyId: string,
 	site: SiteRef | undefined
-): UseQueryResult<Array<Post>> =>
-	useQuery({
+): QueryOptionsFor<Array<Post>, Array<string | undefined>> =>
+	queryOptions({
 		queryKey: [...sitesKey(companyId), site?.branchId, site?.siteId, "posts"],
 		queryFn: site
 			? ({ signal }): Promise<Array<Post>> =>
@@ -31,6 +33,22 @@ export const usePosts = (
 			: skipToken,
 		meta: administrativeMeta(companyId),
 		retry,
+	});
+
+/** A site's posts; `site` undefined asks for nothing. */
+export const usePosts = (
+	companyId: string,
+	site: SiteRef | undefined
+): UseQueryResult<Array<Post>> => useQuery(postsQuery(companyId, site));
+
+/** The posts of every site given, one read each, for the page's tiles; those not read yet are left out. */
+export const useSitesPosts = (
+	companyId: string,
+	sites: ReadonlyArray<SiteRef>
+): Array<Post> =>
+	useQueries({
+		queries: sites.map((site) => postsQuery(companyId, site)),
+		combine: (results) => results.flatMap((result) => result.data ?? []),
 	});
 
 /**
