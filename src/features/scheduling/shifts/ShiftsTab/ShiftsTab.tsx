@@ -234,7 +234,8 @@ export const ShiftsTab = ({
 			await actions.updateShift.mutateAsync({
 				unit: unitOf(dialog.shift),
 				shiftId: dialog.shift.shiftId,
-				body,
+				// The dialog has no post field: a shift that staffs a site post keeps its post.
+				body: { ...body, postId: dialog.shift.postId },
 			});
 			return;
 		}

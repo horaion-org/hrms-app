@@ -389,6 +389,33 @@ describe("ShiftsTab", () => {
 		).toHaveAccessibleDescription("Orchard › Kitchen");
 	});
 
+	it("given_aSitePostShift_when_edited_then_itKeepsItsPost", async () => {
+		const user = userEvent.setup();
+		const postShift = { ...kitchenShift, postId: "post-mbt-p01" };
+		const calls = stubApi({
+			[`GET ${KITCHEN}/shifts`]: ok([postShift]),
+			[`GET ${KITCHEN}/shift-role-options`]: ok(SHIFT_ROLE_OPTIONS),
+			[`PUT ${KITCHEN}/shifts/${postShift.shiftId}`]: ok(postShift),
+		});
+		show({
+			permissions: ["shift:read", "shift:update"],
+			requested: { branchId: "b-1", departmentId: "d-1" },
+		});
+
+		await user.click(
+			await screen.findByRole("button", { name: "Edit Front Desk AM" })
+		);
+		const dialog = await screen.findByRole("dialog", { name: "Edit shift" });
+		await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+		await waitFor(() => {
+			expect(calls.find((call) => call.method === "PUT")?.body).toMatchObject({
+				name: "Front Desk AM",
+				postId: "post-mbt-p01",
+			});
+		});
+	});
+
 	it("given_constraintsNamingTheShift_when_editing_then_theNoteSaysTheyMayNeedAttention", async () => {
 		const user = userEvent.setup();
 		stubApi({
