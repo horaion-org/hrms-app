@@ -88,6 +88,11 @@ const siteAssignmentSchema = z.object({
 /** The site a person is assigned to. */
 export type SiteAssignment = z.infer<typeof siteAssignmentSchema>;
 
+// The API leaves `data` out when the person has no site, so absent reads as null.
+const assignedSiteSchema = siteAssignmentSchema
+	.nullish()
+	.transform((assignment) => assignment ?? null);
+
 // A status a newer API adds reads as UNKNOWN instead of failing the whole list.
 const siteOfficerStatusSchema = z
 	.enum(["APPROVED", "NOT_TO_BE_DEPLOYED", "UNKNOWN"])
@@ -381,11 +386,9 @@ export const fetchMemberSite = (
 	membershipId: string,
 	signal?: AbortSignal
 ): Promise<SiteAssignment | null> =>
-	apiRequest(
-		memberSitePath(companyId, membershipId),
-		siteAssignmentSchema.nullable(),
-		{ signal }
-	);
+	apiRequest(memberSitePath(companyId, membershipId), assignedSiteSchema, {
+		signal,
+	});
 
 /** Assigns a person to a site, or to none with `null`. */
 export const setMemberSite = (
@@ -393,11 +396,10 @@ export const setMemberSite = (
 	membershipId: string,
 	siteId: string | null
 ): Promise<SiteAssignment | null> =>
-	apiRequest(
-		memberSitePath(companyId, membershipId),
-		siteAssignmentSchema.nullable(),
-		{ method: "PUT", body: { siteId } }
-	);
+	apiRequest(memberSitePath(companyId, membershipId), assignedSiteSchema, {
+		method: "PUT",
+		body: { siteId },
+	});
 
 /** The assigned sites of the people in scope who have one, within a Branch or a Department. */
 export const fetchSiteAssignments = (

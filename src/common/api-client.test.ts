@@ -28,6 +28,15 @@ it("returns only the schema-parsed payload", async () => {
 		id: "one",
 	});
 });
+it("hands an envelope without data to the schema, as the API leaves a null payload out", async () => {
+	stubApi({ [`GET ${path}`]: { status: 200, body: envelope(undefined) } });
+	await expect(
+		apiRequest(path, schema.nullish(), { anonymous: true })
+	).resolves.toBeUndefined();
+	await expect(
+		apiRequest(path, schema, { anonymous: true })
+	).rejects.toMatchObject({ reason: "unexpected-response" });
+});
 it("reads an explicitly declared direct record without an envelope", async () => {
 	stubApi({
 		[`GET ${path}`]: { status: 200, body: { id: "one", extra: "discarded" } },

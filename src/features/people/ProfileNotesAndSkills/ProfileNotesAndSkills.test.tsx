@@ -30,8 +30,9 @@ beforeEach(() => {
 		},
 		[`GET ${PROFILE}/skills`]: { status: 200, body: envelope([]) },
 		[`GET ${PROFILE}/grades`]: { status: 200, body: envelope([]) },
-		[`GET ${PROFILE}/progression`]: { status: 200, body: envelope(null) },
-		[`GET ${PROFILE}/site`]: { status: 200, body: envelope(null) },
+		// The API leaves `data` out for no next grade and no site.
+		[`GET ${PROFILE}/progression`]: { status: 200, body: envelope(undefined) },
+		[`GET ${PROFILE}/site`]: { status: 200, body: envelope(undefined) },
 	});
 });
 afterEach(() => {

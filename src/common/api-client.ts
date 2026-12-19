@@ -182,7 +182,8 @@ export async function apiRequest<S extends z.ZodType>(
 		.object({
 			success: z.literal(true),
 			message: z.string(),
-			data: z.unknown(),
+			// The API leaves `data` out when the payload is null; the schema decides if that is allowed.
+			data: z.unknown().optional(),
 			path: z.string(),
 			timestamp: z.string(),
 		})

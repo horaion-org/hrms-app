@@ -34,7 +34,8 @@ const routes = (assigned: unknown): Record<string, StubReply> => ({
 			page: { totalElements: ACTIVE_SITES.length },
 		}),
 	},
-	[`PUT ${MEMBER_SITE}`]: { status: 200, body: envelope(null) },
+	// As the API answers a cleared site: no `data` key.
+	[`PUT ${MEMBER_SITE}`]: { status: 200, body: envelope(undefined) },
 });
 
 beforeEach(() => {
@@ -85,6 +86,16 @@ describe("AssignedSiteCard", () => {
 
 		const card = await screen.findByRole("region", { name: "Assigned site" });
 		expect(await within(card).findByText("None")).toBeVisible();
+	});
+
+	it("offers a site to a person with none, as the API answers it (no data)", async () => {
+		stubApi(routes(undefined));
+		show(true);
+
+		const card = await screen.findByRole("region", { name: "Assigned site" });
+		expect(
+			await within(card).findByRole("button", { name: /^Site/ })
+		).toBeVisible();
 	});
 
 	it("saves a new site when chosen, and None as no site", async () => {

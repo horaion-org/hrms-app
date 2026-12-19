@@ -209,12 +209,19 @@ describe("assigned sites client", () => {
 		await expect(fetchMemberSite("c-1", "m-2")).resolves.toBeNull();
 	});
 
+	it("reads no site as null when the API leaves data out", async () => {
+		stubApi({
+			[`GET ${MEMBER_SITE}`]: { status: 200, body: envelope(undefined) },
+		});
+		await expect(fetchMemberSite("c-1", "m-1")).resolves.toBeNull();
+	});
+
 	it("sets a person's site and clears it", async () => {
 		const calls = stubApi({
-			[`PUT ${MEMBER_SITE}`]: { status: 200, body: envelope(null) },
+			[`PUT ${MEMBER_SITE}`]: { status: 200, body: envelope(undefined) },
 		});
 		await setMemberSite("c-1", "m-1", "site-mbt");
-		await setMemberSite("c-1", "m-1", null);
+		await expect(setMemberSite("c-1", "m-1", null)).resolves.toBeNull();
 		expect(calls.map((call) => call.body)).toEqual([
 			{ siteId: "site-mbt" },
 			{ siteId: null },
