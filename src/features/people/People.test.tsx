@@ -661,9 +661,9 @@ describe("People", () => {
 		await open("/people");
 
 		const table = await screen.findByRole("table");
-		// The Status column's cell (the sixth); on phones the name's line repeats it.
+		// The Status column's cell (the seventh); on phones the name's line repeats it.
 		const statusCellOf = (name: RegExp): HTMLElement =>
-			within(within(table).getByRole("row", { name })).getAllByRole("cell")[5]!;
+			within(within(table).getByRole("row", { name })).getAllByRole("cell")[6]!;
 		expect(within(statusCellOf(/Ada Tan/)).getByText("Invited")).toBeVisible();
 		expect(within(statusCellOf(/Moses Lee/)).queryByText("Invited")).toBeNull();
 		// An API that does not say yet marks no one.
