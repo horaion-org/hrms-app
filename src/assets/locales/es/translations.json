@@ -5575,6 +5575,10 @@
 						"breaks_unnamed_rule": "Incumpliría una norma de tiempo de trabajo.",
 						"not_checked": "No se comprobó a tiempo.",
 						"no_shift_part_time": "A tiempo parcial, sin turno ese día.",
+						"not_cleared": "No está habilitado para trabajar este día: revisa su habilitación.",
+						"not_qualified_for_post": "No está cualificado para este puesto ese día.",
+						"not_approved_for_site": "No está aprobado para este sitio.",
+						"not_to_be_deployed_at_site": "No debe desplegarse en este sitio.",
 						"needs_overtime": "Podría cubrirlo con horas adicionales.",
 						"role_not_on_shift": "No tiene el puesto de este turno."
 					},

@@ -17,7 +17,10 @@ import {
 	showsBackendList,
 	type CoverListView,
 } from "@/features/scheduling/cover/coverListView";
-import { notAssignedWithLeaveCorrected } from "@/features/scheduling/cover/notAssignedLeave";
+import {
+	notAssignedWithBars,
+	type WhyNotMember,
+} from "@/features/scheduling/cover/notAssignedBars";
 import type {
 	NotAssignedPerson,
 	RepairOption,
@@ -170,7 +173,7 @@ export type CoverPanel = {
  * Find cover's state and calls, no words on screen: the ranked list for the
  * gap, the engine's own answer asked for at once (`useEngineRepair`), which of
  * the two the panel lists (`coverListView`), the engine's why-not list with
- * its "on leave" corrected by the backend's (`notAssignedLeave`), the chosen
+ * the backend's leave and bars put in (`notAssignedBars`), the chosen
  * person of the backend's list (the first; nobody while the engine's options
  * are the list), its preview
  * through the roster-change preview (the grid outlines what it touches),
@@ -245,15 +248,15 @@ export const useCoverPanel = ({
 	const status = filledByChange
 		? "closed"
 		: coverPanelStatus(list, options, engineRepair);
-	/** A roster member's profile id, which is how the engine names people. */
-	const profileIdOf = (membershipId: string): string | undefined =>
-		assignments.find((row) => row.member?.membershipId === membershipId)?.member
-			?.memberProfileId;
+	/** A roster member by membership id; the engine names people by their profile id. */
+	const memberOf = (membershipId: string): WhyNotMember | undefined =>
+		assignments.find((row) => row.member?.membershipId === membershipId)
+			?.member ?? undefined;
 	const engineNotAssigned =
 		engineRepair.status === "ready" ? (engineRepair.notAssigned ?? null) : null;
 	const notAssigned =
 		engineNotAssigned && options
-			? notAssignedWithLeaveCorrected(engineNotAssigned, options, profileIdOf)
+			? notAssignedWithBars(engineNotAssigned, options, memberOf)
 			: engineNotAssigned;
 	const view = coverListView(status, engineRepair.status);
 	// While the engine's options are the list, nobody of the backend's list is chosen or previewed.
