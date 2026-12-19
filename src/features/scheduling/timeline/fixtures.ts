@@ -48,6 +48,7 @@ export const morningShift = (assignmentId: string): RosterShiftCell => ({
 	shiftId: "sh-morning",
 	name: "Morning",
 	group: "Kitchen",
+	site: null,
 	colour: "#3366CC",
 	start: "09:00",
 	end: "17:00",

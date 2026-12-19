@@ -35,7 +35,8 @@ export type RosterShiftProps = {
 
 /**
  * One shift in a roster cell, on its shift's colour: its time first and in
- * full, as a manager reads it first, then its name and, when it says
+ * full, as a manager reads it first, then its name (with its site's code
+ * for a site post's shift) and, when it says
  * something the row header doesn't, its role, then its status; each may be
  * cut short in a narrow cell (the label names the day in full, and the
  * status shows whole on hover). A shift stretched into overtime shows a
@@ -91,7 +92,14 @@ export const RosterShift = ({
 			</span>
 			{!compact && (
 				<>
-					<span className="mt-1 block truncate">{shift.name}</span>
+					<span className="mt-1 block truncate">
+						{shift.name}
+						{shift.site && (
+							<span className="ml-1 font-normal text-neutral-700">
+								{t("scheduling.roster.shiftSite", { site: shift.site })}
+							</span>
+						)}
+					</span>
 					{showsRole && <span className="block truncate">{shift.role}</span>}
 					{status && (
 						// Cut short in a narrow cell; hovering shows it whole, as the mark's title does.

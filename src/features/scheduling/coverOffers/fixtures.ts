@@ -20,6 +20,7 @@ const frontDeskAm = (): NonNullable<CoverOffer["shift"]> => {
 		endTime: copy.endTime,
 		unpaidBreakMinutes: copy.unpaidBreakMinutes,
 		carriesOvertime: copy.carriesOvertime,
+		postId: copy.postId,
 	};
 };
 

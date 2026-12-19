@@ -31,6 +31,7 @@ export const shiftFixture = (
 	roles: [role("front-desk-staff", "Front Desk Staff")],
 	unpaidBreakMinutes: 0,
 	carriesOvertime: false,
+	postId: null,
 	...overrides,
 });
 

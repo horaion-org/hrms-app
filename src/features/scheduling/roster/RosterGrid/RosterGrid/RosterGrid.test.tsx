@@ -475,6 +475,7 @@ describe("RosterGrid", () => {
 							endTime: "17:00",
 							unpaidBreakMinutes: 0,
 							carriesOvertime: false,
+							postId: null,
 						},
 					}
 				: assignment

@@ -6139,7 +6139,8 @@
 			"redoing": "This schedule redoes {{days}}. Until its roster is ready, the week’s current schedule keeps those days.",
 			"beingRedone": "{{days}} are being scheduled again. This roster keeps them until the new one is ready.",
 			"noneBeforePublished_one": "{{days}} has no schedule. It comes before days that have been published, so it can’t be scheduled now.",
-			"noneBeforePublished_other": "{{days}} have no schedule. They come before days that have been published, so they can’t be scheduled now."
+			"noneBeforePublished_other": "{{days}} have no schedule. They come before days that have been published, so they can’t be scheduled now.",
+			"shiftSite": "· {{site}}"
 		},
 		"timeline": {
 			"backLink": "Back to Scheduling",

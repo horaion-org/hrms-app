@@ -45,6 +45,7 @@ const shiftCell = (
 	shiftId: "sh-1",
 	name: "Front Desk AM",
 	group: "Front Desk",
+	site: null,
 	colour: "#E9A55A",
 	start,
 	end,
@@ -82,6 +83,7 @@ describe("rosterFromAssignments", () => {
 			shiftId: "front-desk-am-copy",
 			name: "Front Desk AM",
 			group: "Front Desk",
+			site: null,
 			colour: "#E9A55A",
 			start: "09:00",
 			end: "15:00",
@@ -89,6 +91,18 @@ describe("rosterFromAssignments", () => {
 			carriesOvertime: false,
 			role: "Front Desk Lead",
 		});
+	});
+
+	it("given_aSitePostShift_when_mapped_then_namesItsSiteByItsGroup", () => {
+		const plain = scheduleAssignmentsFixture()[0]!;
+		const posted = {
+			...plain,
+			shift: { ...plain.shift!, group: "MBT", postId: "post-mbt-p01" },
+		};
+
+		const [row] = rosterFromAssignments([posted], period);
+
+		expect(row!.days["2026-10-12"]).toMatchObject({ site: "MBT" });
 	});
 
 	it("given_offLeaveAndAbsent_when_mapped_then_tellsThemApart", () => {
@@ -541,6 +555,7 @@ describe("day notes", () => {
 		endTime: "17:00",
 		unpaidBreakMinutes: 0,
 		carriesOvertime: false,
+		postId: null,
 	};
 	const assignment = {
 		assignmentId: "a1",
