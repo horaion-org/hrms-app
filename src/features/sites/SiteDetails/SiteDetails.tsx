@@ -7,11 +7,14 @@ import { Card } from "@/components/ui/Card";
 import { DescriptionList } from "@/components/ui/DescriptionList";
 import { OrganisationIcon } from "@/components/ui/Icon";
 import type { Site } from "@/features/sites/api";
+import { rosteredHours } from "@/features/sites/coverageWords";
 import { Can } from "@/features/workspace/Can";
 import { branchScope } from "@/features/workspace/scopes";
 
 export type SiteDetailsProps = {
 	site: Site;
+	/** Paid minutes rostered at the site this month; the row waits for it. */
+	rosteredMinutes?: number;
 	onEdit: () => void;
 	className?: string;
 };
@@ -20,11 +23,14 @@ const key = "organisation.sites.details";
 
 /**
  * A site's contract details: client, address, contract period and hours,
- * client contact, supervisor and requirements, "—" where none is set. Edit
- * shows with `branch:update` at the site's Branch.
+ * hours rostered this month against them, client contact, supervisor and
+ * requirements, "—" where none is set, and an Officers row when only
+ * approved officers may work there. Edit shows with `branch:update` at the
+ * site's Branch.
  */
 export const SiteDetails = ({
 	site,
+	rosteredMinutes,
 	onEdit,
 	className,
 }: SiteDetailsProps): FunctionComponent => {
@@ -66,6 +72,22 @@ export const SiteDetails = ({
 										hours: site.contractedHoursPerMonth,
 									}),
 					},
+					...(rosteredMinutes === undefined
+						? []
+						: [
+								{
+									label: t(`${key}.rostered`),
+									value:
+										site.contractedHoursPerMonth === null
+											? t(`${key}.rosteredHours`, {
+													rostered: rosteredHours(rosteredMinutes),
+												})
+											: t(`${key}.rosteredOf`, {
+													rostered: rosteredHours(rosteredMinutes),
+													contracted: site.contractedHoursPerMonth,
+												}),
+								},
+							]),
 					{
 						label: t(`${key}.clientContact`),
 						value: site.clientContactName ?? none,
@@ -80,6 +102,14 @@ export const SiteDetails = ({
 						label: t(`${key}.requirements`),
 						value: site.requirements ?? none,
 					},
+					...(site.approvedOfficersOnly
+						? [
+								{
+									label: t(`${key}.officers`),
+									value: t(`${key}.approvedOfficersOnly`),
+								},
+							]
+						: []),
 				]}
 			/>
 		</Card>

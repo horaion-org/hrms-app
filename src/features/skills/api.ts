@@ -413,6 +413,11 @@ const progressionSchema = z.object({
 /** When a person may move up a grade, and what they still need for it. */
 export type Progression = z.infer<typeof progressionSchema>;
 
+// The API leaves `data` out when there is no next grade, so absent reads as null.
+const nextGradeSchema = progressionSchema
+	.nullish()
+	.transform((progression) => progression ?? null);
+
 /** A person's next grade; `null` when they hold none or there is none above. */
 export const fetchProgression = (
 	companyId: string,
@@ -421,6 +426,6 @@ export const fetchProgression = (
 ): Promise<Progression | null> =>
 	apiRequest(
 		`${companyPath(companyId)}/member-profiles/${encodeURIComponent(membershipId)}/progression`,
-		progressionSchema.nullable(),
+		nextGradeSchema,
 		{ signal }
 	);

@@ -67,3 +67,6 @@ export const WaitingForApproval: Story = {
 		meta: approvalLine("Waiting for approval · step 1 of 2 (Endorse)"),
 	},
 };
+
+/** A roster whose posts are at three client sites. */
+export const ThreeSites: Story = { args: { siteCount: 3 } };

@@ -17,6 +17,10 @@ export const SITE_REFUSAL_CODES = {
 	postNotFound: "404 POST_NOT_FOUND",
 	postCodeConflict: "409 POST_CODE_CONFLICT",
 	postDepartmentOutsideSiteBranch: "400 POST_DEPARTMENT_OUTSIDE_SITE_BRANCH",
+	siteOfficerNotFound: "404 SITE_OFFICER_NOT_FOUND",
+	siteOfficerMemberNotFound: "400 SITE_OFFICER_MEMBER_NOT_FOUND",
+	siteOfficerExists: "409 SITE_OFFICER_EXISTS",
+	invalidCoverageRange: "400 INVALID_COVERAGE_RANGE",
 } as const;
 
 const codes = SITE_REFUSAL_CODES;
@@ -126,3 +130,46 @@ export const postSaveRefusal = (
 		}),
 	};
 };
+
+/** The officer dialog's fields a refusal can land on. */
+export type SiteOfficerField = "membershipId" | "note";
+
+/** A refused officer entry, in the app's words; the note is never repeated in them. */
+export const siteOfficerRefusal = (
+	error: unknown,
+	t: TFunction
+): Refusal<SiteOfficerField> =>
+	mapRefusal<SiteOfficerField>(error, {
+		codes: {
+			[codes.siteOfficerMemberNotFound]: {
+				field: "membershipId",
+				message: t(`${key}.officers.refusal.memberNotFound`),
+			},
+			[codes.siteOfficerExists]: {
+				field: "membershipId",
+				message: t(`${key}.officers.refusal.exists`),
+			},
+		},
+		alerts: { [codes.siteNotFound]: t(`${key}.refusal.notFound`) },
+		fieldErrors: {
+			note: { field: "note", message: t(`${key}.officers.refusal.note`) },
+		},
+		forbidden: t(`${key}.dialog.forbidden`),
+		stillUpdating: t("organisation.stillUpdatingWrite"),
+		failed: t(`${key}.officers.failed`),
+	});
+
+/** A refused removal from a site's officers list, as the confirmation's alert. */
+export const siteOfficerRemovalRefusal = (
+	error: unknown,
+	t: TFunction
+): string =>
+	mapRefusal(error, {
+		alerts: {
+			[codes.siteOfficerNotFound]: t(`${key}.officers.refusal.notFound`),
+			[codes.siteNotFound]: t(`${key}.refusal.notFound`),
+		},
+		forbidden: t(`${key}.dialog.forbidden`),
+		stillUpdating: t("organisation.stillUpdatingWrite"),
+		failed: t(`${key}.officers.removeFailed`),
+	}).message ?? t(`${key}.officers.removeFailed`);

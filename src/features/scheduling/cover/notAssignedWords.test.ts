@@ -46,6 +46,13 @@ describe("notAssignedReasonLine", () => {
 		["breaks_unnamed_rule", "Would break a working-time rule."],
 		["not_checked", "Not checked in time."],
 		["no_shift_part_time", "Part-time, with no shift that day."],
+		[
+			"not_cleared",
+			"Not cleared to work this day: see the person’s clearance.",
+		],
+		["not_qualified_for_post", "Not qualified for this post that day."],
+		["not_approved_for_site", "Not approved for this site."],
+		["not_to_be_deployed_at_site", "Not to be deployed at this site."],
 		["too_little_shift_left", "Cannot take this shift."],
 		["on_training", "Cannot take this shift."],
 	])("words %s", (code, line) => {

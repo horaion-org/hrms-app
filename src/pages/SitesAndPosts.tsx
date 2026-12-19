@@ -15,12 +15,21 @@ import { ListToolbar } from "@/features/organisation/ListToolbar";
 import { companyShiftsQuery } from "@/features/scheduling/shifts/api";
 import type { Post, Site, SiteSummary } from "@/features/sites/api";
 import { officersPerDay, shiftsByPostOf } from "@/features/sites/coverage";
+import {
+	coverageByPostOf,
+	openShiftsTotal,
+} from "@/features/sites/coverageWords";
 import { postColumns } from "@/features/sites/postColumns";
 import { PostDialog } from "@/features/sites/PostDialog";
 import { siteColumns } from "@/features/sites/siteColumns";
 import { SiteDetails } from "@/features/sites/SiteDetails";
 import { SiteDialog } from "@/features/sites/SiteDialog";
+import { SiteOfficersCard } from "@/features/sites/SiteOfficersCard";
 import { usePosts, useSitesPosts } from "@/features/sites/usePosts";
+import {
+	useMonthCoverage,
+	useWeekCoverage,
+} from "@/features/sites/useSiteCoverage";
 import { useSite, useSites } from "@/features/sites/useSites";
 import { Can } from "@/features/workspace/Can";
 import { branchScope } from "@/features/workspace/scopes";
@@ -39,8 +48,8 @@ type Open =
 
 /**
  * The company's client sites and the posts each needs staffed: tiles for
- * active sites, posts and officers a day, the site list, and the chosen
- * site's details and posts. The chosen site is kept in the URL. Read with
+ * active sites, posts, officers a day and open shifts over the next 7 days,
+ * the site list, and the chosen site's details, posts and officers. The chosen site is kept in the URL. Read with
  * `branch:read`; changed with `branch:update` at the site's Branch.
  */
 export const SitesAndPosts = (): FunctionComponent => {
@@ -78,6 +87,15 @@ export const SitesAndPosts = (): FunctionComponent => {
 		() => shiftsByPostOf(shifts.data ?? []),
 		[shifts.data]
 	);
+	const weekCoverage = useWeekCoverage(companyId);
+	const coverageByPost = useMemo(
+		() => coverageByPostOf(weekCoverage.data),
+		[weekCoverage.data]
+	);
+	const monthCoverage = useMonthCoverage(companyId, chosen);
+	const rosteredMinutes = monthCoverage.data?.sites.find(
+		(entry) => entry.siteId === chosen?.siteId
+	)?.rosteredMinutes;
 	const numbers = new Intl.NumberFormat(i18n.language);
 	const canEditPosts =
 		chosen !== undefined &&
@@ -96,7 +114,7 @@ export const SitesAndPosts = (): FunctionComponent => {
 				{t(`${key}.title`)}
 			</h1>
 			<p className="mt-4 text-sm text-neutral-800">{t(`${key}.subtitle`)}</p>
-			<div className="mt-8 grid gap-4 sm:grid-cols-3">
+			<div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 				<StatCard
 					title={t(`${key}.tiles.activeSites`)}
 					value={numbers.format(active.length)}
@@ -110,6 +128,10 @@ export const SitesAndPosts = (): FunctionComponent => {
 				<StatCard
 					title={t(`${key}.tiles.officersPerDay`)}
 					value={numbers.format(officersPerDay(allPosts, shiftsByPost))}
+				/>
+				<StatCard
+					title={t(`${key}.tiles.openShifts`)}
+					value={numbers.format(openShiftsTotal(weekCoverage.data))}
 				/>
 			</div>
 			<ListToolbar
@@ -129,22 +151,28 @@ export const SitesAndPosts = (): FunctionComponent => {
 			{view.problem ? (
 				<ListProblem problem={view.problem} />
 			) : (
-				<div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-					<DataTable
-						columns={columns}
-						data={view.rows}
-						emptyState={view.empty}
-						getRowId={(row) => row.siteId}
-						label={t(`${key}.label`)}
-					/>
-					{site.data && (
-						<div className="flex min-w-0 flex-col gap-6">
+				<>
+					<div className="mt-8 grid items-start gap-8 2xl:grid-cols-2">
+						<DataTable
+							columns={columns}
+							data={view.rows}
+							emptyState={view.empty}
+							getRowId={(row) => row.siteId}
+							label={t(`${key}.label`)}
+						/>
+						{site.data && (
 							<SiteDetails
+								rosteredMinutes={rosteredMinutes}
 								site={site.data}
 								onEdit={() => {
 									if (site.data) setOpen({ kind: "editSite", site: site.data });
 								}}
 							/>
+						)}
+					</div>
+					{/* Full width under the site, so the posts table's ten columns stay readable. */}
+					{site.data && (
+						<div className="mt-8 flex min-w-0 flex-col gap-6">
 							<PageToolbar
 								label={t(`${key}.posts.toolbar`)}
 								actions={
@@ -168,19 +196,31 @@ export const SitesAndPosts = (): FunctionComponent => {
 								data={posts.data ?? []}
 								getRowId={(post) => post.postId}
 								label={t(`${key}.posts.label`, { code: site.data.code })}
-								columns={postColumns(t, shiftsByPost, canEditPosts, (post) => {
-									if (site.data)
-										setOpen({ kind: "editPost", site: site.data, post });
-								})}
+								columns={postColumns(
+									t,
+									shiftsByPost,
+									coverageByPost,
+									canEditPosts,
+									(post) => {
+										if (site.data)
+											setOpen({ kind: "editPost", site: site.data, post });
+									}
+								)}
 								emptyState={
 									posts.isPending
 										? t("organisation.list.loading")
 										: t(`${key}.posts.empty`)
 								}
 							/>
+							<Can
+								at={branchScope(site.data.branchId)}
+								permission="branch:update"
+							>
+								<SiteOfficersCard companyId={companyId} site={site.data} />
+							</Can>
 						</div>
 					)}
-				</div>
+				</>
 			)}
 			{open?.kind === "createSite" && (
 				<SiteDialog companyId={companyId} onClose={close} />

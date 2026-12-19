@@ -90,6 +90,22 @@ describe("roster changes client", () => {
 		expect(parsed.checks[0]?.code).toBe("NOT_QUALIFIED_FOR_POST");
 	});
 
+	it.each(["NOT_APPROVED_FOR_SITE", "NOT_TO_BE_DEPLOYED_AT_SITE"] as const)(
+		"reads a site bar %s as its own code, not UNKNOWN",
+		async (code) => {
+			const preview = rosterChangePreviewFixture({
+				checks: [rosterCheckFixture({ code })],
+			});
+			stubApi({
+				[`POST ${CHANGES}/preview`]: { status: 200, body: envelope(preview) },
+			});
+
+			const parsed = await previewRosterChange("c-1", UNIT, "s-1", BODY);
+
+			expect(parsed.checks[0]?.code).toBe(code);
+		}
+	);
+
 	it("reads an absent cell, a cell's day type and a check's day type, and a kind it doesn't know as OFF", async () => {
 		const [cell] = rosterChangePreviewFixture().cells;
 		stubApi({

@@ -3800,7 +3800,12 @@
 				"perShift": "Per shift",
 				"minimumGrade": "Min grade",
 				"requirements": "Requirements",
-				"none": "—"
+				"none": "—",
+				"nextWeek": "Next 7 days",
+				"staffed": "Staffed",
+				"open_one": "{{count}} open",
+				"open_other": "{{count}} open",
+				"notRostered": "Not rostered"
 			},
 			"coverage": {
 				"none": "—",
@@ -3826,7 +3831,8 @@
 			"tiles": {
 				"activeSites": "Active sites",
 				"posts": "Posts",
-				"officersPerDay": "Officers a day"
+				"officersPerDay": "Officers a day",
+				"openShifts": "Open shifts (7 days)"
 			},
 			"details": {
 				"title": "{{code}} · {{name}}",
@@ -3841,7 +3847,12 @@
 				"clientContact": "Client contact",
 				"supervisor": "Site supervisor",
 				"supervisorSet": "Assigned",
-				"requirements": "Requirements"
+				"requirements": "Requirements",
+				"officers": "Officers",
+				"approvedOfficersOnly": "Approved officers only",
+				"rostered": "Rostered this month",
+				"rosteredOf": "{{rostered}} of {{contracted}} h",
+				"rosteredHours": "{{rostered}} h"
 			},
 			"dialog": {
 				"title": "Create site",
@@ -3888,7 +3899,8 @@
 				"endBeforeStart": "End on or after the start.",
 				"forbidden": "You don’t have permission to change sites here.",
 				"failed": "We couldn’t create the site. Try again.",
-				"editFailed": "We couldn’t save the site. Try again."
+				"editFailed": "We couldn’t save the site. Try again.",
+				"approvedOfficersOnly": "Approved officers only"
 			},
 			"refusal": {
 				"codeConflict": "A site with code {{code}} already exists.",
@@ -3949,6 +3961,61 @@
 				"shiftFailed": "Try again.",
 				"failed": "We couldn’t add the post. Try again.",
 				"editFailed": "We couldn’t save the post. Try again."
+			},
+			"officers": {
+				"toast": {
+					"saved": "Officer saved",
+					"removed": "Officer removed"
+				},
+				"title": "Officers",
+				"add": "Add officer",
+				"label": "Officers of {{code}}",
+				"empty": "No officers listed",
+				"loadFailed": "We couldn’t load the officers.",
+				"name": "Name",
+				"statusHeader": "Status",
+				"decidedOn": "Date",
+				"note": "Note",
+				"none": "—",
+				"menu": "Actions for {{name}}",
+				"change": "Change",
+				"remove": "Remove",
+				"status": {
+					"APPROVED": "Approved",
+					"NOT_TO_BE_DEPLOYED": "Not to be deployed",
+					"UNKNOWN": "Unknown"
+				},
+				"failed": "We couldn’t save the officer. Try again.",
+				"removeFailed": "We couldn’t remove the officer. Try again.",
+				"refusal": {
+					"memberNotFound": "This person is no longer a member.",
+					"exists": "This person is already listed.",
+					"note": "The note wasn’t accepted.",
+					"notFound": "This person is no longer listed."
+				},
+				"dialog": {
+					"title": "Add officer",
+					"editTitle": "Change officer",
+					"description": "At {{code}}",
+					"editDescription": "{{name}} at {{code}}",
+					"submit": "Save",
+					"cancel": "Cancel",
+					"person": "Person",
+					"personHint": "Search by name",
+					"personPlaceholder": "Choose a person",
+					"personRequired": "Choose a person.",
+					"status": "Status",
+					"decidedOn": "Date decided",
+					"note": "Note",
+					"noteCounter": "{{count}}/{{max}}",
+					"noteTooLong": "At most 200 characters"
+				},
+				"confirmRemove": {
+					"title": "Remove {{name}} from {{code}}?",
+					"description": "They can be added again later.",
+					"confirm": "Remove",
+					"cancel": "Cancel"
+				}
 			}
 		}
 	},
@@ -4942,7 +5009,9 @@
 			"regenerateWeek": "Regenerate this week",
 			"regenerateDays": "Regenerate these days",
 			"laterPartPublished": "A later schedule of this week is published, or was published and withdrawn, and it was worked out from these days, so this one can’t be generated again. Change its roster by hand, or choose these days on the Generate page.",
-			"beforeRunWeek": "Before these days"
+			"beforeRunWeek": "Before these days",
+			"siteCount_one": "{{count}} site",
+			"siteCount_other": "{{count}} sites"
 		},
 		"myRoster": {
 			"title": "My roster · {{department}} · {{period}}",
@@ -5519,7 +5588,9 @@
 				"COVERAGE_CHANGED_other": "{{shift}}, {{day}}: {{before}} → {{after}} people.",
 				"UNKNOWN": "Another check applies to this change.",
 				"NOT_CLEARED": "Not cleared to work this day: see the person’s clearance.",
-				"NOT_QUALIFIED_FOR_POST": "Not qualified for this post that day"
+				"NOT_QUALIFIED_FOR_POST": "Not qualified for this post that day",
+				"NOT_APPROVED_FOR_SITE": "Not approved for this site",
+				"NOT_TO_BE_DEPLOYED_AT_SITE": "Not to be deployed at this site"
 			},
 			"error": {
 				"revision": "Someone changed this roster since you opened it. Check your change again.",
@@ -5664,7 +5735,9 @@
 				"HOURS_UNKNOWN": "Working hours not set",
 				"UNKNOWN": "Can't help",
 				"NOT_CLEARED": "Not cleared",
-				"NOT_QUALIFIED_FOR_POST": "Not qualified for the post"
+				"NOT_QUALIFIED_FOR_POST": "Not qualified for the post",
+				"NOT_APPROVED_FOR_SITE": "Not approved for the site",
+				"NOT_TO_BE_DEPLOYED_AT_SITE": "Not to be deployed there"
 			},
 			"list": {
 				"suggested": "Suggested",
@@ -5702,6 +5775,10 @@
 						"breaks_unnamed_rule": "Would break a working-time rule.",
 						"not_checked": "Not checked in time.",
 						"no_shift_part_time": "Part-time, with no shift that day.",
+						"not_cleared": "Not cleared to work this day: see the person’s clearance.",
+						"not_qualified_for_post": "Not qualified for this post that day.",
+						"not_approved_for_site": "Not approved for this site.",
+						"not_to_be_deployed_at_site": "Not to be deployed at this site.",
 						"needs_overtime": "Could take it with extra hours.",
 						"role_not_on_shift": "Does not hold this shift’s job title."
 					},

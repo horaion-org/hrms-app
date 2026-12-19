@@ -33,6 +33,11 @@ const WORDED_REASONS = [
 	"not_checked",
 	"needs_overtime",
 	NO_SHIFT_PART_TIME,
+	// The backend's bars, put in by `notAssignedBars`.
+	"not_cleared",
+	"not_qualified_for_post",
+	"not_approved_for_site",
+	"not_to_be_deployed_at_site",
 ] as const;
 
 type WordedReason = (typeof WORDED_REASONS)[number];

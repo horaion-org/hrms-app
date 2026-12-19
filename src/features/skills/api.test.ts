@@ -284,4 +284,14 @@ describe("clearance client", () => {
 		});
 		await expect(fetchProgression("c-1", "m-1")).resolves.toBeNull();
 	});
+
+	it("reads no next grade as null when the API leaves data out", async () => {
+		stubApi({
+			"GET /api/v1/companies/c-1/member-profiles/m-1/progression": {
+				status: 200,
+				body: envelope(undefined),
+			},
+		});
+		await expect(fetchProgression("c-1", "m-1")).resolves.toBeNull();
+	});
 });

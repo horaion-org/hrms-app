@@ -88,6 +88,10 @@ import {
 	scheduleNotices,
 	type ScheduleNoticeId,
 } from "@/features/scheduling/schedules/scheduleNotices";
+import {
+	ROSTER_PROBLEMS,
+	SCHEDULE_PROBLEMS,
+} from "@/features/scheduling/schedules/scheduleProblems";
 import { weekPassed } from "@/features/scheduling/schedules/weekPassed";
 import { scheduleSetupLink } from "@/features/scheduling/schedules/scheduleViewLink";
 import { useCompanySchedule } from "@/features/scheduling/schedules/useSchedule";
@@ -112,21 +116,6 @@ import {
 const route = getRouteApi("/_authenticated/_app/scheduling_/$scheduleId");
 
 const key = "scheduling.detail";
-
-/** Why a schedule isn't shown yet: loading, failed, or out of reach (absent or not readable alike). */
-const SCHEDULE_PROBLEMS = {
-	pending: "loading",
-	error: "loadFailed",
-	hidden: "unavailable",
-	missing: "unavailable",
-} as const;
-
-/** Why a generated schedule's roster isn't shown yet. */
-const ROSTER_PROBLEMS = {
-	pending: "rosterLoading",
-	error: "rosterFailed",
-	hidden: "unavailable",
-} as const;
 
 /**
  * Back to the department's timeline from the schedule's first week, once the
@@ -334,14 +323,20 @@ const ApiSchedule = ({
 		state.status === "ready" ? state.schedule.rosterRevision : 0
 	);
 	// Hours, preference outcomes, the frozen shifts and constraints, and who is not cleared, read beside the rows.
-	const { rosterHours, preferenceOutcomes, shifts, constraints, notCleared } =
-		useRosterReads(
-			companyId,
-			unit,
-			scheduleId,
-			runId,
-			state.status === "ready" ? state.schedule : undefined
-		);
+	const {
+		rosterHours,
+		preferenceOutcomes,
+		shifts,
+		constraints,
+		notCleared,
+		siteCount,
+	} = useRosterReads(
+		companyId,
+		unit,
+		scheduleId,
+		runId,
+		state.status === "ready" ? state.schedule : undefined
+	);
 	const approval = useScheduleApproval(
 		companyId,
 		state.status === "ready" ? state.schedule : undefined
@@ -625,6 +620,7 @@ const ApiSchedule = ({
 			<RosterHeader
 				className="mt-4"
 				schedule={schedule}
+				siteCount={siteCount}
 				actions={
 					// On a phone the menu sits beside the title and the primary action takes its own row.
 					<div className="flex items-center gap-3 max-sm:contents">

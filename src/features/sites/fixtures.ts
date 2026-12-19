@@ -1,7 +1,10 @@
 import type {
 	Post,
+	PostCoverage,
 	Site,
 	SiteAssignment,
+	SiteCoverage,
+	SiteOfficer,
 	SiteSummary,
 } from "@/features/sites/api";
 
@@ -28,6 +31,7 @@ export const siteFixture = (overrides: Partial<Site> = {}): Site => ({
 	siteSupervisorMembershipId: "m-1",
 	requirements: "Two officers at the lobby at all times.",
 	officersPerShiftTotal: 3,
+	approvedOfficersOnly: false,
 	...overrides,
 });
 
@@ -52,7 +56,7 @@ export const siteSummaryOf = ({
 	postCount,
 });
 
-/** Three sites: MBT and CBP active, JDC inactive. */
+/** Three sites: MBT and CBP active, JDC inactive; only approved officers work at CBP. */
 export const sitesFixture = (): Array<Site> => [
 	siteFixture(),
 	siteFixture({
@@ -62,6 +66,7 @@ export const sitesFixture = (): Array<Site> => [
 		siteType: "Industrial",
 		postCount: 2,
 		officersPerShiftTotal: 2,
+		approvedOfficersOnly: true,
 	}),
 	siteFixture({
 		siteId: "site-jdc",
@@ -135,6 +140,87 @@ export const siteAssignmentFixture = (
 	siteCode: "MBT",
 	siteName: "Marina Bay Tower",
 	...overrides,
+});
+
+/** One entry of a site's officers list; Aisha Rahman, approved, unless overridden. */
+export const siteOfficerFixture = (
+	overrides: Partial<SiteOfficer> = {}
+): SiteOfficer => ({
+	membershipId: "m-1",
+	displayName: "Aisha Rahman",
+	status: "APPROVED",
+	decidedOn: "2026-11-02",
+	note: "Inducted by the client",
+	...overrides,
+});
+
+/** CBP's two entries: Aisha Rahman approved, Ben Lim not to be deployed. */
+export const siteOfficersFixture = (): Array<SiteOfficer> => [
+	siteOfficerFixture(),
+	siteOfficerFixture({
+		membershipId: "m-2",
+		displayName: "Ben Lim",
+		status: "NOT_TO_BE_DEPLOYED",
+		decidedOn: "2026-12-01",
+		note: "Client asked for removal",
+	}),
+];
+
+/** One post's staffing over the range; MBT's lobby, fully staffed, unless overridden. */
+export const postCoverageFixture = (
+	overrides: Partial<PostCoverage> = {}
+): PostCoverage => ({
+	postId: "post-mbt-p01",
+	required: 28,
+	filled: 28,
+	open: 0,
+	daysWithoutRoster: 0,
+	...overrides,
+});
+
+/**
+ * The next 7 days of MBT and CBP: MBT's lobby staffed and control room 2
+ * open; CBP's gate open only for 7 days without a roster, its perimeter
+ * staffed. MBT rostered 1,250 h of its 2,190, CBP 0 h without contract hours.
+ */
+export const siteCoverageFixture = (): SiteCoverage => ({
+	from: "2026-12-19",
+	to: "2026-12-25",
+	sites: [
+		{
+			siteId: "site-mbt",
+			contractedHoursPerMonth: 2190,
+			rosteredMinutes: 75_000,
+			posts: [
+				postCoverageFixture(),
+				postCoverageFixture({
+					postId: "post-mbt-p02",
+					required: 14,
+					filled: 12,
+					open: 2,
+				}),
+			],
+		},
+		{
+			siteId: "site-cbp",
+			contractedHoursPerMonth: null,
+			rosteredMinutes: 0,
+			posts: [
+				postCoverageFixture({
+					postId: "post-cbp-p01",
+					required: 14,
+					filled: 0,
+					open: 14,
+					daysWithoutRoster: 7,
+				}),
+				postCoverageFixture({
+					postId: "post-cbp-p02",
+					required: 14,
+					filled: 14,
+				}),
+			],
+		},
+	],
 });
 
 /** Branch b-1 as the branch list sends it, for the site dialog's Branch field. */

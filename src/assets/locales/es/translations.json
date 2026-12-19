@@ -2991,7 +2991,12 @@
 				"perShift": "Por turno",
 				"minimumGrade": "Grado mín.",
 				"requirements": "Requisitos",
-				"none": "—"
+				"none": "—",
+				"nextWeek": "Próximos 7 días",
+				"staffed": "Cubierto",
+				"open_one": "{{count}} abierto",
+				"open_other": "{{count}} abiertos",
+				"notRostered": "Sin cuadrante"
 			},
 			"coverage": {
 				"none": "—",
@@ -3017,7 +3022,8 @@
 			"tiles": {
 				"activeSites": "Sitios activos",
 				"posts": "Puestos",
-				"officersPerDay": "Agentes al día"
+				"officersPerDay": "Agentes al día",
+				"openShifts": "Turnos abiertos (7 días)"
 			},
 			"details": {
 				"title": "{{code}} · {{name}}",
@@ -3032,7 +3038,12 @@
 				"clientContact": "Contacto del cliente",
 				"supervisor": "Supervisor del sitio",
 				"supervisorSet": "Asignado",
-				"requirements": "Requisitos"
+				"requirements": "Requisitos",
+				"officers": "Agentes",
+				"approvedOfficersOnly": "Solo agentes aprobados",
+				"rostered": "En cuadrante este mes",
+				"rosteredOf": "{{rostered}} de {{contracted}} h",
+				"rosteredHours": "{{rostered}} h"
 			},
 			"dialog": {
 				"title": "Crear sitio",
@@ -3079,7 +3090,8 @@
 				"endBeforeStart": "El fin debe ser igual o posterior al inicio.",
 				"forbidden": "No tienes permiso para cambiar sitios aquí.",
 				"failed": "No pudimos crear el sitio. Inténtalo de nuevo.",
-				"editFailed": "No pudimos guardar el sitio. Inténtalo de nuevo."
+				"editFailed": "No pudimos guardar el sitio. Inténtalo de nuevo.",
+				"approvedOfficersOnly": "Solo agentes aprobados"
 			},
 			"refusal": {
 				"codeConflict": "Ya existe un sitio con el código {{code}}.",
@@ -3140,6 +3152,61 @@
 				"shiftFailed": "Inténtalo de nuevo.",
 				"failed": "No pudimos añadir el puesto. Inténtalo de nuevo.",
 				"editFailed": "No pudimos guardar el puesto. Inténtalo de nuevo."
+			},
+			"officers": {
+				"toast": {
+					"saved": "Agente guardado",
+					"removed": "Agente quitado"
+				},
+				"title": "Agentes",
+				"add": "Añadir agente",
+				"label": "Agentes de {{code}}",
+				"empty": "Ningún agente en la lista",
+				"loadFailed": "No pudimos cargar los agentes.",
+				"name": "Nombre",
+				"statusHeader": "Estado",
+				"decidedOn": "Fecha",
+				"note": "Nota",
+				"none": "—",
+				"menu": "Acciones de {{name}}",
+				"change": "Cambiar",
+				"remove": "Quitar",
+				"status": {
+					"APPROVED": "Aprobado",
+					"NOT_TO_BE_DEPLOYED": "No desplegar",
+					"UNKNOWN": "Desconocido"
+				},
+				"failed": "No pudimos guardar el agente. Inténtalo de nuevo.",
+				"removeFailed": "No pudimos quitar el agente. Inténtalo de nuevo.",
+				"refusal": {
+					"memberNotFound": "Esta persona ya no es miembro.",
+					"exists": "Esta persona ya está en la lista.",
+					"note": "La nota no se aceptó.",
+					"notFound": "Esta persona ya no está en la lista."
+				},
+				"dialog": {
+					"title": "Añadir agente",
+					"editTitle": "Cambiar agente",
+					"description": "En {{code}}",
+					"editDescription": "{{name}} en {{code}}",
+					"submit": "Guardar",
+					"cancel": "Cancelar",
+					"person": "Persona",
+					"personHint": "Busca por nombre",
+					"personPlaceholder": "Elige una persona",
+					"personRequired": "Elige una persona.",
+					"status": "Estado",
+					"decidedOn": "Fecha de la decisión",
+					"note": "Nota",
+					"noteCounter": "{{count}}/{{max}}",
+					"noteTooLong": "Como máximo 200 caracteres"
+				},
+				"confirmRemove": {
+					"title": "¿Quitar a {{name}} de {{code}}?",
+					"description": "Se puede volver a añadir más tarde.",
+					"confirm": "Quitar",
+					"cancel": "Cancelar"
+				}
 			}
 		}
 	},
@@ -4742,7 +4809,9 @@
 			"regenerateWeek": "Regenerar esta semana",
 			"regenerateDays": "Regenerar estos días",
 			"laterPartPublished": "Un horario posterior de esta semana está publicado, o se publicó y se retiró, y se calculó a partir de estos días, así que este no se puede generar de nuevo. Cambia su cuadrante a mano, o elige estos días en la página Generar.",
-			"beforeRunWeek": "Antes de estos días"
+			"beforeRunWeek": "Antes de estos días",
+			"siteCount_one": "{{count}} sitio",
+			"siteCount_other": "{{count}} sitios"
 		},
 		"myRoster": {
 			"title": "Mi cuadrante · {{department}} · {{period}}",
@@ -5319,7 +5388,9 @@
 				"COVERAGE_CHANGED_other": "{{shift}}, {{day}}: {{before}} → {{after}} personas.",
 				"UNKNOWN": "Otra comprobación se aplica a este cambio.",
 				"NOT_CLEARED": "No está habilitado para trabajar este día: revisa su habilitación.",
-				"NOT_QUALIFIED_FOR_POST": "No está cualificado para este puesto ese día"
+				"NOT_QUALIFIED_FOR_POST": "No está cualificado para este puesto ese día",
+				"NOT_APPROVED_FOR_SITE": "No está aprobado para este sitio",
+				"NOT_TO_BE_DEPLOYED_AT_SITE": "No debe desplegarse en este sitio"
 			},
 			"error": {
 				"revision": "Alguien cambió este cuadrante después de que lo abrieras. Revisa tu cambio de nuevo.",
@@ -5464,7 +5535,9 @@
 				"HOURS_UNKNOWN": "Horas de trabajo sin definir",
 				"UNKNOWN": "No puede cubrirlo",
 				"NOT_CLEARED": "No habilitado",
-				"NOT_QUALIFIED_FOR_POST": "No cualificado para el puesto"
+				"NOT_QUALIFIED_FOR_POST": "No cualificado para el puesto",
+				"NOT_APPROVED_FOR_SITE": "No aprobado para el sitio",
+				"NOT_TO_BE_DEPLOYED_AT_SITE": "No desplegar allí"
 			},
 			"list": {
 				"suggested": "Sugerido",
@@ -5502,6 +5575,10 @@
 						"breaks_unnamed_rule": "Incumpliría una norma de tiempo de trabajo.",
 						"not_checked": "No se comprobó a tiempo.",
 						"no_shift_part_time": "A tiempo parcial, sin turno ese día.",
+						"not_cleared": "No está habilitado para trabajar este día: revisa su habilitación.",
+						"not_qualified_for_post": "No está cualificado para este puesto ese día.",
+						"not_approved_for_site": "No está aprobado para este sitio.",
+						"not_to_be_deployed_at_site": "No debe desplegarse en este sitio.",
 						"needs_overtime": "Podría cubrirlo con horas adicionales.",
 						"role_not_on_shift": "No tiene el puesto de este turno."
 					},

@@ -73,6 +73,7 @@ describe("SiteDialog", () => {
 			clientContactName: null,
 			siteSupervisorMembershipId: null,
 			requirements: null,
+			approvedOfficersOnly: false,
 		});
 	});
 
@@ -111,6 +112,29 @@ describe("SiteDialog", () => {
 			code: "MBT",
 			status: "ACTIVE",
 			siteSupervisorMembershipId: "m-1",
+		});
+	});
+
+	it("sends approved officers only when ticked on edit", async () => {
+		const calls = stubApi({
+			...sitesRoutes(),
+			[`PUT ${SITES}/site-mbt`]: { status: 200, body: envelope(siteFixture()) },
+		});
+		await openSites();
+		await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
+		const dialog = await screen.findByRole("dialog", { name: "Edit site" });
+		const approvedOnly = within(dialog).getByRole("checkbox", {
+			name: "Approved officers only",
+		});
+
+		expect(approvedOnly).not.toBeChecked();
+		await userEvent.click(approvedOnly);
+		await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+		await waitFor(() => {
+			expect(calls.find((call) => call.method === "PUT")?.body).toMatchObject({
+				approvedOfficersOnly: true,
+			});
 		});
 	});
 });
