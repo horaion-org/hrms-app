@@ -63,6 +63,8 @@ const departmentShiftSchema = z.object({
 	days: z.array(weekdaySchema),
 	roles: z.array(shiftRoleSchema),
 	...shiftPayFields,
+	/** The site post the shift staffs; `null` for an ordinary shift, and from an API that predates posts. */
+	postId: z.string().nullable().catch(null),
 });
 
 /** One of a Department's live shifts, as the shift routes answer it. */
@@ -79,6 +81,8 @@ export type ShiftBody = {
 	jobTitleIds: Array<string>;
 	unpaidBreakMinutes: number;
 	carriesOvertime: boolean;
+	/** The site post the shift staffs; left out or `null` for an ordinary shift. */
+	postId?: string | null;
 };
 
 const shiftPath = (
@@ -120,13 +124,20 @@ export const deleteShift = (
 
 const departmentShiftsSchema = z.array(departmentShiftSchema);
 
-/** A Department's live shifts. */
+/** A Department's live shifts, or only those staffing one site post when `postId` is given. */
 export const fetchDepartmentShifts = (
 	companyId: string,
 	unit: DepartmentPath,
-	signal?: AbortSignal
-): Promise<Array<DepartmentShift>> =>
-	apiRequest(shiftsPath(companyId, unit), departmentShiftsSchema, { signal });
+	signal?: AbortSignal,
+	postId?: string
+): Promise<Array<DepartmentShift>> => {
+	const search = postId ? `?${new URLSearchParams({ postId }).toString()}` : "";
+	return apiRequest(
+		`${shiftsPath(companyId, unit)}${search}`,
+		departmentShiftsSchema,
+		{ signal }
+	);
+};
 
 /** The key a Department's live shifts are cached under. */
 export const departmentShiftsKey = (

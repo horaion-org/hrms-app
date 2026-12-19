@@ -1575,6 +1575,11 @@
 				"failed": "The grade was not added. Please try again."
 			},
 			"none": "—"
+		},
+		"site": {
+			"toast": {
+				"saved": "Site saved"
+			}
 		}
 	},
 	"settings": {
@@ -3765,6 +3770,27 @@
 				"invalidName": "Check the name and try again.",
 				"memberGradeDateTaken": "A grade already starts on this date.",
 				"memberGradeNotFound": "This grade entry no longer exists."
+			}
+		},
+		"sites": {
+			"toast": {
+				"created": "Site created",
+				"updated": "Site saved"
+			},
+			"posts": {
+				"toast": {
+					"created": "Post created",
+					"updated": "Post saved"
+				}
+			},
+			"coverage": {
+				"none": "—",
+				"allWeek": "24/7",
+				"hours": "{{hours}}h",
+				"dayNight": "{{hours}}h D/N",
+				"span": "{{start}}–{{end}}",
+				"dayRange": "{{first}}–{{last}}",
+				"joined": "{{first}} · {{second}}"
 			}
 		}
 	},

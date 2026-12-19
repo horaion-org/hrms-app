@@ -2969,6 +2969,27 @@
 				"memberGradeDateTaken": "Ya hay un grado que empieza en esta fecha.",
 				"memberGradeNotFound": "Esta entrada de grado ya no existe."
 			}
+		},
+		"sites": {
+			"toast": {
+				"created": "Sitio creado",
+				"updated": "Sitio guardado"
+			},
+			"posts": {
+				"toast": {
+					"created": "Puesto creado",
+					"updated": "Puesto guardado"
+				}
+			},
+			"coverage": {
+				"none": "—",
+				"allWeek": "24/7",
+				"hours": "{{hours}} h",
+				"dayNight": "{{hours}} h D/N",
+				"span": "{{start}}–{{end}}",
+				"dayRange": "{{first}}–{{last}}",
+				"joined": "{{first}} · {{second}}"
+			}
 		}
 	},
 	"shell": {
@@ -3599,6 +3620,11 @@
 				"failed": "El grado no se añadió. Inténtalo de nuevo."
 			},
 			"none": "—"
+		},
+		"site": {
+			"toast": {
+				"saved": "Sitio guardado"
+			}
 		}
 	},
 	"numberStepper": {
