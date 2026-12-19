@@ -60,6 +60,7 @@ export const postColumns = (
 		id: "coverage",
 		header: t(`${key}.coverage`),
 		cell: (post) => coverageText(shiftsByPost[post.postId] ?? [], t),
+		hideBelow: "sm",
 	},
 	{
 		id: "perShift",
@@ -81,7 +82,7 @@ export const postColumns = (
 			post.requiredSkills.length > 0
 				? post.requiredSkills.map((skill) => skill.name).join(", ")
 				: t(`${key}.none`),
-		hideBelow: "lg",
+		hideBelow: "2xl",
 	},
 	{
 		id: "status",

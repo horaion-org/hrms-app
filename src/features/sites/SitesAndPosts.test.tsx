@@ -64,7 +64,8 @@ describe("Sites and posts", () => {
 		).toBeVisible();
 		const posts = await screen.findByRole("table", { name: "Posts of MBT" });
 		await within(posts).findByText("Lobby");
-		expect(within(posts).getByText("24/7 · 12h D/N")).toBeVisible();
+		// Coverage is also on the phone's summary line, so it reads twice.
+		expect(within(posts).getAllByText("24/7 · 12h D/N")[0]).toBeVisible();
 		expect(tile("Active sites")).toHaveTextContent("2");
 		expect(tile("Officers a day")).toHaveTextContent("4");
 		expect(await screen.findByText("1250 of 2190 h")).toBeVisible();

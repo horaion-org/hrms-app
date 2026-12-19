@@ -151,16 +151,16 @@ export const SitesAndPosts = (): FunctionComponent => {
 			{view.problem ? (
 				<ListProblem problem={view.problem} />
 			) : (
-				<div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-					<DataTable
-						columns={columns}
-						data={view.rows}
-						emptyState={view.empty}
-						getRowId={(row) => row.siteId}
-						label={t(`${key}.label`)}
-					/>
-					{site.data && (
-						<div className="flex min-w-0 flex-col gap-6">
+				<>
+					<div className="mt-8 grid items-start gap-8 2xl:grid-cols-2">
+						<DataTable
+							columns={columns}
+							data={view.rows}
+							emptyState={view.empty}
+							getRowId={(row) => row.siteId}
+							label={t(`${key}.label`)}
+						/>
+						{site.data && (
 							<SiteDetails
 								rosteredMinutes={rosteredMinutes}
 								site={site.data}
@@ -168,6 +168,11 @@ export const SitesAndPosts = (): FunctionComponent => {
 									if (site.data) setOpen({ kind: "editSite", site: site.data });
 								}}
 							/>
+						)}
+					</div>
+					{/* Full width under the site, so the posts table's ten columns stay readable. */}
+					{site.data && (
+						<div className="mt-8 flex min-w-0 flex-col gap-6">
 							<PageToolbar
 								label={t(`${key}.posts.toolbar`)}
 								actions={
@@ -215,7 +220,7 @@ export const SitesAndPosts = (): FunctionComponent => {
 							</Can>
 						</div>
 					)}
-				</div>
+				</>
 			)}
 			{open?.kind === "createSite" && (
 				<SiteDialog companyId={companyId} onClose={close} />
