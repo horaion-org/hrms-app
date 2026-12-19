@@ -3800,7 +3800,12 @@
 				"perShift": "Per shift",
 				"minimumGrade": "Min grade",
 				"requirements": "Requirements",
-				"none": "—"
+				"none": "—",
+				"nextWeek": "Next 7 days",
+				"staffed": "Staffed",
+				"open_one": "{{count}} open",
+				"open_other": "{{count}} open",
+				"notRostered": "Not rostered"
 			},
 			"coverage": {
 				"none": "—",
@@ -3826,7 +3831,8 @@
 			"tiles": {
 				"activeSites": "Active sites",
 				"posts": "Posts",
-				"officersPerDay": "Officers a day"
+				"officersPerDay": "Officers a day",
+				"openShifts": "Open shifts (7 days)"
 			},
 			"details": {
 				"title": "{{code}} · {{name}}",
@@ -3843,7 +3849,10 @@
 				"supervisorSet": "Assigned",
 				"requirements": "Requirements",
 				"officers": "Officers",
-				"approvedOfficersOnly": "Approved officers only"
+				"approvedOfficersOnly": "Approved officers only",
+				"rostered": "Rostered this month",
+				"rosteredOf": "{{rostered}} of {{contracted}} h",
+				"rosteredHours": "{{rostered}} h"
 			},
 			"dialog": {
 				"title": "Create site",

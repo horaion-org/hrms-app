@@ -20,6 +20,7 @@ import {
 	POST_DEPARTMENT,
 	SITE_BRANCH,
 	postsFixture,
+	siteCoverageFixture,
 	siteOfficersFixture,
 	siteSummaryOf,
 	sitesFixture,
@@ -28,7 +29,8 @@ import {
 /*
  * The signed-in app on the Sites and posts page, for the page's and its
  * dialogs' tests: company c-1, branch b-1, every site and post of
- * `fixtures.ts` (CBP's two officers), and the lists the dialogs offer.
+ * `fixtures.ts` (CBP's two officers, the coverage of both sites), and the
+ * lists the dialogs offer.
  */
 
 export const COMPANY = "/api/v1/companies/c-1";
@@ -100,6 +102,8 @@ export const sitesRoutes = (
 		),
 		[`GET ${SITES}/site-mbt/officers`]: ok([]),
 		[`GET ${SITES}/site-cbp/officers`]: ok(siteOfficersFixture()),
+		// The week's and the month's reads both answer the same counts.
+		[`GET ${COMPANY}/site-coverage`]: ok(siteCoverageFixture()),
 		[`GET ${COMPANY}/shifts`]: ok([]),
 		[`GET ${COMPANY}/branches`]: page([SITE_BRANCH]),
 		[`GET ${COMPANY}/departments`]: page([POST_DEPARTMENT]),

@@ -67,6 +67,32 @@ describe("Sites and posts", () => {
 		expect(within(posts).getByText("24/7 · 12h D/N")).toBeVisible();
 		expect(tile("Active sites")).toHaveTextContent("2");
 		expect(tile("Officers a day")).toHaveTextContent("4");
+		expect(await screen.findByText("1250 of 2190 h")).toBeVisible();
+	});
+
+	it("shows each post's staffing over the next 7 days and the open shifts in all", async () => {
+		const calls = stubApi(sitesRoutes());
+		await openSites();
+		const posts = await screen.findByRole("table", { name: "Posts of MBT" });
+
+		expect(await within(posts).findByText("Staffed")).toBeVisible();
+		expect(within(posts).getByText("2 open")).toBeVisible();
+		expect(tile("Open shifts (7 days)")).toHaveTextContent("16");
+		expect(
+			calls
+				.filter((call) => call.path === `${COMPANY}/site-coverage`)
+				.some((call) => call.search.includes("siteId=site-mbt"))
+		).toBe(true);
+	});
+
+	it("reads a post open only on days without a roster as not rostered", async () => {
+		stubApi(sitesRoutes());
+		await openSites("?site=site-cbp");
+		const posts = await screen.findByRole("table", { name: "Posts of CBP" });
+
+		expect(await within(posts).findByText("Not rostered")).toBeVisible();
+		expect(within(posts).getByText("Staffed")).toBeVisible();
+		expect(await screen.findByText("0 of 2190 h")).toBeVisible();
 	});
 
 	it("shows the chosen site's details and posts", async () => {

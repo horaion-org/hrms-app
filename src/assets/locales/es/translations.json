@@ -2991,7 +2991,12 @@
 				"perShift": "Por turno",
 				"minimumGrade": "Grado mín.",
 				"requirements": "Requisitos",
-				"none": "—"
+				"none": "—",
+				"nextWeek": "Próximos 7 días",
+				"staffed": "Cubierto",
+				"open_one": "{{count}} abierto",
+				"open_other": "{{count}} abiertos",
+				"notRostered": "Sin cuadrante"
 			},
 			"coverage": {
 				"none": "—",
@@ -3017,7 +3022,8 @@
 			"tiles": {
 				"activeSites": "Sitios activos",
 				"posts": "Puestos",
-				"officersPerDay": "Agentes al día"
+				"officersPerDay": "Agentes al día",
+				"openShifts": "Turnos abiertos (7 días)"
 			},
 			"details": {
 				"title": "{{code}} · {{name}}",
@@ -3034,7 +3040,10 @@
 				"supervisorSet": "Asignado",
 				"requirements": "Requisitos",
 				"officers": "Agentes",
-				"approvedOfficersOnly": "Solo agentes aprobados"
+				"approvedOfficersOnly": "Solo agentes aprobados",
+				"rostered": "En cuadrante este mes",
+				"rosteredOf": "{{rostered}} de {{contracted}} h",
+				"rosteredHours": "{{rostered}} h"
 			},
 			"dialog": {
 				"title": "Crear sitio",
