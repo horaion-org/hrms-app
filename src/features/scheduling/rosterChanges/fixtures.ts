@@ -26,6 +26,7 @@ const FRONT_DESK_AM: RosterCellValue = {
 		carriesOvertime: false,
 		startTime: "09:00",
 		endTime: "15:00",
+		postId: null,
 	},
 	jobTitle: { jobTitleId: "front-desk-lead", name: "Front Desk Lead" },
 };

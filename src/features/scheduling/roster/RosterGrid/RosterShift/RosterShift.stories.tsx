@@ -14,6 +14,7 @@ const meta = {
 			shiftId: "front-desk-am-copy",
 			name: "Front Desk AM",
 			group: "Front Desk",
+			site: null,
 			colour: "#E9A55A",
 			start: "09:00",
 			end: "15:00",
@@ -42,6 +43,13 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Selected: Story = { args: { selected: true } };
+
+/** A site post's shift: the site's code after the shift's name. */
+export const AtASite: Story = {
+	args: {
+		shift: { ...meta.args.shift, name: "MBT-P01 Day", site: "MBT" },
+	},
+};
 
 /** A day that needs a look: the filled dot in the corner; its words are in the day's panel. */
 export const NeedsALook: Story = {

@@ -1575,6 +1575,18 @@
 				"failed": "The grade was not added. Please try again."
 			},
 			"none": "—"
+		},
+		"site": {
+			"toast": {
+				"saved": "Site saved"
+			},
+			"title": "Assigned site",
+			"none": "None",
+			"label": "Site",
+			"loading": "Loading…",
+			"failed": "We couldn’t load the assigned site.",
+			"saveFailed": "We couldn’t save the site. Try again.",
+			"column": "Site"
 		}
 	},
 	"settings": {
@@ -3766,6 +3778,178 @@
 				"memberGradeDateTaken": "A grade already starts on this date.",
 				"memberGradeNotFound": "This grade entry no longer exists."
 			}
+		},
+		"sites": {
+			"toast": {
+				"created": "Site created",
+				"updated": "Site saved"
+			},
+			"posts": {
+				"toast": {
+					"created": "Post created",
+					"updated": "Post saved"
+				},
+				"toolbar": "Post controls",
+				"add": "Add post",
+				"label": "Posts of {{code}}",
+				"empty": "No posts yet.",
+				"code": "Post code",
+				"name": "Name",
+				"type": "Type",
+				"coverage": "Coverage",
+				"perShift": "Per shift",
+				"minimumGrade": "Min grade",
+				"requirements": "Requirements",
+				"none": "—"
+			},
+			"coverage": {
+				"none": "—",
+				"allWeek": "24/7",
+				"hours": "{{hours}}h",
+				"dayNight": "{{hours}}h D/N",
+				"span": "{{start}}–{{end}}",
+				"dayRange": "{{first}}–{{last}}",
+				"joined": "{{first}} · {{second}}"
+			},
+			"title": "Sites and posts",
+			"subtitle": "Client sites and the posts officers stand at.",
+			"caption": "Client sites",
+			"create": "Create site",
+			"search": "Search sites",
+			"label": "Sites",
+			"empty": "No sites yet.",
+			"statusUnknown": "Unknown",
+			"site": "Site",
+			"type": "Type",
+			"postCount": "Posts",
+			"none": "—",
+			"tiles": {
+				"activeSites": "Active sites",
+				"posts": "Posts",
+				"officersPerDay": "Officers a day"
+			},
+			"details": {
+				"title": "{{code}} · {{name}}",
+				"edit": "Edit",
+				"none": "—",
+				"client": "Client",
+				"address": "Address",
+				"contract": "Contract",
+				"contractPeriod": "{{start}} – {{end}}",
+				"hours": "Contracted hours",
+				"hoursValue": "{{hours}} h a month",
+				"clientContact": "Client contact",
+				"supervisor": "Site supervisor",
+				"supervisorSet": "Assigned",
+				"requirements": "Requirements"
+			},
+			"dialog": {
+				"title": "Create site",
+				"editTitle": "Edit site",
+				"description": "A client site in one branch.",
+				"editDescription": "Site {{code}}",
+				"cancel": "Cancel",
+				"submit": "Create site",
+				"editSubmit": "Save",
+				"branchId": "Branch",
+				"branchPlaceholder": "Choose a branch",
+				"branchRequired": "Choose a branch.",
+				"code": "Code",
+				"codePlaceholder": "MBT",
+				"codeHint": "2–16 characters. Fixed once created.",
+				"codeFixed": "Fixed once created.",
+				"codeRequired": "Enter a code.",
+				"codeLength": "2–16 characters.",
+				"codeCharacters": "Letters, numbers, spaces and . ' & - only.",
+				"name": "Name",
+				"namePlaceholder": "Marina Bay Tower",
+				"nameHint": "2–100 characters.",
+				"nameCounter": "{{count}}/{{max}}",
+				"nameRequired": "Enter a name.",
+				"nameLength": "{{min}}–{{max}} characters.",
+				"nameCharacters": "Letters, numbers, spaces and . ' & - only.",
+				"clientName": "Client",
+				"address": "Address",
+				"siteType": "Site type",
+				"contractStart": "Contract start",
+				"contractEnd": "Contract end",
+				"contractedHoursPerMonth": "Contracted hours a month",
+				"clientContactName": "Client contact",
+				"supervisorId": "Site supervisor",
+				"supervisorHint": "Optional.",
+				"supervisorPlaceholder": "Choose a person",
+				"currentSupervisor": "Current supervisor",
+				"requirements": "Requirements",
+				"status": "Status",
+				"required": "Required.",
+				"textTooLong": "Too long.",
+				"textRejected": "Check this field.",
+				"hoursRange": "A whole number from 0 to 100,000.",
+				"endBeforeStart": "End on or after the start.",
+				"forbidden": "You don’t have permission to change sites here.",
+				"failed": "We couldn’t create the site. Try again.",
+				"editFailed": "We couldn’t save the site. Try again."
+			},
+			"refusal": {
+				"codeConflict": "A site with code {{code}} already exists.",
+				"invalidCode": "Check the code.",
+				"invalidName": "Check the name.",
+				"notFound": "This site no longer exists.",
+				"supervisorNotFound": "The supervisor is no longer in the company. Choose another.",
+				"postCodeConflict": "This site already has post {{code}}.",
+				"departmentOutsideBranch": "Choose a department of this site’s branch.",
+				"postNotFound": "This post no longer exists."
+			},
+			"postDialog": {
+				"title": "Add post",
+				"editTitle": "Edit post",
+				"description": "A post at {{site}}.",
+				"cancel": "Cancel",
+				"submit": "Add post",
+				"editSubmit": "Save",
+				"retry": "Try the rest again",
+				"code": "Post code",
+				"codePlaceholder": "{{site}}-P01",
+				"codeRequired": "Enter a code.",
+				"codeLength": "2–20 characters.",
+				"codeRejected": "Letters, numbers, spaces and . ' & - only.",
+				"name": "Name",
+				"nameRequired": "Enter a name.",
+				"nameLength": "{{min}}–{{max}} characters.",
+				"nameRejected": "Letters, numbers, spaces and . ' & - only.",
+				"postType": "Type",
+				"typePlaceholder": "Choose or type",
+				"typeSearch": "Search types",
+				"typeEmpty": "No types",
+				"typeRequired": "Enter a type of up to 40 characters.",
+				"departmentId": "Department",
+				"departmentPlaceholder": "Choose a department",
+				"departmentRequired": "Choose a department.",
+				"officersPerShift": "Officers per shift",
+				"minimumGradeId": "Minimum grade",
+				"noGrade": "None",
+				"requiredSkillIds": "Required skills",
+				"skillsPlaceholder": "None",
+				"skillsMax": "Up to 20 skills.",
+				"retitleShifts_one": "Update the post’s shift’s job titles",
+				"retitleShifts_other": "Update the job titles of the post’s {{count}} shifts",
+				"status": "Status",
+				"preset": "Shifts",
+				"presets": {
+					"dayNight12": "12-hour day and night",
+					"threeEight": "Three 8-hour shifts",
+					"dayOnly": "One day shift",
+					"custom": "Custom"
+				},
+				"customStart": "Start",
+				"customEnd": "End",
+				"customDays": "Days",
+				"shiftsByScheduler": "Shifts are added by a scheduler.",
+				"shiftNotSaved": "Post saved. {{name}} not saved: {{reason}}",
+				"shiftFailed": "Try again.",
+				"failed": "We couldn’t add the post. Try again.",
+				"editFailed": "We couldn’t save the post. Try again."
+			}
 		}
 	},
 	"workspace": {
@@ -4049,7 +4233,8 @@
 					"law_other": "Law: a break by {{count}} hours.",
 					"source": "Source",
 					"sourceLabel": "Source: the law on breaks"
-				}
+				},
+				"postOutsideDepartment": "This post is staffed by another department. Add its shifts there."
 			},
 			"types": {
 				"REGULAR": "Regular",
@@ -4997,7 +5182,8 @@
 				"failed": "We couldn’t save the decision. Try again.",
 				"approvalPending": "This roster is already waiting for approval. Reload the page to see where it stands.",
 				"noApprover": "A step of this department’s approval flow has nobody who can approve it. Ask an admin to change it in Settings › Approvals.",
-				"shiftsNotCleared": "Some shifts go to people not cleared that day. Change them, then publish."
+				"shiftsNotCleared": "Some shifts go to people not cleared that day. Change them, then publish.",
+				"shiftsNotQualified": "Some shifts go to people not qualified for their post that day. Change them, then publish."
 			},
 			"shortShifts_one": "{{count}} shift is still short of people, and staff will see the roster as it is. Find cover for it from Issues, or publish as it is.",
 			"shortShifts_other": "{{count}} shifts are still short of people, and staff will see the roster as it is. Find cover for them from Issues, or publish as it is.",
@@ -5332,7 +5518,8 @@
 				"COVERAGE_CHANGED_one": "{{shift}}, {{day}}: {{before}} → {{after}} person.",
 				"COVERAGE_CHANGED_other": "{{shift}}, {{day}}: {{before}} → {{after}} people.",
 				"UNKNOWN": "Another check applies to this change.",
-				"NOT_CLEARED": "Not cleared to work this day: see the person’s clearance."
+				"NOT_CLEARED": "Not cleared to work this day: see the person’s clearance.",
+				"NOT_QUALIFIED_FOR_POST": "Not qualified for this post that day"
 			},
 			"error": {
 				"revision": "Someone changed this roster since you opened it. Check your change again.",
@@ -5476,7 +5663,8 @@
 				"OUTSIDE_AVAILABILITY": "Not available then",
 				"HOURS_UNKNOWN": "Working hours not set",
 				"UNKNOWN": "Can't help",
-				"NOT_CLEARED": "Not cleared"
+				"NOT_CLEARED": "Not cleared",
+				"NOT_QUALIFIED_FOR_POST": "Not qualified for the post"
 			},
 			"list": {
 				"suggested": "Suggested",
@@ -6113,7 +6301,8 @@
 			"redoing": "This schedule redoes {{days}}. Until its roster is ready, the week’s current schedule keeps those days.",
 			"beingRedone": "{{days}} are being scheduled again. This roster keeps them until the new one is ready.",
 			"noneBeforePublished_one": "{{days}} has no schedule. It comes before days that have been published, so it can’t be scheduled now.",
-			"noneBeforePublished_other": "{{days}} have no schedule. They come before days that have been published, so they can’t be scheduled now."
+			"noneBeforePublished_other": "{{days}} have no schedule. They come before days that have been published, so they can’t be scheduled now.",
+			"shiftSite": "· {{site}}"
 		},
 		"timeline": {
 			"backLink": "Back to Scheduling",

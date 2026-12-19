@@ -101,6 +101,28 @@ describe("cover options client", () => {
 		expect(parsed.unavailable[0]?.reason).toBe("NOT_CLEARED");
 	});
 
+	it("reads someone not qualified for the post as its own reason, not UNKNOWN", async () => {
+		stubApi({
+			[`POST ${COVER_OPTIONS}`]: {
+				status: 200,
+				body: envelope(
+					coverOptionsFixture({
+						unavailable: [
+							{ membershipId: "m-1", reason: "NOT_QUALIFIED_FOR_POST" },
+						],
+					})
+				),
+			},
+		});
+
+		const parsed = await fetchCoverOptions("c-1", UNIT, "s-1", {
+			...GAP,
+			expectedRevision: 1,
+		});
+
+		expect(parsed.unavailable[0]?.reason).toBe("NOT_QUALIFIED_FOR_POST");
+	});
+
 	it("keys each gap's list at its revision below the schedule's own key", () => {
 		expect(coverOptionsKey("c-1", "s-1", GAP, 3)).toEqual([
 			...scheduleKey("c-1", "s-1"),

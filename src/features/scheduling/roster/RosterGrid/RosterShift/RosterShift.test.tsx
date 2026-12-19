@@ -13,6 +13,7 @@ const assignment: RosterShiftCell = {
 	shiftId: "front-desk-am-copy",
 	name: "Front Desk AM",
 	group: "Front Desk",
+	site: null,
 	colour: "#E9A55A",
 	start: "09:00",
 	end: "15:00",
@@ -54,6 +55,30 @@ describe("RosterShift", () => {
 		});
 		await user.click(button);
 		expect(onSelect).toHaveBeenCalled();
+	});
+
+	it("given_aSitePostShift_when_rendered_then_showsItsSiteAfterItsName", () => {
+		const { rerender } = render(
+			<RosterShift
+				label="Aisha Rahman, Mon 07:00 – 19:00"
+				selected={false}
+				shift={{ ...assignment, name: "MBT-P01 Day", site: "MBT" }}
+				timeRange="07:00 – 19:00"
+				onSelect={vi.fn()}
+			/>
+		);
+
+		expect(screen.getByText("· MBT")).toBeInTheDocument();
+		rerender(
+			<RosterShift
+				label="Aisha Rahman, Mon 09:00 – 15:00"
+				selected={false}
+				shift={assignment}
+				timeRange="09:00 – 15:00"
+				onSelect={vi.fn()}
+			/>
+		);
+		expect(screen.queryByText(/^·/)).toBeNull();
 	});
 
 	it("given_aStretchedShift_when_rendered_then_showsAnOvertimePillPerSide", () => {

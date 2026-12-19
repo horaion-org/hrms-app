@@ -31,6 +31,7 @@ export const shiftFixture = (
 	roles: [role("front-desk-staff", "Front Desk Staff")],
 	unpaidBreakMinutes: 0,
 	carriesOvertime: false,
+	postId: null,
 	...overrides,
 });
 
@@ -167,6 +168,7 @@ export const departmentShiftFixture = (
 	roles: shift.roles,
 	unpaidBreakMinutes: shift.unpaidBreakMinutes,
 	carriesOvertime: shift.carriesOvertime,
+	postId: null,
 });
 
 /** Front Office's active job titles, as the shift dialog offers them. */

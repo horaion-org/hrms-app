@@ -2969,6 +2969,178 @@
 				"memberGradeDateTaken": "Ya hay un grado que empieza en esta fecha.",
 				"memberGradeNotFound": "Esta entrada de grado ya no existe."
 			}
+		},
+		"sites": {
+			"toast": {
+				"created": "Sitio creado",
+				"updated": "Sitio guardado"
+			},
+			"posts": {
+				"toast": {
+					"created": "Puesto creado",
+					"updated": "Puesto guardado"
+				},
+				"toolbar": "Controles de puestos",
+				"add": "Añadir puesto",
+				"label": "Puestos de {{code}}",
+				"empty": "Aún no hay puestos.",
+				"code": "Código",
+				"name": "Nombre",
+				"type": "Tipo",
+				"coverage": "Cobertura",
+				"perShift": "Por turno",
+				"minimumGrade": "Grado mín.",
+				"requirements": "Requisitos",
+				"none": "—"
+			},
+			"coverage": {
+				"none": "—",
+				"allWeek": "24/7",
+				"hours": "{{hours}} h",
+				"dayNight": "{{hours}} h D/N",
+				"span": "{{start}}–{{end}}",
+				"dayRange": "{{first}}–{{last}}",
+				"joined": "{{first}} · {{second}}"
+			},
+			"title": "Sitios y puestos",
+			"subtitle": "Sitios de clientes y los puestos que cubren los agentes.",
+			"caption": "Sitios de clientes",
+			"create": "Crear sitio",
+			"search": "Buscar sitios",
+			"label": "Sitios",
+			"empty": "Aún no hay sitios.",
+			"statusUnknown": "Desconocido",
+			"site": "Sitio",
+			"type": "Tipo",
+			"postCount": "Puestos",
+			"none": "—",
+			"tiles": {
+				"activeSites": "Sitios activos",
+				"posts": "Puestos",
+				"officersPerDay": "Agentes al día"
+			},
+			"details": {
+				"title": "{{code}} · {{name}}",
+				"edit": "Editar",
+				"none": "—",
+				"client": "Cliente",
+				"address": "Dirección",
+				"contract": "Contrato",
+				"contractPeriod": "{{start}} – {{end}}",
+				"hours": "Horas contratadas",
+				"hoursValue": "{{hours}} h al mes",
+				"clientContact": "Contacto del cliente",
+				"supervisor": "Supervisor del sitio",
+				"supervisorSet": "Asignado",
+				"requirements": "Requisitos"
+			},
+			"dialog": {
+				"title": "Crear sitio",
+				"editTitle": "Editar sitio",
+				"description": "Un sitio de cliente en una sucursal.",
+				"editDescription": "Sitio {{code}}",
+				"cancel": "Cancelar",
+				"submit": "Crear sitio",
+				"editSubmit": "Guardar",
+				"branchId": "Sucursal",
+				"branchPlaceholder": "Elige una sucursal",
+				"branchRequired": "Elige una sucursal.",
+				"code": "Código",
+				"codePlaceholder": "MBT",
+				"codeHint": "2–16 caracteres. No cambia una vez creado.",
+				"codeFixed": "No cambia una vez creado.",
+				"codeRequired": "Escribe un código.",
+				"codeLength": "2–16 caracteres.",
+				"codeCharacters": "Solo letras, números, espacios y . ' & -.",
+				"name": "Nombre",
+				"namePlaceholder": "Marina Bay Tower",
+				"nameHint": "2–100 caracteres.",
+				"nameCounter": "{{count}}/{{max}}",
+				"nameRequired": "Escribe un nombre.",
+				"nameLength": "{{min}}–{{max}} caracteres.",
+				"nameCharacters": "Solo letras, números, espacios y . ' & -.",
+				"clientName": "Cliente",
+				"address": "Dirección",
+				"siteType": "Tipo de sitio",
+				"contractStart": "Inicio del contrato",
+				"contractEnd": "Fin del contrato",
+				"contractedHoursPerMonth": "Horas contratadas al mes",
+				"clientContactName": "Contacto del cliente",
+				"supervisorId": "Supervisor del sitio",
+				"supervisorHint": "Opcional.",
+				"supervisorPlaceholder": "Elige una persona",
+				"currentSupervisor": "Supervisor actual",
+				"requirements": "Requisitos",
+				"status": "Estado",
+				"required": "Obligatorio.",
+				"textTooLong": "Demasiado largo.",
+				"textRejected": "Revisa este campo.",
+				"hoursRange": "Un número entero de 0 a 100.000.",
+				"endBeforeStart": "El fin debe ser igual o posterior al inicio.",
+				"forbidden": "No tienes permiso para cambiar sitios aquí.",
+				"failed": "No pudimos crear el sitio. Inténtalo de nuevo.",
+				"editFailed": "No pudimos guardar el sitio. Inténtalo de nuevo."
+			},
+			"refusal": {
+				"codeConflict": "Ya existe un sitio con el código {{code}}.",
+				"invalidCode": "Revisa el código.",
+				"invalidName": "Revisa el nombre.",
+				"notFound": "Este sitio ya no existe.",
+				"supervisorNotFound": "El supervisor ya no está en la empresa. Elige otro.",
+				"postCodeConflict": "Este sitio ya tiene el puesto {{code}}.",
+				"departmentOutsideBranch": "Elige un departamento de la sucursal de este sitio.",
+				"postNotFound": "Este puesto ya no existe."
+			},
+			"postDialog": {
+				"title": "Añadir puesto",
+				"editTitle": "Editar puesto",
+				"description": "Un puesto en {{site}}.",
+				"cancel": "Cancelar",
+				"submit": "Añadir puesto",
+				"editSubmit": "Guardar",
+				"retry": "Reintentar el resto",
+				"code": "Código",
+				"codePlaceholder": "{{site}}-P01",
+				"codeRequired": "Escribe un código.",
+				"codeLength": "2–20 caracteres.",
+				"codeRejected": "Solo letras, números, espacios y . ' & -.",
+				"name": "Nombre",
+				"nameRequired": "Escribe un nombre.",
+				"nameLength": "{{min}}–{{max}} caracteres.",
+				"nameRejected": "Solo letras, números, espacios y . ' & -.",
+				"postType": "Tipo",
+				"typePlaceholder": "Elige o escribe",
+				"typeSearch": "Buscar tipos",
+				"typeEmpty": "Sin tipos",
+				"typeRequired": "Escribe un tipo de hasta 40 caracteres.",
+				"departmentId": "Departamento",
+				"departmentPlaceholder": "Elige un departamento",
+				"departmentRequired": "Elige un departamento.",
+				"officersPerShift": "Agentes por turno",
+				"minimumGradeId": "Grado mínimo",
+				"noGrade": "Ninguno",
+				"requiredSkillIds": "Habilidades requeridas",
+				"skillsPlaceholder": "Ninguna",
+				"skillsMax": "Hasta 20 habilidades.",
+				"retitleShifts_one": "Actualizar los puestos de trabajo del turno del puesto",
+				"retitleShifts_other": "Actualizar los puestos de trabajo de los {{count}} turnos del puesto",
+				"status": "Estado",
+				"preset": "Turnos",
+				"presets": {
+					"dayNight12": "Día y noche de 12 horas",
+					"threeEight": "Tres turnos de 8 horas",
+					"dayOnly": "Un turno de día",
+					"custom": "Personalizado"
+				},
+				"customStart": "Inicio",
+				"customEnd": "Fin",
+				"customDays": "Días",
+				"shiftsByScheduler": "Los turnos los añade un planificador.",
+				"shiftNotSaved": "Puesto guardado. {{name}} no se guardó: {{reason}}",
+				"shiftFailed": "Inténtalo de nuevo.",
+				"failed": "No pudimos añadir el puesto. Inténtalo de nuevo.",
+				"editFailed": "No pudimos guardar el puesto. Inténtalo de nuevo."
+			}
 		}
 	},
 	"shell": {
@@ -3599,6 +3771,18 @@
 				"failed": "El grado no se añadió. Inténtalo de nuevo."
 			},
 			"none": "—"
+		},
+		"site": {
+			"toast": {
+				"saved": "Sitio guardado"
+			},
+			"title": "Sitio asignado",
+			"none": "Ninguno",
+			"label": "Sitio",
+			"loading": "Cargando…",
+			"failed": "No pudimos cargar el sitio asignado.",
+			"saveFailed": "No pudimos guardar el sitio. Inténtalo de nuevo.",
+			"column": "Sitio"
 		}
 	},
 	"numberStepper": {
@@ -3849,7 +4033,8 @@
 					"law_other": "Ley: una pausa antes de {{count}} horas.",
 					"source": "Fuente",
 					"sourceLabel": "Fuente: la ley sobre pausas"
-				}
+				},
+				"postOutsideDepartment": "Este puesto lo cubre otro departamento. Añade sus turnos allí."
 			},
 			"types": {
 				"REGULAR": "Regular",
@@ -4797,7 +4982,8 @@
 				"failed": "No pudimos guardar la decisión. Inténtalo de nuevo.",
 				"approvalPending": "Este cuadrante ya está pendiente de aprobación. Vuelve a cargar la página para ver en qué punto está.",
 				"noApprover": "Un paso del flujo de aprobación de este departamento no tiene a nadie que pueda aprobarlo. Pide a un administrador que lo cambie en Ajustes › Aprobaciones.",
-				"shiftsNotCleared": "Algunos turnos son de personas no habilitadas ese día. Cámbialos y después publica."
+				"shiftsNotCleared": "Algunos turnos son de personas no habilitadas ese día. Cámbialos y después publica.",
+				"shiftsNotQualified": "Algunos turnos son de personas no cualificadas para su puesto ese día. Cámbialos y después publica."
 			},
 			"shortShifts_one": "A {{count}} turno todavía le falta gente, y el personal verá el cuadrante tal como está. Busca cobertura desde Avisos, o publícalo tal como está.",
 			"shortShifts_other": "A {{count}} turnos todavía les falta gente, y el personal verá el cuadrante tal como está. Busca cobertura desde Avisos, o publícalo tal como está.",
@@ -5132,7 +5318,8 @@
 				"COVERAGE_CHANGED_one": "{{shift}}, {{day}}: {{before}} → {{after}} persona.",
 				"COVERAGE_CHANGED_other": "{{shift}}, {{day}}: {{before}} → {{after}} personas.",
 				"UNKNOWN": "Otra comprobación se aplica a este cambio.",
-				"NOT_CLEARED": "No está habilitado para trabajar este día: revisa su habilitación."
+				"NOT_CLEARED": "No está habilitado para trabajar este día: revisa su habilitación.",
+				"NOT_QUALIFIED_FOR_POST": "No está cualificado para este puesto ese día"
 			},
 			"error": {
 				"revision": "Alguien cambió este cuadrante después de que lo abrieras. Revisa tu cambio de nuevo.",
@@ -5276,7 +5463,8 @@
 				"OUTSIDE_AVAILABILITY": "No disponible a esa hora",
 				"HOURS_UNKNOWN": "Horas de trabajo sin definir",
 				"UNKNOWN": "No puede cubrirlo",
-				"NOT_CLEARED": "No habilitado"
+				"NOT_CLEARED": "No habilitado",
+				"NOT_QUALIFIED_FOR_POST": "No cualificado para el puesto"
 			},
 			"list": {
 				"suggested": "Sugerido",
@@ -5913,7 +6101,8 @@
 			"redoing": "Este horario rehace {{days}}. Hasta que su cuadrante esté listo, el horario actual de la semana conserva esos días.",
 			"beingRedone": "{{days}} se están volviendo a programar. Este cuadrante los conserva hasta que el nuevo esté listo.",
 			"noneBeforePublished_one": "{{days}} no tiene horario. Va antes de días que ya se han publicado, así que no se puede programar ahora.",
-			"noneBeforePublished_other": "{{days}} no tienen horario. Van antes de días que ya se han publicado, así que no se pueden programar ahora."
+			"noneBeforePublished_other": "{{days}} no tienen horario. Van antes de días que ya se han publicado, así que no se pueden programar ahora.",
+			"shiftSite": "· {{site}}"
 		},
 		"timeline": {
 			"backLink": "Volver a Programación",

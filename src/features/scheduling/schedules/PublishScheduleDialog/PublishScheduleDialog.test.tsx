@@ -76,6 +76,30 @@ it("says why a roster with shifts for people not cleared that day is not publish
 	).toBeVisible();
 });
 
+it("says why a roster with shifts for people not qualified for their post is not published", async () => {
+	configureApiClient({
+		accessToken: () => Promise.resolve("test-pass"),
+		renew: () => Promise.resolve({ kind: "expired" }),
+		onUnauthenticated: () => {},
+	});
+	stubApi({
+		"POST /api/v1/companies/c-1/branches/b-1/departments/d-1/schedules/s-1/approval":
+			problemReply(409, "SCHEDULE_SHIFTS_NOT_QUALIFIED"),
+	});
+	renderDialog(generatedScheduleFixture({ status: "GENERATED" }));
+	const dialog = screen.getByRole("dialog", { name: "Publish these days?" });
+
+	await userEvent.click(
+		within(dialog).getByRole("button", { name: /^Publish/ })
+	);
+
+	expect(
+		await within(dialog).findByText(
+			"Some shifts go to people not qualified for their post that day. Change them, then publish."
+		)
+	).toBeVisible();
+});
+
 afterEach(() => {
 	resetApiClient();
 	vi.unstubAllGlobals();

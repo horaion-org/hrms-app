@@ -148,6 +148,33 @@ describe("shifts client", () => {
 		});
 	});
 
+	it("reads only a post's shifts when given the post", async () => {
+		const posted = { ...LIVE, postId: "post-mbt-p01" };
+		const calls = stubApi({
+			[`GET ${SHIFTS}`]: { status: 200, body: envelope([posted]) },
+		});
+
+		await expect(
+			fetchDepartmentShifts("c-1", UNIT, undefined, "post-mbt-p01")
+		).resolves.toEqual([posted]);
+		expect(calls.map((call) => [call.path, call.search])).toEqual([
+			[SHIFTS, "postId=post-mbt-p01"],
+		]);
+	});
+
+	it("reads a shift from an API that predates posts as no post, and sends the post", async () => {
+		const { postId, ...older } = LIVE;
+		const calls = stubApi({
+			[`POST ${SHIFTS}`]: { status: 201, body: envelope(older) },
+		});
+
+		await expect(
+			createShift("c-1", UNIT, { ...BODY, postId: "post-mbt-p01" })
+		).resolves.toMatchObject({ postId: null });
+		expect(calls[0]?.body).toEqual({ ...BODY, postId: "post-mbt-p01" });
+		expect(postId).toBeNull();
+	});
+
 	it("reads the company's live shifts, naming the branch only when given", async () => {
 		const calls = stubApi({
 			"GET /api/v1/companies/c-1/shifts": {
@@ -267,6 +294,14 @@ describe("shift refusals", () => {
 		expect(
 			shiftRefusal(problem(403, "ACCESS_DENIED"), "Late", true, t).message
 		).toBe("You no longer have permission to change this shift.");
+		expect(
+			shiftRefusal(
+				problem(400, "SHIFT_POST_OUTSIDE_DEPARTMENT"),
+				"Late",
+				false,
+				t
+			).message
+		).toBe("This post is staffed by another department. Add its shifts there.");
 		expect(deleteShiftRefusal(problem(404, "SHIFT_NOT_FOUND"), t)).toBe(
 			"This shift no longer exists."
 		);

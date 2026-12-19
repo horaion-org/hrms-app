@@ -86,6 +86,7 @@ const LONG_SHIFT = {
 	endTime: "22:00",
 	unpaidBreakMinutes: 0,
 	carriesOvertime: false,
+	postId: null,
 };
 
 /** The engine's findings counted on Ben's row, Friday and Saturday, and a dot in Chen's Sunday tile. */

@@ -569,6 +569,7 @@ const scheduleShiftSchema = z.object({
 	/** A copy made at generation, never changed again. */
 	frozen: z.boolean(),
 	...shiftPayFields,
+	postId: z.string().nullable().catch(null),
 });
 
 /**
@@ -671,6 +672,7 @@ const rosterShiftSchema = z.object({
 	startTime: z.string(),
 	endTime: z.string(),
 	...shiftPayFields,
+	postId: z.string().nullable().catch(null),
 });
 
 const rosterJobTitleSchema = z.object({

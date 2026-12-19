@@ -53,6 +53,7 @@ export const SCHEDULE_REFUSAL_CODES = {
 	peopleDaysTaken: "409 SCHEDULE_PEOPLE_DAYS_TAKEN",
 	chosenPeopleGone: "409 SCHEDULE_CHOSEN_PEOPLE_GONE",
 	shiftsNotCleared: "409 SCHEDULE_SHIFTS_NOT_CLEARED",
+	shiftsNotQualified: "409 SCHEDULE_SHIFTS_NOT_QUALIFIED",
 } as const;
 
 const codes = SCHEDULE_REFUSAL_CODES;
@@ -174,6 +175,7 @@ export const decisionRefusal = (
 			[codes.approvalPending]: t(`${key}.approvalPending`),
 			[codes.stepHasNoApprover]: t(`${key}.noApprover`),
 			[codes.shiftsNotCleared]: t(`${key}.shiftsNotCleared`),
+			[codes.shiftsNotQualified]: t(`${key}.shiftsNotQualified`),
 		},
 		fieldErrors: { reason },
 		forbidden: t(`${key}.forbidden`),

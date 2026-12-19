@@ -31,6 +31,7 @@ beforeEach(() => {
 		[`GET ${PROFILE}/skills`]: { status: 200, body: envelope([]) },
 		[`GET ${PROFILE}/grades`]: { status: 200, body: envelope([]) },
 		[`GET ${PROFILE}/progression`]: { status: 200, body: envelope(null) },
+		[`GET ${PROFILE}/site`]: { status: 200, body: envelope(null) },
 	});
 });
 afterEach(() => {
@@ -75,6 +76,7 @@ describe("ProfileNotesAndSkills", () => {
 			"Notes (0)",
 			"Skills & proficiency (0)",
 			"Grades",
+			"Assigned site",
 		]);
 	});
 
@@ -82,6 +84,10 @@ describe("ProfileNotesAndSkills", () => {
 		show([]);
 
 		await screen.findByRole("region", { name: "Skills & proficiency (0)" });
-		expect(headings()).toEqual(["Skills & proficiency (0)", "Grades"]);
+		expect(headings()).toEqual([
+			"Skills & proficiency (0)",
+			"Grades",
+			"Assigned site",
+		]);
 	});
 });

@@ -485,6 +485,7 @@ export const scheduleAssignmentsFixture = (): Array<ScheduleAssignment> => {
 					carriesOvertime: copy.carriesOvertime,
 					startTime: copy.startTime,
 					endTime: copy.endTime,
+					postId: copy.postId,
 				},
 				jobTitle: { jobTitleId: plan.jobTitleId, name: plan.jobTitle },
 			};

@@ -212,7 +212,10 @@ it("hides what the workspace does not grant and never asks for it", async () => 
 					!path.includes("/me/notifications") &&
 					!path.endsWith("/me/profile")
 			)
-	).toEqual(["/api/v1/companies/c-1/branches"]);
+	).toEqual([
+		"/api/v1/companies/c-1/branches",
+		"/api/v1/companies/c-1/sites",
+	]);
 });
 
 it("counts active skills for a person holding skill:read company-wide", async () => {
@@ -289,6 +292,7 @@ it("shows the unit counts to a person granted only at one branch", async () => {
 	).toEqual([
 		"/api/v1/companies/c-1/branches",
 		"/api/v1/companies/c-1/departments",
+		"/api/v1/companies/c-1/sites",
 	]);
 });
 

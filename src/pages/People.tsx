@@ -55,6 +55,8 @@ import { PEOPLE_READ_KEYS } from "@/features/workspace/permissionKeys";
 import { DepartmentFilter } from "@/features/workspace/DepartmentFilter";
 import { departmentChips, filterChip } from "@/features/workspace/filterChips";
 import { unitSelectionOf } from "@/features/workspace/unitSearch";
+import { siteCodeByMembership } from "@/features/sites/siteAssignments";
+import { useSiteAssignments } from "@/features/sites/useSiteAssignments";
 import { selectedUnits } from "@/features/workspace/unitSelection";
 import { useAccess } from "@/features/workspace/useAccess";
 import { useCurrentCompanyId } from "@/features/workspace/useCurrentCompany";
@@ -121,7 +123,16 @@ export const People = (): FunctionComponent => {
 		{ listKey, ids: [] }
 	);
 	const selectedIds = ticked.listKey === listKey ? ticked.ids : [];
-	const columns = useMemo(() => peopleColumns(t, access.can), [t, access.can]);
+	// Each person's assigned site, for the Site column; read for the units the list shows.
+	const assignments = useSiteAssignments(companyId, selectedUnits(units));
+	const siteByMembership = useMemo(
+		() => siteCodeByMembership(assignments.data ?? []),
+		[assignments.data]
+	);
+	const columns = useMemo(
+		() => peopleColumns(t, access.can, siteByMembership),
+		[t, access.can, siteByMembership]
+	);
 	const canAdd = access.canAnywhere("member_profile:create");
 	// The API checks each person's Department and skips anyone out of reach.
 	const canChangeTerms = access.canAnywhere("member_employment_terms:update");

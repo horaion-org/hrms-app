@@ -29,6 +29,8 @@ export type RosterShiftCell = {
 	shiftId: string;
 	name: string;
 	group: string;
+	/** The site's code for a shift that staffs a site post (its group); `null` otherwise. */
+	site: string | null;
 	/** "#RRGGBB", as the frozen shift was coloured. */
 	colour: string;
 	/**
@@ -246,6 +248,7 @@ const cellOf = (assignment: ScheduleAssignment): RosterCell => {
 		shiftId: assignment.shift.shiftId,
 		name: assignment.shift.name,
 		group: assignment.shift.group,
+		site: assignment.shift.postId === null ? null : assignment.shift.group,
 		colour: assignment.shift.colour,
 		start: times.start,
 		end: times.end,

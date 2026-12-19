@@ -15,6 +15,7 @@ const meta = {
 			shiftId: "front-desk-am-copy",
 			name: "Front Desk AM",
 			group: "Front Desk",
+			site: null,
 			colour: "#E9A55A",
 			start: "09:00",
 			end: "15:00",
