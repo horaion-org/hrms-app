@@ -64,4 +64,26 @@ describe("RosterHeader", () => {
 		expect(screen.getByText(/^Oct 12\s?–\s?18, 2026$/)).toBeInTheDocument();
 		expect(screen.queryByText(/part of the week/)).toBeNull();
 	});
+
+	it("given_postsAtThreeSites_when_rendered_then_saysThreeSites", () => {
+		render(
+			<RosterHeader
+				schedule={generatedScheduleFixture({ status: "GENERATED" })}
+				siteCount={3}
+			/>
+		);
+
+		expect(screen.getByText("3 sites")).toBeInTheDocument();
+	});
+
+	it("given_oneSite_when_rendered_then_saysNoCount", () => {
+		render(
+			<RosterHeader
+				schedule={generatedScheduleFixture({ status: "GENERATED" })}
+				siteCount={1}
+			/>
+		);
+
+		expect(screen.queryByText(/sites?$/)).toBeNull();
+	});
 });

@@ -5009,7 +5009,9 @@
 			"regenerateWeek": "Regenerate this week",
 			"regenerateDays": "Regenerate these days",
 			"laterPartPublished": "A later schedule of this week is published, or was published and withdrawn, and it was worked out from these days, so this one can’t be generated again. Change its roster by hand, or choose these days on the Generate page.",
-			"beforeRunWeek": "Before these days"
+			"beforeRunWeek": "Before these days",
+			"siteCount_one": "{{count}} site",
+			"siteCount_other": "{{count}} sites"
 		},
 		"myRoster": {
 			"title": "My roster · {{department}} · {{period}}",
@@ -5586,7 +5588,9 @@
 				"COVERAGE_CHANGED_other": "{{shift}}, {{day}}: {{before}} → {{after}} people.",
 				"UNKNOWN": "Another check applies to this change.",
 				"NOT_CLEARED": "Not cleared to work this day: see the person’s clearance.",
-				"NOT_QUALIFIED_FOR_POST": "Not qualified for this post that day"
+				"NOT_QUALIFIED_FOR_POST": "Not qualified for this post that day",
+				"NOT_APPROVED_FOR_SITE": "Not approved for this site",
+				"NOT_TO_BE_DEPLOYED_AT_SITE": "Not to be deployed at this site"
 			},
 			"error": {
 				"revision": "Someone changed this roster since you opened it. Check your change again.",
@@ -5731,7 +5735,9 @@
 				"HOURS_UNKNOWN": "Working hours not set",
 				"UNKNOWN": "Can't help",
 				"NOT_CLEARED": "Not cleared",
-				"NOT_QUALIFIED_FOR_POST": "Not qualified for the post"
+				"NOT_QUALIFIED_FOR_POST": "Not qualified for the post",
+				"NOT_APPROVED_FOR_SITE": "Not approved for the site",
+				"NOT_TO_BE_DEPLOYED_AT_SITE": "Not to be deployed there"
 			},
 			"list": {
 				"suggested": "Suggested",

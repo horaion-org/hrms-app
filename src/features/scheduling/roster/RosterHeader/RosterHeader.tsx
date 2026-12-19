@@ -19,14 +19,19 @@ export type RosterHeaderProps = {
 	actions?: ReactNode;
 	/** Said after the status, e.g. where the roster's approval stands. */
 	meta?: ReactNode;
+	/** How many sites the roster's posts are at; said beside the time zone from 2. */
+	siteCount?: number;
 	className?: string;
 };
 
 const key = "scheduling.detail";
+/** The fewest sites a roster names its count from. */
+const SITE_COUNT_SHOWN_FROM = 2;
 
 /**
  * The top of a schedule's roster, kept to two lines: its department, then
- * its period (a part of a week names its own days, then its week), status (with any approval line `meta` says) and time zone.
+ * its period (a part of a week names its own days, then its week), status (with any approval line `meta` says), time
+ * zone and, at 2 or more, how many sites it covers.
  * Who requested and decided it, and when, are in the "More actions" menu's
  * Details.
  */
@@ -34,6 +39,7 @@ export const RosterHeader = ({
 	schedule,
 	actions,
 	meta,
+	siteCount = 0,
 	className,
 }: RosterHeaderProps): FunctionComponent => {
 	const { t, i18n } = useTranslation();
@@ -74,6 +80,11 @@ export const RosterHeader = ({
 					<span className="text-xs font-normal text-neutral-700">
 						{t(`${key}.timeZone`, { timeZone: schedule.timeZone })}
 					</span>
+					{siteCount >= SITE_COUNT_SHOWN_FROM && (
+						<span className="text-xs font-normal text-neutral-700">
+							{t(`${key}.siteCount`, { count: siteCount })}
+						</span>
+					)}
 				</p>
 			</div>
 			{actions}

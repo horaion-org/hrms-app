@@ -4809,7 +4809,9 @@
 			"regenerateWeek": "Regenerar esta semana",
 			"regenerateDays": "Regenerar estos días",
 			"laterPartPublished": "Un horario posterior de esta semana está publicado, o se publicó y se retiró, y se calculó a partir de estos días, así que este no se puede generar de nuevo. Cambia su cuadrante a mano, o elige estos días en la página Generar.",
-			"beforeRunWeek": "Antes de estos días"
+			"beforeRunWeek": "Antes de estos días",
+			"siteCount_one": "{{count}} sitio",
+			"siteCount_other": "{{count}} sitios"
 		},
 		"myRoster": {
 			"title": "Mi cuadrante · {{department}} · {{period}}",
@@ -5386,7 +5388,9 @@
 				"COVERAGE_CHANGED_other": "{{shift}}, {{day}}: {{before}} → {{after}} personas.",
 				"UNKNOWN": "Otra comprobación se aplica a este cambio.",
 				"NOT_CLEARED": "No está habilitado para trabajar este día: revisa su habilitación.",
-				"NOT_QUALIFIED_FOR_POST": "No está cualificado para este puesto ese día"
+				"NOT_QUALIFIED_FOR_POST": "No está cualificado para este puesto ese día",
+				"NOT_APPROVED_FOR_SITE": "No está aprobado para este sitio",
+				"NOT_TO_BE_DEPLOYED_AT_SITE": "No debe desplegarse en este sitio"
 			},
 			"error": {
 				"revision": "Alguien cambió este cuadrante después de que lo abrieras. Revisa tu cambio de nuevo.",
@@ -5531,7 +5535,9 @@
 				"HOURS_UNKNOWN": "Horas de trabajo sin definir",
 				"UNKNOWN": "No puede cubrirlo",
 				"NOT_CLEARED": "No habilitado",
-				"NOT_QUALIFIED_FOR_POST": "No cualificado para el puesto"
+				"NOT_QUALIFIED_FOR_POST": "No cualificado para el puesto",
+				"NOT_APPROVED_FOR_SITE": "No aprobado para el sitio",
+				"NOT_TO_BE_DEPLOYED_AT_SITE": "No desplegar allí"
 			},
 			"list": {
 				"suggested": "Sugerido",
