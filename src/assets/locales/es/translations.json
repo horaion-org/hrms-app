@@ -3140,6 +3140,12 @@
 				"shiftFailed": "Inténtalo de nuevo.",
 				"failed": "No pudimos añadir el puesto. Inténtalo de nuevo.",
 				"editFailed": "No pudimos guardar el puesto. Inténtalo de nuevo."
+			},
+			"officers": {
+				"toast": {
+					"saved": "Agente guardado",
+					"removed": "Agente quitado"
+				}
 			}
 		}
 	},

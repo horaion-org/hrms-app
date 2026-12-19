@@ -17,6 +17,10 @@ export const SITE_REFUSAL_CODES = {
 	postNotFound: "404 POST_NOT_FOUND",
 	postCodeConflict: "409 POST_CODE_CONFLICT",
 	postDepartmentOutsideSiteBranch: "400 POST_DEPARTMENT_OUTSIDE_SITE_BRANCH",
+	siteOfficerNotFound: "404 SITE_OFFICER_NOT_FOUND",
+	siteOfficerMemberNotFound: "400 SITE_OFFICER_MEMBER_NOT_FOUND",
+	siteOfficerExists: "409 SITE_OFFICER_EXISTS",
+	invalidCoverageRange: "400 INVALID_COVERAGE_RANGE",
 } as const;
 
 const codes = SITE_REFUSAL_CODES;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { apiRequest, fetchList } from "@/common/api-client";
+import { apiRequest, apiRequestVoid, fetchList } from "@/common/api-client";
 import { companyPath } from "@/common/companyPath";
 import { gradeSummarySchema, type ListPage } from "@/common/schemas";
 import type { IsoDate } from "@/components/forms/Calendar";
@@ -53,6 +53,8 @@ const siteSchema = siteSummarySchema.extend({
 	requirements: z.string().nullable(),
 	/** Officers per shift summed over the site's active posts. */
 	officersPerShiftTotal: z.number().int(),
+	/** Only the officers approved for the site may be deployed there; an older API sends none. */
+	approvedOfficersOnly: z.boolean().catch(false),
 });
 
 /** One client site with its contract details. */
@@ -86,6 +88,77 @@ const siteAssignmentSchema = z.object({
 /** The site a person is assigned to. */
 export type SiteAssignment = z.infer<typeof siteAssignmentSchema>;
 
+// A status a newer API adds reads as UNKNOWN instead of failing the whole list.
+const siteOfficerStatusSchema = z
+	.enum(["APPROVED", "NOT_TO_BE_DEPLOYED", "UNKNOWN"])
+	.catch("UNKNOWN");
+
+/** Whether a person is approved for a site or not to be deployed there. */
+export type SiteOfficerStatus = z.infer<typeof siteOfficerStatusSchema>;
+
+/** The longest note the API keeps on a site's officer entry. */
+export const SITE_OFFICER_NOTE_MAX_LENGTH = 200;
+
+const siteOfficerSchema = z.object({
+	membershipId: z.string(),
+	displayName: z.string(),
+	status: siteOfficerStatusSchema,
+	/** When the decision was made; informational, it does not limit. */
+	decidedOn: z.string().nullable(),
+	/** Confidential: shown only in the site's officers card, never in a toast, URL or log. */
+	note: z.string().nullable(),
+});
+
+/** One person on a site's officers list. */
+export type SiteOfficer = z.infer<typeof siteOfficerSchema>;
+
+/** What setting a person's entry on a site's officers list sends. */
+export type SiteOfficerBody = {
+	status: "APPROVED" | "NOT_TO_BE_DEPLOYED";
+	decidedOn: IsoDate | null;
+	note: string | null;
+};
+
+const postCoverageSchema = z.object({
+	postId: z.string(),
+	/** Officers the post needs over the days, from its live shifts. */
+	required: z.number().int(),
+	/** Working cells on live rosters on the post's shifts. */
+	filled: z.number().int(),
+	/** The days' shortfalls summed, days without a roster included. */
+	open: z.number().int(),
+	/** Days no live roster of the post's Department covers. */
+	daysWithoutRoster: z.number().int(),
+});
+
+/** One post's staffing over a date range. */
+export type PostCoverage = z.infer<typeof postCoverageSchema>;
+
+const siteCoverageEntrySchema = z.object({
+	siteId: z.string(),
+	contractedHoursPerMonth: z.number().nullable(),
+	/** Paid minutes of the working cells on the site's posts. */
+	rosteredMinutes: z.number().int(),
+	posts: z.array(postCoverageSchema),
+});
+
+const siteCoverageSchema = z.object({
+	from: z.string(),
+	to: z.string(),
+	sites: z.array(siteCoverageEntrySchema),
+});
+
+/** The staffing of every site in reach over a date range, post by post. */
+export type SiteCoverage = z.infer<typeof siteCoverageSchema>;
+
+/** What the coverage read may be narrowed by; `from` and `to` are both included, at most 62 days. */
+export type SiteCoverageQuery = {
+	from: IsoDate;
+	to: IsoDate;
+	branchId?: string;
+	siteId?: string;
+};
+
 /** What creating a site sends; `code` is ignored on update. */
 export type SaveSiteBody = {
 	code: string;
@@ -99,6 +172,7 @@ export type SaveSiteBody = {
 	clientContactName: string | null;
 	siteSupervisorMembershipId: string | null;
 	requirements: string | null;
+	approvedOfficersOnly: boolean;
 };
 
 /** What updating a site sends: its fields and the status to keep or set. */
@@ -231,6 +305,72 @@ export const updatePost = (
 		postSchema,
 		{ method: "PUT", body }
 	);
+
+const siteOfficersPath = (
+	companyId: string,
+	branchId: string,
+	siteId: string,
+	membershipId?: string
+): string => {
+	const officers = `${sitePath(companyId, branchId, siteId)}/officers`;
+	return membershipId === undefined
+		? officers
+		: `${officers}/${encodeURIComponent(membershipId)}`;
+};
+
+/** A site's officers list: who is approved there and who is not to be deployed. */
+export const fetchSiteOfficers = (
+	companyId: string,
+	branchId: string,
+	siteId: string,
+	signal?: AbortSignal
+): Promise<Array<SiteOfficer>> =>
+	apiRequest(
+		siteOfficersPath(companyId, branchId, siteId),
+		z.array(siteOfficerSchema),
+		{ signal }
+	);
+
+/** Adds or replaces a person's entry on a site's officers list. */
+export const setSiteOfficer = (
+	companyId: string,
+	branchId: string,
+	siteId: string,
+	membershipId: string,
+	body: SiteOfficerBody
+): Promise<SiteOfficer> =>
+	apiRequest(
+		siteOfficersPath(companyId, branchId, siteId, membershipId),
+		siteOfficerSchema,
+		{ method: "PUT", body }
+	);
+
+/** Takes a person off a site's officers list. */
+export const removeSiteOfficer = (
+	companyId: string,
+	branchId: string,
+	siteId: string,
+	membershipId: string
+): Promise<void> =>
+	apiRequestVoid(siteOfficersPath(companyId, branchId, siteId, membershipId), {
+		method: "DELETE",
+	});
+
+/** How the posts of the sites in reach are staffed over the days given. */
+export const fetchSiteCoverage = (
+	companyId: string,
+	{ from, to, branchId, siteId }: SiteCoverageQuery,
+	signal?: AbortSignal
+): Promise<SiteCoverage> => {
+	const query = new URLSearchParams({ from, to });
+	if (branchId) query.set("branchId", branchId);
+	if (siteId) query.set("siteId", siteId);
+	return apiRequest(
+		`${companyPath(companyId)}/site-coverage?${query.toString()}`,
+		siteCoverageSchema,
+		{ signal }
+	);
+};
 
 const memberSitePath = (companyId: string, membershipId: string): string =>
 	`${companyPath(companyId)}/member-profiles/${encodeURIComponent(membershipId)}/site`;

@@ -9,8 +9,12 @@ import {
 	fetchPosts,
 	fetchSite,
 	fetchSiteAssignments,
+	fetchSiteCoverage,
+	fetchSiteOfficers,
 	fetchSites,
+	removeSiteOfficer,
 	setMemberSite,
+	setSiteOfficer,
 	updatePost,
 	updateSite,
 	type SavePostBody,
@@ -20,7 +24,10 @@ import {
 	postFixture,
 	postsFixture,
 	siteAssignmentFixture,
+	siteCoverageFixture,
 	siteFixture,
+	siteOfficerFixture,
+	siteOfficersFixture,
 	siteSummaryOf,
 	sitesFixture,
 } from "@/features/sites/fixtures";
@@ -41,6 +48,7 @@ const SITE_BODY: SaveSiteBody = {
 	clientContactName: null,
 	siteSupervisorMembershipId: null,
 	requirements: null,
+	approvedOfficersOnly: false,
 };
 
 const POST_BODY: SavePostBody = {
@@ -102,6 +110,15 @@ describe("sites client", () => {
 		});
 		await expect(fetchSite("c-1", "b-1", "site-mbt")).resolves.toMatchObject({
 			status: "UNKNOWN",
+		});
+	});
+
+	it("reads a site from an older API as open to every officer", async () => {
+		const older: Partial<ReturnType<typeof siteFixture>> = siteFixture();
+		delete older.approvedOfficersOnly;
+		stubApi({ [`GET ${MBT}`]: { status: 200, body: envelope(older) } });
+		await expect(fetchSite("c-1", "b-1", "site-mbt")).resolves.toMatchObject({
+			approvedOfficersOnly: false,
 		});
 	});
 
@@ -218,6 +235,88 @@ describe("assigned sites client", () => {
 		expect(calls.map((call) => call.search)).toEqual([
 			"branchId=b-1",
 			"departmentId=d-1",
+		]);
+	});
+});
+
+describe("site officers client", () => {
+	const OFFICERS = `${SITES}/site-cbp/officers`;
+
+	it("reads a site's officers, a status newer than the app as unknown", async () => {
+		stubApi({
+			[`GET ${OFFICERS}`]: {
+				status: 200,
+				body: envelope([
+					...siteOfficersFixture(),
+					{ ...siteOfficerFixture({ membershipId: "m-3" }), status: "PENDING" },
+				]),
+			},
+		});
+		const officers = await fetchSiteOfficers("c-1", "b-1", "site-cbp");
+		expect(officers.map((officer) => officer.status)).toEqual([
+			"APPROVED",
+			"NOT_TO_BE_DEPLOYED",
+			"UNKNOWN",
+		]);
+	});
+
+	it("sets and removes a person's entry by their membership", async () => {
+		const calls = stubApi({
+			[`PUT ${OFFICERS}/m-2`]: {
+				status: 200,
+				body: envelope(siteOfficersFixture()[1]),
+			},
+			[`DELETE ${OFFICERS}/m-2`]: { status: 204 },
+		});
+		const body = {
+			status: "NOT_TO_BE_DEPLOYED",
+			decidedOn: "2026-12-01",
+			note: null,
+		} as const;
+		await setSiteOfficer("c-1", "b-1", "site-cbp", "m-2", body);
+		await removeSiteOfficer("c-1", "b-1", "site-cbp", "m-2");
+		expect(calls.map((call) => call.method)).toEqual(["PUT", "DELETE"]);
+		expect(calls[0]?.body).toEqual(body);
+	});
+
+	it("passes an entry already removed through with its code", async () => {
+		stubApi({
+			[`DELETE ${OFFICERS}/m-2`]: problemReply(404, "SITE_OFFICER_NOT_FOUND"),
+		});
+		const refusal = await removeSiteOfficer(
+			"c-1",
+			"b-1",
+			"site-cbp",
+			"m-2"
+		).catch((error: unknown) => error);
+		expect((refusal as ApiProblemError).errorCode).toBe(
+			"SITE_OFFICER_NOT_FOUND"
+		);
+	});
+});
+
+describe("site coverage client", () => {
+	it("reads the coverage of the days given, naming only the filters given", async () => {
+		const calls = stubApi({
+			[`GET ${COMPANY}/site-coverage`]: {
+				status: 200,
+				body: envelope(siteCoverageFixture()),
+			},
+		});
+		const coverage = await fetchSiteCoverage("c-1", {
+			from: "2026-12-19",
+			to: "2026-12-25",
+		});
+		await fetchSiteCoverage("c-1", {
+			from: "2026-12-01",
+			to: "2026-12-31",
+			branchId: "b-1",
+			siteId: "site-mbt",
+		});
+		expect(coverage.sites[0]?.posts[1]?.open).toBe(2);
+		expect(calls.map((call) => call.search)).toEqual([
+			"from=2026-12-19&to=2026-12-25",
+			"from=2026-12-01&to=2026-12-31&branchId=b-1&siteId=site-mbt",
 		]);
 	});
 });

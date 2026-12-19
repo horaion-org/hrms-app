@@ -160,4 +160,5 @@ export const siteBodyOf = (values: SiteValues): SaveSiteBody => ({
 	clientContactName: orNull(values.clientContactName),
 	siteSupervisorMembershipId: orNull(values.supervisorId),
 	requirements: orNull(values.requirements),
+	approvedOfficersOnly: false,
 });

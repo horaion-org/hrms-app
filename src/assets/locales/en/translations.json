@@ -3949,6 +3949,12 @@
 				"shiftFailed": "Try again.",
 				"failed": "We couldn’t add the post. Try again.",
 				"editFailed": "We couldn’t save the post. Try again."
+			},
+			"officers": {
+				"toast": {
+					"saved": "Officer saved",
+					"removed": "Officer removed"
+				}
 			}
 		}
 	},
