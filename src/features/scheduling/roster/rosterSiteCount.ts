@@ -1,12 +1,13 @@
-import type { ScheduleShift } from "@/features/scheduling/schedules/api";
+import type { ScheduleAssignment } from "@/features/scheduling/schedules/api";
 
 /**
- * How many client sites a roster covers, pure: the distinct groups of its
- * shifts that belong to a post (a post shift's group is its site's code).
+ * How many client sites a roster covers, pure: the distinct groups of the
+ * post shifts its rows work (a post shift's group is its site's code). It
+ * reads the roster's own rows, so anyone who may read the schedule sees it.
  */
 export const rosterSiteCount = (
-	shifts: ReadonlyArray<Pick<ScheduleShift, "group" | "postId">>
+	rows: ReadonlyArray<Pick<ScheduleAssignment, "shift">>
 ): number =>
 	new Set(
-		shifts.filter((shift) => shift.postId !== null).map((shift) => shift.group)
+		rows.flatMap((row) => (row.shift?.postId != null ? [row.shift.group] : []))
 	).size;

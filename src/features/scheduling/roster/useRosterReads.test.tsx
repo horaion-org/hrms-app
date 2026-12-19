@@ -9,10 +9,14 @@ import { storyCompany } from "@/features/people/storyCompany";
 import { scheduleClearanceDayFixture } from "@/features/scheduling/clearance/fixtures";
 import { notClearedFindings } from "@/features/scheduling/roster/findings/finding";
 import { useRosterReads } from "@/features/scheduling/roster/useRosterReads";
-import { generatedScheduleFixture } from "@/features/scheduling/schedules/fixtures";
+import {
+	generatedScheduleFixture,
+	scheduleAssignmentsFixture,
+} from "@/features/scheduling/schedules/fixtures";
 
-const CLEARANCE =
-	"/api/v1/companies/c-1/branches/b-1/departments/d-1/schedules/s-1/clearance";
+const SCHEDULE =
+	"/api/v1/companies/c-1/branches/b-1/departments/d-1/schedules/s-1";
+const CLEARANCE = `${SCHEDULE}/clearance`;
 const UNIT = { branchId: "b-1", departmentId: "d-1" };
 const DAY = scheduleClearanceDayFixture();
 
@@ -82,6 +86,32 @@ describe("useRosterReads", () => {
 		await waitFor(() => {
 			expect(result.current.notCleared).toEqual(notClearedFindings([DAY]));
 		});
+	});
+
+	it("given_scheduleReadWithoutShiftRead_when_read_then_theSitesComeFromTheRosterRows", async () => {
+		// Two members' worked days at posts of two sites, the rest as the fixture has them.
+		const [first, second, ...rest] = scheduleAssignmentsFixture().filter(
+			(row) => row.shift !== null
+		);
+		const atSite = (
+			row: typeof first,
+			group: string
+		): ReturnType<typeof scheduleAssignmentsFixture>[number] => ({
+			...row!,
+			shift: { ...row!.shift!, group, postId: `post-${group}` },
+		});
+		const calls = stubApi({
+			[`GET ${SCHEDULE}/assignments`]: {
+				status: 200,
+				body: envelope([atSite(first, "MBT"), atSite(second, "CBP"), ...rest]),
+			},
+		});
+		const { result } = readRoster(["schedule:read"]);
+
+		await waitFor(() => {
+			expect(result.current.siteCount).toBe(2);
+		});
+		expect(calls.some((call) => call.path.endsWith("/shifts"))).toBe(false);
 	});
 
 	it("given_noRosterRead_when_read_then_noneAreAskedOrShown", async () => {

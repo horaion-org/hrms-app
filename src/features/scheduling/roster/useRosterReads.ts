@@ -13,6 +13,7 @@ import {
 } from "@/features/scheduling/roster/findings/finding";
 import { rosterSiteCount } from "@/features/scheduling/roster/rosterSiteCount";
 import type { Schedule } from "@/features/scheduling/schedules/api";
+import { useScheduleAssignments } from "@/features/scheduling/schedules/useScheduleAssignments";
 import {
 	useScheduleConstraints,
 	type ConstraintList,
@@ -35,7 +36,7 @@ export type RosterReads = {
 	constraints: ConstraintList;
 	/** The days members are not cleared to work, as findings; none until read, or when they can't be. */
 	notCleared: ReadonlyArray<Finding>;
-	/** How many sites the frozen shifts' posts are at; 0 until the shifts are read. */
+	/** How many sites the roster's worked post shifts are at; 0 until its rows are read. */
 	siteCount: number;
 };
 
@@ -85,9 +86,15 @@ export const useRosterReads = (
 		() => notClearedFindings(clearanceDays ?? []),
 		[clearanceDays]
 	);
-	const siteCount = rosterSiteCount(
-		shifts.status === "ready" ? shifts.items : []
+	// The page's own roster read (the same query), so `schedule:read` alone is enough.
+	const rows = useScheduleAssignments(
+		companyId,
+		unit,
+		scheduleId,
+		runId,
+		revision
 	);
+	const siteCount = rosterSiteCount(rows.status === "ready" ? rows.items : []);
 	return {
 		rosterHours,
 		preferenceOutcomes,
