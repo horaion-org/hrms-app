@@ -77,6 +77,19 @@ describe("roster changes client", () => {
 		expect(parsed.checks[0]?.code).toBe("NOT_CLEARED");
 	});
 
+	it("reads a day the person is not qualified for the post as its own code, not UNKNOWN", async () => {
+		const preview = rosterChangePreviewFixture({
+			checks: [rosterCheckFixture({ code: "NOT_QUALIFIED_FOR_POST" })],
+		});
+		stubApi({
+			[`POST ${CHANGES}/preview`]: { status: 200, body: envelope(preview) },
+		});
+
+		const parsed = await previewRosterChange("c-1", UNIT, "s-1", BODY);
+
+		expect(parsed.checks[0]?.code).toBe("NOT_QUALIFIED_FOR_POST");
+	});
+
 	it("reads an absent cell, a cell's day type and a check's day type, and a kind it doesn't know as OFF", async () => {
 		const [cell] = rosterChangePreviewFixture().cells;
 		stubApi({

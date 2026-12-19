@@ -294,6 +294,14 @@ describe("shift refusals", () => {
 		expect(
 			shiftRefusal(problem(403, "ACCESS_DENIED"), "Late", true, t).message
 		).toBe("You no longer have permission to change this shift.");
+		expect(
+			shiftRefusal(
+				problem(400, "SHIFT_POST_OUTSIDE_DEPARTMENT"),
+				"Late",
+				false,
+				t
+			).message
+		).toBe("This post is staffed by another department. Add its shifts there.");
 		expect(deleteShiftRefusal(problem(404, "SHIFT_NOT_FOUND"), t)).toBe(
 			"This shift no longer exists."
 		);

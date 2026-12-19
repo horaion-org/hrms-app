@@ -13,6 +13,7 @@ export const SHIFT_REFUSAL_CODES = {
 	shiftBreakTooLong: "400 INVALID_SHIFT_BREAK",
 	departmentInactive: "409 DEPARTMENT_INACTIVE",
 	departmentNotFound: "404 DEPARTMENT_NOT_FOUND",
+	shiftPostOutsideDepartment: "400 SHIFT_POST_OUTSIDE_DEPARTMENT",
 } as const;
 
 const codes = SHIFT_REFUSAL_CODES;
@@ -57,6 +58,7 @@ export const shiftRefusal = (
 			[codes.departmentInactive]: t(`${key}.departmentInactive`),
 			[codes.departmentNotFound]: t(`${key}.departmentGone`),
 			[codes.shiftNotFound]: t(`${key}.gone`),
+			[codes.shiftPostOutsideDepartment]: t(`${key}.postOutsideDepartment`),
 		},
 		fieldErrors: {
 			name: field("name", t(`${key}.nameRejected`)),
