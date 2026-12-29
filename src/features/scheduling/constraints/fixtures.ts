@@ -679,6 +679,44 @@ export const CONSTRAINT_FIXTURES: Array<DepartmentConstraint> = [
 	}),
 ];
 
+/** Front Office's staffing Musts by name, none ranked yet; Closing cover is inactive. */
+export const STAFFING_MUST_FIXTURES: Array<DepartmentConstraint> = [
+	constraintFixture({
+		constraintId: "closing-cover",
+		name: "Closing cover",
+		type: "SHIFT_STAFFING",
+		status: "INACTIVE",
+		values: [
+			plain("COMPARISON", "AT_LEAST"),
+			plain("HEADCOUNT", "1"),
+			named("JOB_TITLE", "supervisor", "Supervisor"),
+			named("SHIFT", "closing-crew", "Closing Crew"),
+		],
+	}),
+	constraintFixture({
+		constraintId: "opening-cover",
+		name: "Opening cover",
+		type: "SHIFT_STAFFING",
+		values: [
+			plain("COMPARISON", "AT_LEAST"),
+			plain("HEADCOUNT", "1"),
+			named("JOB_TITLE", "front-desk-lead", "Front Desk Lead"),
+			named("SHIFT", "front-desk-am", "Front Desk AM"),
+		],
+	}),
+	constraintFixture({
+		constraintId: "weekday-cover",
+		name: "Weekday cover",
+		type: "SHIFT_STAFFING",
+		values: [
+			plain("COMPARISON", "AT_LEAST"),
+			plain("HEADCOUNT", "8"),
+			named("JOB_TITLE", "front-desk-staff", "Front Desk Staff"),
+			named("SHIFT", "front-desk-am", "Front Desk AM"),
+		],
+	}),
+];
+
 /** The constraints draft s-1 ticks, by name, as the schedule answers them. */
 export const INCLUDED_CONSTRAINT_IDS = [
 	"lunch-stand-ins",
