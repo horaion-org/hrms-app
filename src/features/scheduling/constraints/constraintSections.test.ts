@@ -9,8 +9,19 @@ const row = (
 	name: string,
 	category: SectionedConstraint["category"],
 	requirement: SectionedConstraint["requirement"] = "MUST",
-	level: SectionedConstraint["level"] = "DEPARTMENT"
-): SectionedConstraint => ({ name, category, requirement, level });
+	level: SectionedConstraint["level"] = "DEPARTMENT",
+	staffingRank: SectionedConstraint["staffingRank"] = null
+): SectionedConstraint => ({
+	name,
+	category,
+	requirement,
+	level,
+	staffingRank,
+});
+
+/** A department's staffing Must with its place in the staffing order. */
+const rankedMust = (name: string, staffingRank: number): SectionedConstraint =>
+	row(name, "STAFFING", "MUST", "DEPARTMENT", staffingRank);
 
 const names = (rows: Array<SectionedConstraint>): Array<string> =>
 	rows.map((each) => each.name);
@@ -68,6 +79,28 @@ describe("constraintSectionsOf", () => {
 			"Setting",
 		]);
 		expect(names(laidOut.needingAttention)).toEqual(["Broken"]);
+	});
+
+	it("given_aStaffingOrder_when_laidOut_then_mustsByRankThenTheUnrankedMustThenIfPossible", () => {
+		const laidOut = constraintSectionsOf(
+			[
+				row("Alpha", "STAFFING", "SHOULD"),
+				row("Beta", "STAFFING", "MUST"),
+				rankedMust("Closing", 2),
+				rankedMust("Weekday", 1),
+				rankedMust("Broken", 3),
+			],
+			["STAFFING"],
+			(constraint) => constraint.name === "Broken"
+		);
+
+		expect(names(laidOut.sections[0]!.rows)).toEqual([
+			"Broken",
+			"Weekday",
+			"Closing",
+			"Beta",
+			"Alpha",
+		]);
 	});
 
 	it("given_aCategoryWithNoneYet_when_laidOut_then_itsSectionIsEmpty", () => {
