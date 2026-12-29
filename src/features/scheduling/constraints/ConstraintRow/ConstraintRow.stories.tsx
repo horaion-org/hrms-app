@@ -36,6 +36,14 @@ type Story = StoryObj<typeof meta>;
 /** A department's own constraint. */
 export const Own: Story = {};
 
+/** A staffing Must filled second, and switched off. */
+export const Ranked: Story = {
+	args: {
+		constraint: { ...CONSTRAINT_FIXTURES[2]!, status: "INACTIVE" },
+		fillPlace: 2,
+	},
+};
+
 /** One that can never be met: red, with Fix. */
 export const NeedsAttention: Story = {
 	args: {
