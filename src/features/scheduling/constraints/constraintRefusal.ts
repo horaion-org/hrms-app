@@ -22,6 +22,7 @@ export const CONSTRAINT_REFUSAL_CODES = {
 	typeSetByCompany: "409 CONSTRAINT_TYPE_SET_BY_COMPANY",
 	levelNotAllowed: "400 CONSTRAINT_LEVEL_NOT_ALLOWED",
 	typeFixed: "400 CONSTRAINT_TYPE_FIXED",
+	invalidStaffingOrder: "400 INVALID_STAFFING_ORDER",
 } as const;
 
 const codes = CONSTRAINT_REFUSAL_CODES;
@@ -97,5 +98,23 @@ export const deleteConstraintRefusal = (
 			forbidden: t(`${key}.deleteForbidden`),
 			failed: t(`${key}.deleteFailed`),
 		}).message ?? t(`${key}.deleteFailed`)
+	);
+};
+
+/** Why saving the staffing order was refused, as one message for its dialog. */
+export const staffingOrderRefusal = (error: unknown, t: TFunction): string => {
+	const key = "scheduling.constraints.staffingOrder";
+	return (
+		mapRefusal<never>(error, {
+			alerts: {
+				// Someone added or removed a rule; the list has been reloaded, so saving again works.
+				[codes.invalidStaffingOrder]: t(`${key}.stale`),
+				[codes.departmentNotFound]: t(
+					"scheduling.constraints.dialog.departmentGone"
+				),
+			},
+			forbidden: t(`${key}.forbidden`),
+			failed: t(`${key}.failed`),
+		}).message ?? t(`${key}.failed`)
 	);
 };

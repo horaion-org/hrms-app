@@ -19,6 +19,7 @@ import { isRetiredConstraintType } from "@/features/scheduling/constraints/const
 import {
 	constraintRefusal,
 	deleteConstraintRefusal,
+	staffingOrderRefusal,
 } from "@/features/scheduling/constraints/constraintRefusal";
 import {
 	COMPANY_CONSTRAINT_FIXTURES,
@@ -888,6 +889,21 @@ describe("constraint refusals", () => {
 		);
 		expect(deleteConstraintRefusal(new Error("offline"), t)).toBe(
 			"We couldn’t delete the constraint. Try again."
+		);
+	});
+
+	it("explains a refused staffing order as one message", () => {
+		expect(
+			staffingOrderRefusal(problem(400, "INVALID_STAFFING_ORDER"), t)
+		).toBe("The list changed. Check it and save again.");
+		expect(staffingOrderRefusal(problem(404, "DEPARTMENT_NOT_FOUND"), t)).toBe(
+			"This department is no longer available."
+		);
+		expect(staffingOrderRefusal(problem(403, "ACCESS_DENIED"), t)).toBe(
+			"You no longer have permission to change this order."
+		);
+		expect(staffingOrderRefusal(new Error("offline"), t)).toBe(
+			"We couldn’t save the order. Try again."
 		);
 	});
 });
