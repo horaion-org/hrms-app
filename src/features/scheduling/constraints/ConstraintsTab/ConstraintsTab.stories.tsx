@@ -8,6 +8,7 @@ import { ConstraintsTab } from "@/features/scheduling/constraints/ConstraintsTab
 import {
 	COMPANY_CONSTRAINT_FIXTURES,
 	CONSTRAINT_FIXTURES,
+	STAFFING_MUST_FIXTURES,
 } from "@/features/scheduling/constraints/fixtures";
 import {
 	SCHEDULING_BRANCHES,
@@ -57,6 +58,19 @@ type Story = StoryObj<typeof meta>;
 
 /** Every department of Main branch: company constraints once, reading "All departments", then Front Office's own. */
 export const AllDepartments: Story = {};
+
+/** A saved staffing order: the staffing Musts by place, the switched-off one included. */
+export const StaffingOrdered: Story = {
+	beforeEach: (): void => {
+		client.setQueryData(
+			companyConstraintsQuery(COMPANY, units.branch?.branchId).queryKey,
+			STAFFING_MUST_FIXTURES.map((constraint, index) => ({
+				...constraint,
+				staffingRank: STAFFING_MUST_FIXTURES.length - index,
+			}))
+		);
+	},
+};
 
 /** Shift names to vary the long list's copies by. */
 const COPY_NAMES = ["Early", "Late", "Night", "Weekend"];

@@ -35,6 +35,8 @@ import {
 import { useSectionFolds } from "@/features/scheduling/departmentSetup/useSectionFolds";
 import { constraintSectionsOf } from "@/features/scheduling/constraints/constraintSections";
 import { categoryIconOf } from "@/features/scheduling/constraints/constraintTypeLooks";
+import { fillPlaceOf } from "@/features/scheduling/constraints/staffingOrder";
+import { StaffingOrderAction } from "@/features/scheduling/constraints/StaffingOrderAction";
 import { needsAttention } from "@/features/scheduling/constraints/valueProblems";
 import { ConstraintNoticeCallout } from "@/features/scheduling/constraints/ConstraintNoticeCallout";
 import { useConstraintActions } from "@/features/scheduling/constraints/useConstraintActions";
@@ -134,7 +136,9 @@ export type ConstraintsTabProps = {
  * The live constraints of the departments in the header's Branch, narrowed
  * to one from the Filters, in one section per purpose with what needs fixing
  * first and named in a banner: add, edit and delete where the person's keys
- * allow, each dialog saying what the change reaches. Company constraints
+ * allow, each dialog saying what the change reaches. The staffing section
+ * also sets which of a department's staffing Musts is filled first, and its
+ * rows show their place in that order. Company constraints
  * close the page, folded, once; under one department they can be made
  * stricter there. Where schedules may be read, a staffing rule asking for
  * more people than hold its job titles needs attention too. A constraint
@@ -355,6 +359,7 @@ export const ConstraintsTab = ({
 				key={constraint.constraintId}
 				capacity={capacityOf(constraint)}
 				constraint={constraint}
+				fillPlace={fillPlaceOf(constraint, items)}
 				id={rowIdOf(constraint)}
 				needsAttention={needsFixing(constraint)}
 				showDepartment={!units.department}
@@ -530,6 +535,16 @@ export const ConstraintsTab = ({
 									count={section.rows.length}
 									emptyText={t(`${key}.sectionEmpty`)}
 									icon={categoryIconOf(section.category)}
+									action={
+										section.category === "STAFFING" && (
+											<StaffingOrderAction
+												companyId={companyId}
+												constraints={items}
+												types={listTypes}
+												units={units}
+											/>
+										)
+									}
 									add={
 										canCreate
 											? {
