@@ -2,20 +2,17 @@ import { useQuery } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { DepartmentPath } from "@/common/companyPath";
-import { isOneOf } from "@/common/isOneOf";
 import { matchesSearch } from "@/common/matchesSearch";
 import type { FunctionComponent } from "@/common/types";
-import type { SelectOption } from "@/components/forms/Select";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { LockIcon } from "@/components/ui/LockIcon";
 import { placeOf } from "@/features/organisation/assignmentTargets";
 import { ListToolbar } from "@/features/organisation/ListToolbar";
-import {
-	CONSTRAINT_TYPES,
-	type ConstraintBody,
-	type ConstraintCategory,
-	type DepartmentConstraint,
+import type {
+	ConstraintBody,
+	ConstraintCategory,
+	DepartmentConstraint,
 } from "@/features/scheduling/constraints/api";
 import {
 	capacityProblemOf,
@@ -29,19 +26,15 @@ import { ConstraintRow } from "@/features/scheduling/constraints/ConstraintRow";
 import { ConstraintSection } from "@/features/scheduling/constraints/ConstraintSection";
 import {
 	COMPANY_SECTION,
-	SHOWING_FIRMNESS,
-	SHOWING_STATUSES,
 	initiallyClosedOf,
 	passesShowing,
+	showingLabelOf,
 	showingOf,
-	showingValue,
+	showingOptionsOf,
 } from "@/features/scheduling/constraints/constraintListView";
 import { useSectionFolds } from "@/features/scheduling/departmentSetup/useSectionFolds";
 import { constraintSectionsOf } from "@/features/scheduling/constraints/constraintSections";
-import {
-	categoryIconOf,
-	constraintTypeLookOf,
-} from "@/features/scheduling/constraints/constraintTypeLooks";
+import { categoryIconOf } from "@/features/scheduling/constraints/constraintTypeLooks";
 import { needsAttention } from "@/features/scheduling/constraints/valueProblems";
 import { ConstraintNoticeCallout } from "@/features/scheduling/constraints/ConstraintNoticeCallout";
 import { useConstraintActions } from "@/features/scheduling/constraints/useConstraintActions";
@@ -198,23 +191,6 @@ export const ConstraintsTab = ({
 	const rows = items.filter(
 		(constraint) => isShown(constraint) && matches(constraint, search)
 	);
-	// What a Showing value reads as, on its option and on its chip.
-	const showingLabelOf = (value: string): string => {
-		const [kind, choice = ""] = value.split(":");
-		if (kind === "status")
-			return choice === "INACTIVE"
-				? t("scheduling.constraints.statuses.INACTIVE")
-				: t("scheduling.constraints.problems.needsAttention");
-		if (kind === "firmness")
-			return t(
-				choice === "SHOULD"
-					? "scheduling.constraints.requirements.SHOULD"
-					: "scheduling.constraints.requirements.MUST"
-			);
-		return isOneOf(CONSTRAINT_TYPES, choice)
-			? constraintTypeLookOf(choice, t).label
-			: choice;
-	};
 	// The Branch is the header's scope; the Department and Showing are the filters.
 	const chips = [
 		...departmentChips(
@@ -228,7 +204,7 @@ export const ConstraintsTab = ({
 			filterChip(
 				value,
 				t(`${key}.showing`),
-				showingLabelOf(value),
+				showingLabelOf(value, t),
 				() => {
 					setShowingValues(showingValues.filter((each) => each !== value));
 				},
@@ -334,29 +310,6 @@ export const ConstraintsTab = ({
 			},
 		])
 	);
-	// The Showing choices: status and firmness, then the kinds in view under their purpose, in the API's order.
-	const kindsInView = typeGroupsOf(listTypes).flatMap((group) =>
-		group.types
-			.filter((option) => rows.some((row) => row.type === option.type))
-			.map((option) => ({ type: option.type, category: group.category }))
-	);
-	const showingOptions: Array<SelectOption> = [
-		...SHOWING_STATUSES.map((choice) => ({
-			value: showingValue("status", choice),
-			label: showingLabelOf(showingValue("status", choice)),
-			group: t(`${key}.showingStatus`),
-		})),
-		...SHOWING_FIRMNESS.map((choice) => ({
-			value: showingValue("firmness", choice),
-			label: showingLabelOf(showingValue("firmness", choice)),
-			group: t("scheduling.constraints.requirements.unset"),
-		})),
-		...kindsInView.map(({ type, category }) => ({
-			value: showingValue("type", type),
-			label: showingLabelOf(showingValue("type", type)),
-			group: t(`scheduling.constraints.categories.${category}`),
-		})),
-	];
 	const sectionKeys = [
 		...laidOut.sections.map((section) => section.category),
 		COMPANY_SECTION,
@@ -492,7 +445,7 @@ export const ConstraintsTab = ({
 				multipleFilter={{
 					label: t(`${key}.showing`),
 					value: showingValues,
-					options: showingOptions,
+					options: showingOptionsOf(rows, listTypes, t),
 					onChange: setShowingValues,
 					placeholder: t(`${key}.showingEverything`),
 				}}

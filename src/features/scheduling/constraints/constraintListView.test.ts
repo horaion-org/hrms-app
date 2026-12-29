@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
+import { authTestI18n } from "@/features/auth/testingI18n";
 import {
 	COMPANY_SECTION,
 	OPEN_ALL_UP_TO,
 	initiallyClosedOf,
 	passesShowing,
+	showingLabelOf,
 	showingOf,
+	showingOptionsOf,
 	showingValue,
 	type FoldableSection,
 	type ShowingRow,
 } from "@/features/scheduling/constraints/constraintListView";
+import { CONSTRAINT_TYPE_OPTIONS } from "@/features/scheduling/constraints/fixtures";
 
 /** A constraint with only what the filter reads; `broken` marks one that needs attention. */
 const row = (
@@ -134,5 +138,38 @@ describe("initiallyClosedOf", () => {
 				section(COMPANY_SECTION, 1, true),
 			])
 		).toEqual([]);
+	});
+});
+
+describe("showingLabelOf and showingOptionsOf", () => {
+	const t = authTestI18n.t;
+
+	it("given_aValueOfEachKind_when_read_then_saysItsWords", () => {
+		expect(
+			["status:NEEDS_ATTENTION", "firmness:SHOULD", "type:SHIFT_STAFFING"].map(
+				(value) => showingLabelOf(value, t)
+			)
+		).toEqual([
+			"Needs attention",
+			"If possible",
+			t("scheduling.constraints.types.SHIFT_STAFFING"),
+		]);
+	});
+
+	it("given_rowsOfTwoKinds_when_offered_then_statusAndFirmnessThenThoseKindsUnderTheirPurpose", () => {
+		const options = showingOptionsOf(
+			[row("REST_BETWEEN_SHIFTS", "MUST"), row("SHIFT_STAFFING", "MUST")],
+			CONSTRAINT_TYPE_OPTIONS,
+			t
+		);
+
+		expect(options.map(({ value, group }) => [value, group])).toEqual([
+			["status:NEEDS_ATTENTION", "Status"],
+			["status:INACTIVE", "Status"],
+			["firmness:MUST", "Must or if possible"],
+			["firmness:SHOULD", "Must or if possible"],
+			["type:SHIFT_STAFFING", "People on shifts"],
+			["type:REST_BETWEEN_SHIFTS", "Rest and hours"],
+		]);
 	});
 });

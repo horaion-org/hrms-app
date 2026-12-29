@@ -1,8 +1,18 @@
-import type { DepartmentConstraint } from "@/features/scheduling/constraints/api";
+import type { TFunction } from "i18next";
+import { isOneOf } from "@/common/isOneOf";
+import type { SelectOption } from "@/components/forms/Select";
+import {
+	CONSTRAINT_TYPES,
+	type ConstraintTypeOption,
+	type DepartmentConstraint,
+} from "@/features/scheduling/constraints/api";
+import { typeGroupsOf } from "@/features/scheduling/constraints/ConstraintDialog/typeGroups";
+import { constraintTypeLookOf } from "@/features/scheduling/constraints/constraintTypeLooks";
 
 /*
  * How a long list of constraints is narrowed and folded: the "Showing"
- * filter's values, which constraints pass it, and which sections start closed.
+ * filter's values and options, which constraints pass it, and which sections
+ * start closed.
  */
 
 /** The "Showing" filter's kinds of choice; a value reads "kind:choice", e.g. "firmness:MUST". */
@@ -59,6 +69,63 @@ export const passesShowing = <Row extends ShowingRow>(
 		(row.requirement !== null && showing.firmness.includes(row.requirement));
 	const typeMet = showing.type.length === 0 || showing.type.includes(row.type);
 	return statusMet && firmnessMet && typeMet;
+};
+
+/** What a "Showing" value reads as, on its option and on its chip. */
+export const showingLabelOf = (value: string, t: TFunction): string => {
+	const [kind, choice = ""] = value.split(":");
+	if (kind === "status")
+		return choice === "INACTIVE"
+			? t("scheduling.constraints.statuses.INACTIVE")
+			: t("scheduling.constraints.problems.needsAttention");
+	if (kind === "firmness")
+		return t(
+			choice === "SHOULD"
+				? "scheduling.constraints.requirements.SHOULD"
+				: "scheduling.constraints.requirements.MUST"
+		);
+	return isOneOf(CONSTRAINT_TYPES, choice)
+		? constraintTypeLookOf(choice, t).label
+		: choice;
+};
+
+/**
+ * The "Showing" choices: status and firmness, then the kinds the rows hold
+ * under their purpose, in the API's order.
+ */
+export const showingOptionsOf = (
+	rows: ReadonlyArray<Pick<DepartmentConstraint, "type">>,
+	types: ReadonlyArray<ConstraintTypeOption>,
+	t: TFunction
+): Array<SelectOption> => {
+	const option = (value: string, group: string): SelectOption => ({
+		value,
+		label: showingLabelOf(value, t),
+		group,
+	});
+	const kindsInView = typeGroupsOf(types).flatMap((group) =>
+		group.types.filter(({ type }) => rows.some((row) => row.type === type))
+	);
+	return [
+		...SHOWING_STATUSES.map((choice) =>
+			option(
+				showingValue("status", choice),
+				t("scheduling.constraintsTab.showingStatus")
+			)
+		),
+		...SHOWING_FIRMNESS.map((choice) =>
+			option(
+				showingValue("firmness", choice),
+				t("scheduling.constraints.requirements.unset")
+			)
+		),
+		...kindsInView.map(({ type, category }) =>
+			option(
+				showingValue("type", type),
+				t(`scheduling.constraints.categories.${category}`)
+			)
+		),
+	];
 };
 
 /**
