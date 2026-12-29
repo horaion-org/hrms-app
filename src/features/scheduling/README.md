@@ -104,7 +104,11 @@ setup, shifts, constraints and forecast), `weekChoice.ts`, `steps.ts`, `setupRea
   field, kind, requirement or status) fails the whole answer it comes in, so the step says the constraints couldn't
   load and the dialog that the types couldn't, until it is added here with its copy.
 - `constraints/useConstraintActions.ts` — the constraint mutations; each success reloads every scheduling query of
-  the company.
+  the company. Saving the staffing order reloads them after a refusal too, since the rules changed underneath.
+- `constraints/staffingOrder.ts` — the staffing order (pure): who is in it (a Must of a type the options call
+  `staffingRanked`, inactive ones included), moving one, and a row's place, counted from the ranks since a deleted
+  rule leaves a gap. `constraints/StaffingOrderAction` is its link on the staffing section, for the Department chosen
+  or the only one in reach, and saves it; `constraints/StaffingOrderDialog` is the list with up and down buttons.
 - `constraints/useConstraintOptions.ts` — the constraint options for the dialog (`hidden` without `constraint:read`
   at the department).
 - `constraints/constraintRefusal.ts` — the constraints API's codes to frontend-owned copy: a taken name on the name,
