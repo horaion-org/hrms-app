@@ -11,6 +11,7 @@ import {
 	fetchCompanyConstraints,
 	fetchConstraintOptions,
 	fetchConstraints,
+	saveStaffingOrder,
 	updateConstraint,
 	type ConstraintBody,
 } from "@/features/scheduling/constraints/api";
@@ -136,6 +137,26 @@ describe("constraints client", () => {
 			`DELETE ${CONSTRAINTS}/morning-cover`,
 		]);
 		expect(calls[0]?.body).toEqual(BODY);
+	});
+
+	it("saves the department's staffing order and answers the constraints in it", async () => {
+		const ranked = [
+			{ ...LIVE, constraintId: "opening-cover", staffingRank: 1 },
+			{ ...LIVE, staffingRank: 2 },
+		];
+		const calls = stubApi({
+			[`PUT ${CONSTRAINTS}/staffing-order`]: {
+				status: 200,
+				body: envelope(ranked),
+			},
+		});
+
+		await expect(
+			saveStaffingOrder("c-1", UNIT, ["opening-cover", "morning-cover"])
+		).resolves.toEqual(ranked);
+		expect(calls[0]?.body).toEqual({
+			constraintIds: ["opening-cover", "morning-cover"],
+		});
 	});
 
 	it("reads every type's fields with the department's shifts and job titles from its constraint options", async () => {

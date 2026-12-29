@@ -9,6 +9,7 @@ import {
 	constraintOptionsPath,
 	constraintsPath,
 	SCHEDULING_QUERY_ROOT,
+	staffingOrderPath,
 } from "@/features/scheduling/paths";
 import { administrativeMeta } from "@/features/workspace/queryAccess";
 import { retry } from "@/features/workspace/retry";
@@ -368,6 +369,17 @@ export const fetchConstraints = (
 ): Promise<Array<DepartmentConstraint>> =>
 	apiRequest(constraintsPath(companyId, unit), departmentConstraintsSchema, {
 		signal,
+	});
+
+/** Saves a Department's staffing order: every staffing Must, first filled first; answers them in it. */
+export const saveStaffingOrder = (
+	companyId: string,
+	unit: DepartmentPath,
+	constraintIds: Array<string>
+): Promise<Array<DepartmentConstraint>> =>
+	apiRequest(staffingOrderPath(companyId, unit), departmentConstraintsSchema, {
+		method: "PUT",
+		body: { constraintIds },
 	});
 
 /** The key a Department's live constraints are cached under. */
