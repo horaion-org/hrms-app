@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 
-type MoveDirection = "up" | "down";
+/** Which way an item moves in its list: towards the first or the last. */
+export type MoveDirection = "up" | "down";
 
 /** Whether an item can still move one place this way in the list as it now is. */
 export type CanMove = (id: string, direction: MoveDirection) => boolean;

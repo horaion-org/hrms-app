@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ApiProblemError } from "@/common/problem";
 import { mapRefusal } from "@/common/refusal";
 import type { FunctionComponent } from "@/common/types";
+import { useMovedArrowFocus } from "@/common/useMovedArrowFocus";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { DataTable } from "@/components/ui/DataTable";
@@ -22,7 +23,6 @@ import { LeaveDurationDialog } from "@/features/leaveDurations/LeaveDurationDial
 import { manageableReach } from "@/features/leaveDurations/manageableReach";
 import { useLeaveDurationActions } from "@/features/leaveDurations/useLeaveDurationActions";
 import { leaveDurationColumns } from "@/features/settings/LeaveDurationsSettings/leaveDurationColumns";
-import { useMovedArrowFocus } from "@/features/settings/LeaveTypesSettings/useMovedArrowFocus";
 import { workspaceQuery } from "@/features/workspace/api";
 import { retry } from "@/features/workspace/retry";
 import { COMPANY_SCOPE } from "@/features/workspace/scopes";
