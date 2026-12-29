@@ -294,6 +294,8 @@ export const departmentConstraintSchema = z.object({
 	replacementStatus: replacementStatusSchema,
 	/** Whether it asks for one or more people on its shifts, so a schedule using it rosters someone (ADR-0071). */
 	requiresPeople: z.boolean().catch(false),
+	/** Its rank in the Department's staffing order, lowest filled first; null when not ranked. */
+	staffingRank: z.number().int().nullable().catch(null),
 });
 
 /** One of a Department's live constraints, as the constraint routes answer it. */
@@ -507,6 +509,8 @@ const constraintTypeOptionSchema = z.object({
 	addedBySystem: z.boolean().catch(false),
 	/** Whether it covers full-timers only; otherwise it covers everyone. */
 	fullTimersOnly: z.boolean().catch(false),
+	/** Whether a Must of the type takes a place in the Department's staffing order. */
+	staffingRanked: z.boolean().catch(false),
 });
 
 /** A constraint type and the fields it takes. */

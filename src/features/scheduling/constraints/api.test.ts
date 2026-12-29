@@ -177,6 +177,7 @@ describe("constraints client", () => {
 			],
 			addedBySystem: false,
 			fullTimersOnly: false,
+			staffingRanked: false,
 		});
 		expect(calls.map((call) => call.path)).toEqual([
 			`${DEPARTMENT}/constraint-options`,
@@ -430,6 +431,7 @@ describe("constraints client", () => {
 		expect(options.types[0]).toMatchObject({
 			addedBySystem: false,
 			fullTimersOnly: false,
+			staffingRanked: false,
 		});
 		expect(options.types[0]?.fields[0]?.comparisons).toBeNull();
 	});
@@ -712,6 +714,22 @@ describe("constraints client", () => {
 		expect(requiresPeople).toBe(true);
 		expect(staffing?.requiresPeople).toBe(true);
 		expect(older?.requiresPeople).toBe(false);
+	});
+
+	it("reads a constraint's staffing rank, and none from an API that predates it", async () => {
+		const { staffingRank, ...predating } = CONSTRAINT_FIXTURES[2]!;
+		stubApi({
+			[`GET ${CONSTRAINTS}`]: {
+				status: 200,
+				body: envelope([{ ...predating, staffingRank: 2 }, predating]),
+			},
+		});
+
+		const [ranked, older] = await fetchConstraints("c-1", UNIT);
+
+		expect(staffingRank).toBeNull();
+		expect(ranked?.staffingRank).toBe(2);
+		expect(older?.staffingRank).toBeNull();
 	});
 
 	it("asks for nothing without the read, and keys the company's constraints per branch", () => {
