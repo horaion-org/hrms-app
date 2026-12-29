@@ -4216,6 +4216,18 @@
 					"DEFAULT": "Marcada por defecto",
 					"SYSTEM": "Exigida por ley"
 				}
+			},
+			"staffingOrder": {
+				"title": "Cubrir primero",
+				"notSet": "Aún no hay un orden.",
+				"place": "Orden de cobertura",
+				"moveUp": "Subir {{name}}",
+				"moveDown": "Bajar {{name}}",
+				"moved": "{{name}} pasó al lugar {{position}}.",
+				"saved": "Orden guardado",
+				"stale": "La lista cambió. Revísala y guarda de nuevo.",
+				"forbidden": "Ya no tienes permiso para cambiar este orden.",
+				"failed": "No pudimos guardar el orden. Inténtalo de nuevo."
 			}
 		},
 		"forecast": {
