@@ -10,8 +10,8 @@ export type AdvisorySourceProps = {
 /**
  * The regulation an advisory rests on: its title and publisher, a link to
  * the source, and the sentence quoted from it. Everything is shown as text;
- * the link is the only one on the page, https only (`api.ts`), and opens in
- * a new tab that cannot reach back into the app.
+ * the link is https only (`api.ts`) and opens in a new tab that cannot reach
+ * back into the app.
  */
 export const AdvisorySource = ({
 	regulation,

@@ -7083,6 +7083,7 @@
 			"fixRules_one": "Fix {{count}} rule",
 			"fixRules_other": "Fix {{count}} rules",
 			"openMatch": "{{name}}: {{figure}}, matches the law: {{law}}. Open the rule.",
+			"sourceLabel": "{{source}}: {{name}}",
 			"openNotSet": "{{name}}: not set. Law: {{law}}. Open Work policy."
 		},
 		"comingUp": {

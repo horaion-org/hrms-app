@@ -12,6 +12,7 @@ import {
 	comparisonPlaceOf,
 	comparisonYoursOf,
 } from "@/features/advisories/advisoryScreen";
+import { AdvisoryComparisonSource } from "@/features/advisories/AdvisoryComparisonSource";
 import {
 	AdvisoryDecisionActions,
 	type Decide,
@@ -44,7 +45,7 @@ export type AdvisoryComparisonListProps = {
 /**
  * Your rules, compared with the law by code, under one row of column
  * headings (Yours, Law). Every rule is one line, its name and both figures,
- * over a second one with its mark. The line of a match opens the rule; the
+ * over a second one with the law's source and its mark. The line of a match opens the rule; the
  * line of a rule the company has not set reads Not set and opens the work
  * policy. A rule that differs says where it lives, and its second line
  * offers the fix and a menu to decide it as not applicable or for later.
@@ -128,6 +129,11 @@ export const AdvisoryComparisonList = ({
 							)}
 							{/* From desktop up, right under the figures; on a phone, wrapped under the name. */}
 							<div className="flex flex-wrap items-center gap-3 lg:justify-end">
+								<AdvisoryComparisonSource
+									name={name}
+									sourceLabel={comparison.sourceLabel}
+									sourceUrl={comparison.sourceUrl}
+								/>
 								{isSet && statusMark(comparison)}
 								{action?.kind === "fix" && (
 									<Button {...action.link} size="sm" variant="secondary">

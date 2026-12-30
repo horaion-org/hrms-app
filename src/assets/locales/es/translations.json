@@ -7083,6 +7083,7 @@
 			"fixRules_one": "Corregir {{count}} regla",
 			"fixRules_other": "Corregir {{count}} reglas",
 			"openMatch": "{{name}}: {{figure}}, coincide con la ley: {{law}}. Abrir la regla.",
+			"sourceLabel": "{{source}}: {{name}}",
 			"openNotSet": "{{name}}: sin definir. Ley: {{law}}. Abrir Política de trabajo."
 		},
 		"comingUp": {

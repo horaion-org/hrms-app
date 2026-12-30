@@ -137,7 +137,7 @@ const advisoryRunSchema = z.object({
 const regulationSchema = z.object({
 	title: z.string(),
 	sourcePublisher: z.string(),
-	/** The only link the page shows, so only an https link is kept; anything else reads as no link. */
+	/** The page links to it, so only an https link is kept; anything else reads as no link. */
 	sourceUrl: z
 		.url({ protocol: /^https$/ })
 		.nullable()

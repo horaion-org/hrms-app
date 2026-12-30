@@ -51,9 +51,9 @@ const READ_AND_DECIDE = ["advisory:read", "advisory:run"];
  * on screen.
  *
  * Raised from 90 on 2026-12-30 to show the evidence, by what each part shows:
- * the law's figure on the two matches, 8.
+ * the law's figure on the two matches, 8; each comparison's citation, 17.
  */
-const OWN_WORD_BUDGET = 98;
+const OWN_WORD_BUDGET = 115;
 
 let app: OpenedApp | undefined;
 beforeEach(() => {
