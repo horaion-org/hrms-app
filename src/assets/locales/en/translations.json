@@ -7017,6 +7017,7 @@
 			"NO_REGULATIONS_TO_COMPARE": "{{date}}, no regulations found yet",
 			"RESEARCH_NOT_DONE": "{{date}}, regulations not ready yet",
 			"UNKNOWN": "{{date}}",
+			"compared": "{{rules}} rules checked against {{regulations}} regulations",
 			"never": "Not checked yet"
 		},
 		"notice": {

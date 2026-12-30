@@ -186,6 +186,20 @@ export type CheckLine = {
 export const checkLineOf = (advisories: Advisories): CheckLine | undefined =>
 	advisories.latestCheck ?? undefined;
 
+/** How much a run compared: company rules with regulation items. */
+export type ComparedCounts = { rules: number; regulations: number };
+
+/** What the run compared, or undefined without a run or when either number was not kept. */
+export const comparedCountsOf = (
+	run: AdvisoryRun | null
+): ComparedCounts | undefined => {
+	const rules = run?.rulesCompared ?? null;
+	const regulations = run?.regulationItemsCompared ?? null;
+	return rules === null || regulations === null
+		? undefined
+		: { rules, regulations };
+};
+
 const ISO_DATE_LENGTH = "YYYY-MM-DD".length;
 
 /** An ISO date read at midday, so no time zone moves it; an instant as it is. */

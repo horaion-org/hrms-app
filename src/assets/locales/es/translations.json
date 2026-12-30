@@ -7017,6 +7017,7 @@
 			"NO_REGULATIONS_TO_COMPARE": "{{date}}, aún no hay normativa",
 			"RESEARCH_NOT_DONE": "{{date}}, normativa aún no lista",
 			"UNKNOWN": "{{date}}",
+			"compared": "{{rules}} reglas comparadas con {{regulations}} normas",
 			"never": "Aún sin revisar"
 		},
 		"notice": {

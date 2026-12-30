@@ -11,6 +11,7 @@ import {
 import {
 	advisorySectionsOf,
 	checkLineOf,
+	comparedCountsOf,
 	comingUpDateOf,
 	comparisonActionOf,
 	comparisonLawOf,
@@ -284,6 +285,26 @@ describe("checkLineOf", () => {
 
 	it("has no line before the first daily check", () => {
 		expect(checkLineOf(NOTHING_YET_FIXTURE)).toBeUndefined();
+	});
+});
+
+describe("comparedCountsOf", () => {
+	it("gives both numbers of a run", () => {
+		expect(comparedCountsOf(SUCCEEDED_RUN)).toEqual({
+			rules: 14,
+			regulations: 32,
+		});
+	});
+
+	it.each([
+		["no run", null],
+		["a run without its rules", { ...SUCCEEDED_RUN, rulesCompared: null }],
+		[
+			"a run without its regulations",
+			{ ...SUCCEEDED_RUN, regulationItemsCompared: null },
+		],
+	])("gives none for %s", (_, run) => {
+		expect(comparedCountsOf(run)).toBeUndefined();
 	});
 });
 
