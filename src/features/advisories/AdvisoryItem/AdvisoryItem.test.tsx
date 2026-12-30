@@ -34,6 +34,16 @@ describe("AdvisoryItem", () => {
 		expect(screen.getByText("Yours 8 hours · Law 11 hours")).toBeVisible();
 	});
 
+	it("calls the figure guidance when its source is not binding", async () => {
+		await show({
+			regulation: {
+				...DISCREPANCY.regulation!,
+				legalWeight: "OFFICIAL_GUIDELINE",
+			},
+		});
+		expect(screen.getByText("Yours 8 hours · Guidance 11 hours")).toBeVisible();
+	});
+
 	it("shows one figure alone when only the other is unknown", async () => {
 		await show({ yours: null });
 		expect(screen.getByText("Law 11 hours")).toBeVisible();

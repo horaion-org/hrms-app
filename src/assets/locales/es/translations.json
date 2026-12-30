@@ -6989,6 +6989,7 @@
 			"action": "Acción",
 			"yours": "Tuyo {{figure}}",
 			"law": "Ley {{figure}}",
+			"guidance": "Orientación {{figure}}",
 			"notTracked": "Fuera de tus reglas",
 			"noRuleYet": "Aún no hay una regla para esto",
 			"openWorkPolicy": "Abrir Política de trabajo"

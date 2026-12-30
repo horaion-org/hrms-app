@@ -11,6 +11,7 @@ import {
 } from "@/features/advisories/AdvisoryDecisionActions";
 import { AdvisoryDetails } from "@/features/advisories/AdvisoryDetails";
 import { AdvisoryRuleChip } from "@/features/advisories/AdvisoryRuleChip";
+import { isGuidance } from "@/features/advisories/regulationWords";
 
 /** How each priority reads at a glance; a priority a newer API adds shows no badge. */
 const PRIORITY_TONES = {
@@ -31,9 +32,10 @@ export type AdvisoryItemProps = {
 /**
  * One advisory: its priority, whether it is new since the previous check,
  * the date to act by, its headline (an advisory saved before headlines shows
- * its message), the company's figure beside the law's, and a chip per
- * company rule it relates to. With no rule related, it says whether the
- * product tracks such a rule at all, and where one is added when it does.
+ * its message), the company's figure beside the law's (called guidance when
+ * its source is not binding), and a chip per company rule it relates to.
+ * With no rule related, it says whether the product tracks such a rule at
+ * all, and where one is added when it does.
  * The suggested action and the source wait behind Details, so the list
  * reads at a glance. People who may decide can mark it not applicable or
  * for later, from a menu at the right end of its top row. The model's words
@@ -44,10 +46,19 @@ export const AdvisoryItem = ({
 	decide,
 }: AdvisoryItemProps): FunctionComponent => {
 	const { t, i18n } = useTranslation();
-	const { priority, yours, law, relatedRules, missingRuleType } = advisory;
+	const { priority, yours, law, relatedRules, missingRuleType, regulation } =
+		advisory;
 	const figures = [
 		yours !== null && t("advisories.item.yours", { figure: yours }),
-		law !== null && t("advisories.item.law", { figure: law }),
+		law !== null &&
+			t(
+				isGuidance(regulation)
+					? "advisories.item.guidance"
+					: "advisories.item.law",
+				{
+					figure: law,
+				}
+			),
 	].filter((figure) => figure !== false);
 	const title = advisory.headline ?? advisory.message;
 	return (

@@ -6989,6 +6989,7 @@
 			"action": "Action",
 			"yours": "Yours {{figure}}",
 			"law": "Law {{figure}}",
+			"guidance": "Guidance {{figure}}",
 			"notTracked": "Outside your rules",
 			"noRuleYet": "No rule for this yet",
 			"openWorkPolicy": "Open Work policy"
