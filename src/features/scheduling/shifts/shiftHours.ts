@@ -1,4 +1,5 @@
 import {
+	hoursFromMinutes,
 	MINUTES_PER_DAY,
 	MINUTES_PER_HOUR,
 	minutesOfDay,
@@ -10,6 +11,8 @@ import { WEEKDAYS, type Weekday } from "@/features/scheduling/shifts/api";
  * A shift's length and paid hours, and its days read as "Weekdays": the
  * arithmetic the wizards, the roster, cover offers and the shift dialog share.
  */
+
+export { hoursFromMinutes };
 
 /** How long a shift lasts in minutes, counting past midnight. */
 export const shiftMinutes = (
@@ -32,14 +35,6 @@ export const shiftHours = (
 export const paidShiftMinutes = (
 	shift: Pick<ScheduleShift, "startTime" | "endTime" | "unpaidBreakMinutes">
 ): number => shiftMinutes(shift) - shift.unpaidBreakMinutes;
-
-/**
- * Minutes as hours to two places, as the roster export shows them. Sum the
- * minutes first and round the total once, so totals match the export and the
- * hours ledger.
- */
-export const hoursFromMinutes = (minutes: number): number =>
-	Math.round((minutes * 100) / MINUTES_PER_HOUR) / 100;
 
 /** A shift's paid hours, to two places. */
 export const paidShiftHours = (

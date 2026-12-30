@@ -7074,6 +7074,8 @@
 			"inPlace": "In place",
 			"shiftsNoBreak_one": "{{count}} shift, no break",
 			"shiftsNoBreak_other": "{{count}} shifts, no break",
+			"shifts": "Shifts",
+			"moreShifts": "{{count}} more",
 			"statuses": {
 				"MATCHES": "Matches",
 				"DIFFERS": "Differs",

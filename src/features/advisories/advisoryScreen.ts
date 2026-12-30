@@ -314,7 +314,7 @@ export const standingCountsOf = (
 const BREAK = "BREAK_DURING_A_SHIFT";
 
 /** A whole number in its unit, e.g. "12 hours" or "1 day"; a unit a newer API adds shows the number alone. */
-const figureOf = (
+export const figureOf = (
 	value: number,
 	unit: AdvisoryComparison["unit"],
 	t: TFunction
@@ -363,6 +363,12 @@ export const comparisonLawOf = (
 	return t(`advisories.comparisons.law.${comparison.bound}`, { figure });
 };
 
+/** Whether every rule is in the same department, or none is in any. */
+export const inOneDepartment = (
+	rules: ReadonlyArray<AdvisoryRelatedRule>
+): boolean =>
+	rules.every((rule) => rule.departmentName === rules[0]?.departmentName);
+
 /**
  * Where a comparison's rules live, from its first rule, as its chip names
  * the place: "Work policy", or "Shifts · Kitchen" when every rule is in the
@@ -375,12 +381,9 @@ export const comparisonPlaceOf = (
 	const [first] = comparison.rules;
 	if (first === undefined) return undefined;
 	const place = rulePlaceOf(first);
-	const oneDepartment = comparison.rules.every(
-		(rule) => rule.departmentName === first.departmentName
-	);
 	const parts = [
 		place && t(`advisories.rule.places.${place}`),
-		oneDepartment ? first.departmentName : null,
+		inOneDepartment(comparison.rules) ? first.departmentName : null,
 	].filter((part): part is string => Boolean(part));
 	return parts.length === 0 ? undefined : parts.join(" · ");
 };

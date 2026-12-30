@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	hoursFromMinutes,
 	MINUTES_PER_DAY,
 	minutesOfDay,
 	timeOfDay,
@@ -12,6 +13,12 @@ describe("timeOfDay", () => {
 		expect(minutesOfDay("00:00")).toBe(0);
 		expect(minutesOfDay("09:30")).toBe(570);
 		expect(minutesOfDay("23:30")).toBe(1410);
+	});
+
+	it("given_minutes_when_readAsHours_then_roundsToTwoPlaces", () => {
+		expect(hoursFromMinutes(480)).toBe(8);
+		expect(hoursFromMinutes(450)).toBe(7.5);
+		expect(hoursFromMinutes(500)).toBe(8.33);
 	});
 
 	it("given_minutes_when_written_then_isHoursAndMinutesWrappingPastMidnight", () => {

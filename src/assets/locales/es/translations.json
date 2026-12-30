@@ -7074,6 +7074,8 @@
 			"inPlace": "Incluida",
 			"shiftsNoBreak_one": "{{count}} turno, sin pausa",
 			"shiftsNoBreak_other": "{{count}} turnos, sin pausa",
+			"shifts": "Turnos",
+			"moreShifts": "{{count}} más",
 			"statuses": {
 				"MATCHES": "Coincide",
 				"DIFFERS": "Difiere",

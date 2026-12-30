@@ -12,6 +12,7 @@ import {
 	comparisonPlaceOf,
 	comparisonYoursOf,
 } from "@/features/advisories/advisoryScreen";
+import { AdvisoryAffectedShifts } from "@/features/advisories/AdvisoryAffectedShifts";
 import { AdvisoryComparisonSource } from "@/features/advisories/AdvisoryComparisonSource";
 import {
 	AdvisoryDecisionActions,
@@ -45,12 +46,13 @@ export type AdvisoryComparisonListProps = {
 /**
  * Your rules, compared with the law by code, under one row of column
  * headings (Yours, Law). Every rule is one line, its name and both figures,
- * over a second one with the law's source and its mark. The line of a match opens the rule; the
- * line of a rule the company has not set reads Not set and opens the work
- * policy. A rule that differs says where it lives, and its second line
- * offers the fix and a menu to decide it as not applicable or for later.
- * Each figure carries its column's name for screen readers, so the headings
- * are read once.
+ * over a second one with the law's source and its mark. The line of a match
+ * opens the rule; the line of a rule the company has not set reads Not set
+ * and opens the work policy. A rule that differs says where it lives, and
+ * its second line offers the fix and a menu to decide it as not applicable
+ * or for later; breaks that differ also fold open to the shifts they are
+ * about. Each figure carries its column's name for screen readers, so the
+ * headings are read once.
  */
 export const AdvisoryComparisonList = ({
 	comparisons,
@@ -115,7 +117,7 @@ export const AdvisoryComparisonList = ({
 						</>
 					);
 					return (
-						<li key={comparison.key} className="flex flex-col pb-3">
+						<li key={comparison.key} className="flex flex-col gap-2 pb-3">
 							{link && action ? (
 								<Link
 									{...link}
@@ -148,6 +150,7 @@ export const AdvisoryComparisonList = ({
 									/>
 								)}
 							</div>
+							<AdvisoryAffectedShifts comparison={comparison} />
 						</li>
 					);
 				})}

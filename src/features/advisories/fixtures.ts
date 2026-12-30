@@ -97,6 +97,16 @@ export const MORNING_SHIFT_RULE: AdvisoryRelatedRule = {
 	lengthMinutes: 480,
 };
 
+/** A shift of another department that runs past the law's hours with no break. */
+export const HOUSEKEEPING_SHIFT_RULE: AdvisoryRelatedRule = {
+	...MORNING_SHIFT_RULE,
+	ruleId: "0b6c6a52-7d1e-4f43-9d0f-0a8b0c1f2e03",
+	name: "Night",
+	departmentId: "d-2",
+	departmentName: "Housekeeping",
+	lengthMinutes: 720,
+};
+
 /** The work policy rule on overtime, which matches the law. */
 const OVERTIME_RULE: AdvisoryRelatedRule = {
 	...WORK_POLICY_RULE,
@@ -154,6 +164,17 @@ export const BREAK_COMPARISON: AdvisoryComparison = {
 			lengthMinutes: 450,
 		},
 	],
+};
+
+/** 63 shifts with no break across two departments, of which the API lists the first 50. */
+export const MANY_BREAKS_COMPARISON: AdvisoryComparison = {
+	...BREAK_COMPARISON,
+	affected: 63,
+	rules: Array.from({ length: 50 }, (_, index) => ({
+		...(index % 2 === 0 ? MORNING_SHIFT_RULE : HOUSEKEEPING_SHIFT_RULE),
+		ruleId: `0b6c6a52-7d1e-4f43-9d0f-0a8b0c1f3e${String(index).padStart(2, "0")}`,
+		name: `Shift ${index + 1}`,
+	})),
 };
 
 /** The work policy's daily limit, above the law's. */

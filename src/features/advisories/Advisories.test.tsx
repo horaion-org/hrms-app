@@ -52,9 +52,9 @@ const READ_AND_DECIDE = ["advisory:read", "advisory:run"];
  *
  * Raised from 90 on 2026-12-30 to show the evidence, by what each part shows:
  * the law's figure on the two matches, 8; each comparison's citation, 17;
- * how many shifts have no break, 3.
+ * how many shifts have no break and the fold that lists them, 4.
  */
-const OWN_WORD_BUDGET = 118;
+const OWN_WORD_BUDGET = 119;
 
 let app: OpenedApp | undefined;
 beforeEach(() => {

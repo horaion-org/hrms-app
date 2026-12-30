@@ -118,6 +118,15 @@ describe("AdvisoryComparisonList", () => {
 		expect(screen.queryByText("None")).not.toBeInTheDocument();
 	});
 
+	it("folds the shifts under breaks that differ, and under nothing else", async () => {
+		await show([BREAK_COMPARISON, DAILY_HOURS_COMPARISON, OVERTIME_COMPARISON]);
+
+		expect(screen.getAllByRole("button", { name: "Shifts" })).toHaveLength(1);
+		expect(
+			within(rowOf("Breaks")).getByRole("button", { name: "Shifts" })
+		).toBeVisible();
+	});
+
 	it("links every rule to the law's source, outside the line that opens the rule", async () => {
 		await show([BREAK_COMPARISON, OVERTIME_COMPARISON, LONGEST_RUN_COMPARISON]);
 
