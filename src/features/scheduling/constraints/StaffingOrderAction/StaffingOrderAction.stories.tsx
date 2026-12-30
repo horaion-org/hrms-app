@@ -48,3 +48,16 @@ type Story = StoryObj<typeof meta>;
 
 /** The link beside a section's Add; it opens the department's order. */
 export const Default: Story = {};
+
+/** Several departments in view and none chosen: a line says to choose one. */
+export const NoDepartmentChosen: Story = {
+	args: {
+		units: resolveWorkspaceUnits(
+			schedulingWorkspace(PERMISSIONS),
+			COMPANY,
+			["constraint:read"],
+			{ branchId: "b-1" },
+			SCHEDULING_UNIT_RULES
+		),
+	},
+};

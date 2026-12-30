@@ -4418,7 +4418,8 @@
 				}
 			},
 			"staffingOrder": {
-				"title": "Fill first",
+				"title": "Set fill order",
+				"chooseDepartment": "Choose a department to set fill order",
 				"notSet": "No order set yet.",
 				"place": "Fill order",
 				"moveUp": "Move {{name}} up",
