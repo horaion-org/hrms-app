@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AdvisoryComingUpList } from "@/features/advisories/AdvisoryComingUpList";
-import { UPCOMING_ADVISORY as upcoming } from "@/features/advisories/fixtures";
+import {
+	DISCREPANCY_ADVISORY,
+	UPCOMING_ADVISORY as upcoming,
+} from "@/features/advisories/fixtures";
 import "@/common/i18n";
 
 const meta = {
@@ -35,6 +38,22 @@ export const Undated: Story = {
 				...upcoming,
 				actBy: null,
 				regulation: null,
+			},
+		],
+	},
+};
+
+/** Open Details for the action, the source and its quote. */
+export const WithDetails: Story = {
+	args: {
+		advisories: [
+			{
+				...upcoming,
+				suggestedAction: "Budget for the higher rate from July.",
+				regulation: {
+					...upcoming.regulation!,
+					quote: DISCREPANCY_ADVISORY.regulation!.quote,
+				},
 			},
 		],
 	},

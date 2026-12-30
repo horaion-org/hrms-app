@@ -7,6 +7,7 @@ import {
 	comingUpDateOf,
 	formatAdvisoryDate,
 } from "@/features/advisories/advisoryScreen";
+import { AdvisoryDetails } from "@/features/advisories/AdvisoryDetails";
 
 export type AdvisoryComingUpListProps = {
 	/** Changes still to come, soonest first. */
@@ -15,8 +16,9 @@ export type AdvisoryComingUpListProps = {
 
 /**
  * What is changing and when, soonest first: the day it applies, the
- * headline, and the law's figure when there is one. The model's words are
- * plain text, never markup.
+ * headline, the law's figure when there is one, and the action and source
+ * behind Details, as on the cards. The model's words are plain text, never
+ * markup.
  */
 export const AdvisoryComingUpList = ({
 	advisories,
@@ -42,7 +44,7 @@ export const AdvisoryComingUpList = ({
 									{formatAdvisoryDate(date, language)}
 								</p>
 							)}
-							<p className="flex min-w-0 flex-[1_1_14rem] flex-col text-sm">
+							<div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-1 text-sm">
 								<span className="break-words text-neutral-900">
 									{advisory.headline ?? advisory.message}
 								</span>
@@ -51,7 +53,8 @@ export const AdvisoryComingUpList = ({
 										{advisory.law}
 									</span>
 								)}
-							</p>
+								<AdvisoryDetails advisory={advisory} />
+							</div>
 						</li>
 					);
 				})}
