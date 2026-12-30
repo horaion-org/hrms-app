@@ -95,6 +95,22 @@ export const COMPARISON_BOUNDS = ["AT_MOST", "AT_LEAST"] as const;
 /** What a person decided about something to fix; `LATER` lasts 30 days. */
 export const ADVISORY_DECISIONS = ["NOT_APPLICABLE", "LATER"] as const;
 
+/** How binding a regulation's source is; the last two are guidance, never law. */
+export const REGULATION_LEGAL_WEIGHTS = [
+	"LAW",
+	"REGULATION",
+	"OFFICIAL_GUIDELINE",
+	"INDUSTRY_AGREEMENT",
+] as const;
+
+/** Where a regulation stands. */
+export const REGULATION_STATUSES = [
+	"IN_FORCE",
+	"ANNOUNCED",
+	"PROPOSED",
+	"WITHDRAWN",
+] as const;
+
 /** One compare run; only what the page shows is read. */
 const advisoryRunSchema = z.object({
 	runId: z.string(),
@@ -133,6 +149,10 @@ const regulationSchema = z.object({
 		.transform((value) => value ?? null),
 	/** The day it applies from; null when not stated, or from an API that does not send it yet. */
 	effectiveFrom: z.iso.date().nullable().catch(null),
+	legalWeight: z
+		.enum([...REGULATION_LEGAL_WEIGHTS, "UNKNOWN"])
+		.catch("UNKNOWN"),
+	status: z.enum([...REGULATION_STATUSES, "UNKNOWN"]).catch("UNKNOWN"),
 });
 
 /**

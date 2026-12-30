@@ -252,6 +252,30 @@ describe("advisories client", () => {
 
 	it.each([
 		["left out", undefined],
+		["a newer API adds", "BY_LAW"],
+	])(
+		"reads a regulation's weight and status %s as UNKNOWN",
+		async (_, code) => {
+			const regulation = DISCREPANCY_ADVISORY.regulation;
+			answer({
+				advisories: [
+					firstAdvisory({
+						regulation: { ...regulation, legalWeight: code, status: code },
+					}),
+				],
+			});
+
+			const read = await fetchAdvisories("c-1");
+
+			expect(read.advisories[0]?.regulation).toMatchObject({
+				legalWeight: "UNKNOWN",
+				status: "UNKNOWN",
+			});
+		}
+	);
+
+	it.each([
+		["left out", undefined],
 		["of the wrong type", "many"],
 	])("reads a run's counts %s as none", async (_, count) => {
 		answer({

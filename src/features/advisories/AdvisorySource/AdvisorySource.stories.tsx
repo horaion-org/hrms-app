@@ -13,6 +13,8 @@ const meta = {
 			sourceUrl: "https://www.mom.gov.sg/employment-practices/hours-of-work",
 			quote: "An employee shall not work more than 12 hours in any one day.",
 			effectiveFrom: null,
+			legalWeight: "LAW",
+			status: "IN_FORCE",
 		},
 	},
 } satisfies Meta<typeof AdvisorySource>;
@@ -31,6 +33,8 @@ export const WithoutLink: Story = {
 			sourceUrl: null,
 			quote: null,
 			effectiveFrom: null,
+			legalWeight: "LAW",
+			status: "IN_FORCE",
 		},
 	},
 };

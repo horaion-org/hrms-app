@@ -360,6 +360,8 @@ describe("advisorySectionsOf", () => {
 				sourceUrl: null,
 				quote: null,
 				effectiveFrom: "2027-03-01",
+				legalWeight: "LAW",
+				status: "ANNOUNCED",
 			},
 		};
 
