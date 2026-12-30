@@ -3,15 +3,14 @@ import { formattingLocale } from "@/common/formattingLocale";
 import type { FunctionComponent } from "@/common/types";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Disclosure } from "@/components/ui/Disclosure";
 import { NOT_TRACKED, type Advisory } from "@/features/advisories/api";
 import { formatAdvisoryDate } from "@/features/advisories/advisoryScreen";
 import {
 	AdvisoryDecisionActions,
 	type Decide,
 } from "@/features/advisories/AdvisoryDecisionActions";
+import { AdvisoryDetails } from "@/features/advisories/AdvisoryDetails";
 import { AdvisoryRuleChip } from "@/features/advisories/AdvisoryRuleChip";
-import { AdvisorySource } from "@/features/advisories/AdvisorySource";
 
 /** How each priority reads at a glance; a priority a newer API adds shows no badge. */
 const PRIORITY_TONES = {
@@ -45,15 +44,7 @@ export const AdvisoryItem = ({
 	decide,
 }: AdvisoryItemProps): FunctionComponent => {
 	const { t, i18n } = useTranslation();
-	const {
-		priority,
-		suggestedAction,
-		regulation,
-		yours,
-		law,
-		relatedRules,
-		missingRuleType,
-	} = advisory;
+	const { priority, yours, law, relatedRules, missingRuleType } = advisory;
 	const figures = [
 		yours !== null && t("advisories.item.yours", { figure: yours }),
 		law !== null && t("advisories.item.law", { figure: law }),
@@ -122,28 +113,7 @@ export const AdvisoryItem = ({
 						</Button>
 					</p>
 				)}
-			{(suggestedAction !== null || regulation !== null) && (
-				<Disclosure title={t("advisories.item.details")} variant="inline">
-					<div className="flex flex-col gap-3 text-sm text-neutral-800">
-						{suggestedAction !== null && (
-							<p className="break-words whitespace-pre-line">
-								<span className="font-semibold">
-									{t("advisories.item.action")}
-								</span>{" "}
-								{suggestedAction}
-							</p>
-						)}
-						{regulation !== null && (
-							<div className="flex flex-col gap-2">
-								<span className="font-semibold">
-									{t("advisories.source.label")}
-								</span>
-								<AdvisorySource regulation={regulation} />
-							</div>
-						)}
-					</div>
-				</Disclosure>
-			)}
+			<AdvisoryDetails advisory={advisory} />
 		</div>
 	);
 };
