@@ -18,6 +18,7 @@ import {
 	DISCREPANCY_ADVISORY,
 	FAILED_RUN,
 	LATER_DECISION,
+	MORNING_SHIFT_RULE,
 	NOTHING_YET_FIXTURE,
 	PENDING_RUN,
 	SUCCEEDED_RUN,
@@ -248,6 +249,71 @@ describe("advisories client", () => {
 
 		expect(read.comparisons[0]?.sourceUrl).toBeNull();
 	});
+
+	it.each([
+		["left out", undefined],
+		["a newer API adds", "BY_LAW"],
+	])(
+		"reads a regulation's weight and status %s as UNKNOWN",
+		async (_, code) => {
+			const regulation = DISCREPANCY_ADVISORY.regulation;
+			answer({
+				advisories: [
+					firstAdvisory({
+						regulation: { ...regulation, legalWeight: code, status: code },
+					}),
+				],
+			});
+
+			const read = await fetchAdvisories("c-1");
+
+			expect(read.advisories[0]?.regulation).toMatchObject({
+				legalWeight: "UNKNOWN",
+				status: "UNKNOWN",
+			});
+		}
+	);
+
+	it.each([
+		["left out", undefined],
+		["of the wrong type", "many"],
+	])("reads a run's counts %s as none", async (_, count) => {
+		answer({
+			run: {
+				...SUCCEEDED_RUN,
+				rulesCompared: count,
+				regulationItemsCompared: count,
+			},
+		});
+
+		expect((await fetchAdvisories("c-1")).run).toMatchObject({
+			rulesCompared: null,
+			regulationItemsCompared: null,
+		});
+	});
+
+	it.each([
+		["left out", undefined, undefined],
+		["of the wrong type", 38, "8 hours"],
+	])(
+		"reads a comparison's citation and a shift's length %s as none",
+		async (_, sourceLabel, lengthMinutes) => {
+			answer({
+				comparisons: [
+					{
+						...BREAK_COMPARISON,
+						sourceLabel,
+						rules: [{ ...MORNING_SHIFT_RULE, lengthMinutes }],
+					},
+				],
+			});
+
+			const [comparison] = (await fetchAdvisories("c-1")).comparisons;
+
+			expect(comparison?.sourceLabel).toBeNull();
+			expect(comparison?.rules[0]?.lengthMinutes).toBeNull();
+		}
+	);
 
 	it("reads a daily start that is not a time of day as none", async () => {
 		answer({ dailyCheckFrom: "6am" });

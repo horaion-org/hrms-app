@@ -3,15 +3,15 @@ import { formattingLocale } from "@/common/formattingLocale";
 import type { FunctionComponent } from "@/common/types";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Disclosure } from "@/components/ui/Disclosure";
 import { NOT_TRACKED, type Advisory } from "@/features/advisories/api";
 import { formatAdvisoryDate } from "@/features/advisories/advisoryScreen";
 import {
 	AdvisoryDecisionActions,
 	type Decide,
 } from "@/features/advisories/AdvisoryDecisionActions";
+import { AdvisoryDetails } from "@/features/advisories/AdvisoryDetails";
 import { AdvisoryRuleChip } from "@/features/advisories/AdvisoryRuleChip";
-import { AdvisorySource } from "@/features/advisories/AdvisorySource";
+import { isGuidance, statusTagOf } from "@/features/advisories/regulationWords";
 
 /** How each priority reads at a glance; a priority a newer API adds shows no badge. */
 const PRIORITY_TONES = {
@@ -31,34 +31,37 @@ export type AdvisoryItemProps = {
 
 /**
  * One advisory: its priority, whether it is new since the previous check,
- * the date to act by, its headline (an advisory saved before headlines shows
- * its message), the company's figure beside the law's, and a chip per
- * company rule it relates to. With no rule related, it says whether the
- * product tracks such a rule at all, and where one is added when it does.
- * The suggested action and the source wait behind Details, so the list
- * reads at a glance. People who may decide can mark it not applicable or
- * for later, from a menu at the right end of its top row. The model's words
- * are plain text, never markup.
+ * whether its regulation is only announced or proposed, the date to act
+ * by, its headline (an advisory saved before headlines shows its message),
+ * the company's figure beside the law's (called guidance when its source
+ * is not binding), and a chip per company rule it relates to. With no rule
+ * related, it says whether the product tracks such a rule at all, and
+ * where one is added when it does. The suggested action and the source
+ * wait behind Details, so the list reads at a glance. People who may
+ * decide can mark it not applicable or for later, from a menu at the right
+ * end of its top row. The model's words are plain text, never markup.
  */
 export const AdvisoryItem = ({
 	advisory,
 	decide,
 }: AdvisoryItemProps): FunctionComponent => {
 	const { t, i18n } = useTranslation();
-	const {
-		priority,
-		suggestedAction,
-		regulation,
-		yours,
-		law,
-		relatedRules,
-		missingRuleType,
-	} = advisory;
+	const { priority, yours, law, relatedRules, missingRuleType, regulation } =
+		advisory;
 	const figures = [
 		yours !== null && t("advisories.item.yours", { figure: yours }),
-		law !== null && t("advisories.item.law", { figure: law }),
+		law !== null &&
+			t(
+				isGuidance(regulation)
+					? "advisories.item.guidance"
+					: "advisories.item.law",
+				{
+					figure: law,
+				}
+			),
 	].filter((figure) => figure !== false);
 	const title = advisory.headline ?? advisory.message;
+	const statusTag = statusTagOf(regulation, t);
 	return (
 		<div className="flex flex-col gap-2">
 			<div className="flex flex-wrap items-center gap-2">
@@ -70,6 +73,7 @@ export const AdvisoryItem = ({
 				{advisory.newSincePreviousRun && (
 					<Badge tone="success">{t("advisories.item.new")}</Badge>
 				)}
+				{statusTag !== undefined && <Badge compact>{statusTag}</Badge>}
 				{advisory.actBy !== null && (
 					<span className="text-sm text-neutral-800">
 						{t("advisories.item.actBy", {
@@ -122,28 +126,7 @@ export const AdvisoryItem = ({
 						</Button>
 					</p>
 				)}
-			{(suggestedAction !== null || regulation !== null) && (
-				<Disclosure title={t("advisories.item.details")} variant="inline">
-					<div className="flex flex-col gap-3 text-sm text-neutral-800">
-						{suggestedAction !== null && (
-							<p className="break-words whitespace-pre-line">
-								<span className="font-semibold">
-									{t("advisories.item.action")}
-								</span>{" "}
-								{suggestedAction}
-							</p>
-						)}
-						{regulation !== null && (
-							<div className="flex flex-col gap-2">
-								<span className="font-semibold">
-									{t("advisories.source.label")}
-								</span>
-								<AdvisorySource regulation={regulation} />
-							</div>
-						)}
-					</div>
-				</Disclosure>
-			)}
+			<AdvisoryDetails advisory={advisory} />
 		</div>
 	);
 };

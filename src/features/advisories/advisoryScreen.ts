@@ -186,6 +186,20 @@ export type CheckLine = {
 export const checkLineOf = (advisories: Advisories): CheckLine | undefined =>
 	advisories.latestCheck ?? undefined;
 
+/** How much a run compared: company rules with regulation items. */
+export type ComparedCounts = { rules: number; regulations: number };
+
+/** What the run compared, or undefined without a run or when either number was not kept. */
+export const comparedCountsOf = (
+	run: AdvisoryRun | null
+): ComparedCounts | undefined => {
+	const rules = run?.rulesCompared ?? null;
+	const regulations = run?.regulationItemsCompared ?? null;
+	return rules === null || regulations === null
+		? undefined
+		: { rules, regulations };
+};
+
 const ISO_DATE_LENGTH = "YYYY-MM-DD".length;
 
 /** An ISO date read at midday, so no time zone moves it; an instant as it is. */
@@ -314,7 +328,7 @@ export const standingCountsOf = (
 const BREAK = "BREAK_DURING_A_SHIFT";
 
 /** A whole number in its unit, e.g. "12 hours" or "1 day"; a unit a newer API adds shows the number alone. */
-const figureOf = (
+export const figureOf = (
 	value: number,
 	unit: AdvisoryComparison["unit"],
 	t: TFunction
@@ -334,7 +348,8 @@ export const comparisonNameOf = (
 
 /**
  * The company's figure: "None" without one. The break has no figure (a
- * shift has a break or has none), so it reads "In place" when it matches.
+ * shift has a break or has none), so it reads "In place" when it matches,
+ * and how many shifts have none when it differs ("16 shifts, no break").
  */
 export const comparisonYoursOf = (
 	comparison: AdvisoryComparison,
@@ -342,6 +357,10 @@ export const comparisonYoursOf = (
 ): string => {
 	if (comparison.key === BREAK && comparison.status === "MATCHES")
 		return t("advisories.comparisons.inPlace");
+	if (comparison.key === BREAK && comparison.status === "DIFFERS")
+		return t("advisories.comparisons.shiftsNoBreak", {
+			count: comparison.affected,
+		});
 	if (comparison.yours === null) return t("advisories.comparisons.none");
 	return figureOf(comparison.yours, comparison.unit, t);
 };
@@ -358,6 +377,12 @@ export const comparisonLawOf = (
 	return t(`advisories.comparisons.law.${comparison.bound}`, { figure });
 };
 
+/** Whether every rule is in the same department, or none is in any. */
+export const inOneDepartment = (
+	rules: ReadonlyArray<AdvisoryRelatedRule>
+): boolean =>
+	rules.every((rule) => rule.departmentName === rules[0]?.departmentName);
+
 /**
  * Where a comparison's rules live, from its first rule, as its chip names
  * the place: "Work policy", or "Shifts · Kitchen" when every rule is in the
@@ -370,12 +395,9 @@ export const comparisonPlaceOf = (
 	const [first] = comparison.rules;
 	if (first === undefined) return undefined;
 	const place = rulePlaceOf(first);
-	const oneDepartment = comparison.rules.every(
-		(rule) => rule.departmentName === first.departmentName
-	);
 	const parts = [
 		place && t(`advisories.rule.places.${place}`),
-		oneDepartment ? first.departmentName : null,
+		inOneDepartment(comparison.rules) ? first.departmentName : null,
 	].filter((part): part is string => Boolean(part));
 	return parts.length === 0 ? undefined : parts.join(" · ");
 };
@@ -388,7 +410,7 @@ const WORK_POLICY_LINK = {
 
 /**
  * What a comparison's action opens, and its words. `fix` is the button on a
- * rule that differs; `line` makes a compact line (a match, or a rule not
+ * rule that differs; `line` makes the line (of a match, or a rule not
  * set) the link, `label` being its accessible name.
  */
 export type ComparisonAction = {
@@ -412,7 +434,8 @@ const fixLabelOf = (
 /**
  * A comparison's action: when it differs, the first differing rule's link
  * to fix it; when it matches, its first rule's link, named for the whole
- * line ("Overtime a month: 72 hours, matches the law. Open the rule.");
+ * line ("Overtime a month: 72 hours, matches the law: At most 72 hours. Open
+ * the rule.");
  * when the company has no such rule, the work policy, where one is added,
  * named the same way. None when the rule has no link (it no longer exists,
  * or its department is missing).
@@ -443,6 +466,7 @@ export const comparisonActionOf = (
 		label: t("advisories.comparisons.openMatch", {
 			name: comparisonNameOf(comparison, t),
 			figure: comparisonYoursOf(comparison, t),
+			law: comparisonLawOf(comparison, t),
 		}),
 		kind: "line",
 	};

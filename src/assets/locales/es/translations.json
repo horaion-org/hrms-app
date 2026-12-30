@@ -6978,6 +6978,10 @@
 			"openLabel": "Abrir la fuente: {{title}}",
 			"quoted": "Cita"
 		},
+		"regulationStatus": {
+			"ANNOUNCED": "Anunciada",
+			"PROPOSED": "Propuesta"
+		},
 		"priority": {
 			"HIGH": "Alta",
 			"MEDIUM": "Media",
@@ -6990,6 +6994,7 @@
 			"action": "Acción",
 			"yours": "Tuyo {{figure}}",
 			"law": "Ley {{figure}}",
+			"guidance": "Orientación {{figure}}",
 			"notTracked": "Fuera de tus reglas",
 			"noRuleYet": "Aún no hay una regla para esto",
 			"openWorkPolicy": "Abrir Política de trabajo"
@@ -7018,6 +7023,7 @@
 			"NO_REGULATIONS_TO_COMPARE": "{{date}}, aún no hay normativa",
 			"RESEARCH_NOT_DONE": "{{date}}, normativa aún no lista",
 			"UNKNOWN": "{{date}}",
+			"compared": "{{rules}} reglas comparadas con {{regulations}} normas",
 			"never": "Aún sin revisar"
 		},
 		"notice": {
@@ -7073,6 +7079,10 @@
 			"lawLabel": "Ley",
 			"none": "Ninguna",
 			"inPlace": "Incluida",
+			"shiftsNoBreak_one": "{{count}} turno, sin pausa",
+			"shiftsNoBreak_other": "{{count}} turnos, sin pausa",
+			"shifts": "Turnos",
+			"moreShifts": "{{count}} más",
 			"statuses": {
 				"MATCHES": "Coincide",
 				"DIFFERS": "Difiere",
@@ -7083,7 +7093,8 @@
 			"fixShifts_other": "Corregir {{count}} turnos",
 			"fixRules_one": "Corregir {{count}} regla",
 			"fixRules_other": "Corregir {{count}} reglas",
-			"openMatch": "{{name}}: {{figure}}, coincide con la ley. Abrir la regla.",
+			"openMatch": "{{name}}: {{figure}}, coincide con la ley: {{law}}. Abrir la regla.",
+			"sourceLabel": "{{source}}: {{name}}",
 			"openNotSet": "{{name}}: sin definir. Ley: {{law}}. Abrir Política de trabajo."
 		},
 		"comingUp": {

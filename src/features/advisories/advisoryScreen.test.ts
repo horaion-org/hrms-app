@@ -11,6 +11,7 @@ import {
 import {
 	advisorySectionsOf,
 	checkLineOf,
+	comparedCountsOf,
 	comingUpDateOf,
 	comparisonActionOf,
 	comparisonLawOf,
@@ -287,6 +288,26 @@ describe("checkLineOf", () => {
 	});
 });
 
+describe("comparedCountsOf", () => {
+	it("gives both numbers of a run", () => {
+		expect(comparedCountsOf(SUCCEEDED_RUN)).toEqual({
+			rules: 14,
+			regulations: 32,
+		});
+	});
+
+	it.each([
+		["no run", null],
+		["a run without its rules", { ...SUCCEEDED_RUN, rulesCompared: null }],
+		[
+			"a run without its regulations",
+			{ ...SUCCEEDED_RUN, regulationItemsCompared: null },
+		],
+	])("gives none for %s", (_, run) => {
+		expect(comparedCountsOf(run)).toBeUndefined();
+	});
+});
+
 describe("formatCheckDate", () => {
 	it("shows the day of the check without the year", () => {
 		expect(formatCheckDate("2026-12-17", "en-GB")).toBe("17 Dec");
@@ -360,6 +381,8 @@ describe("advisorySectionsOf", () => {
 				sourceUrl: null,
 				quote: null,
 				effectiveFrom: "2027-03-01",
+				legalWeight: "LAW",
+				status: "ANNOUNCED",
 			},
 		};
 
@@ -460,7 +483,18 @@ describe("standingCountsOf", () => {
 
 describe("a comparison's words", () => {
 	it.each([
-		["the break that differs", BREAK_COMPARISON, "None", "By 6 hours"],
+		[
+			"the break that differs",
+			BREAK_COMPARISON,
+			"2 shifts, no break",
+			"By 6 hours",
+		],
+		[
+			"the break that differs on one shift",
+			{ ...BREAK_COMPARISON, affected: 1 },
+			"1 shift, no break",
+			"By 6 hours",
+		],
 		[
 			"a limit that differs",
 			DAILY_HOURS_COMPARISON,
@@ -570,7 +604,8 @@ describe("comparisonActionOf", () => {
 			OVERTIME_COMPARISON,
 			{
 				link: workPolicyRuleLink(OVERTIME_COMPARISON.rules[0]!.ruleId),
-				label: "Overtime a month: 72 hours, matches the law. Open the rule.",
+				label:
+					"Overtime a month: 72 hours, matches the law: At most 72 hours. Open the rule.",
 				kind: "line",
 			},
 		],

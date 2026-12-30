@@ -28,6 +28,29 @@ export const UpcomingChange: Story = { args: { advisory: upcoming } };
 /** Saved before headlines, so it shows its message; no action and no source: no Details at all. */
 export const ForYourAwareness: Story = { args: { advisory: awareness } };
 
+/** The source is an official guideline, so its figure is called guidance, not law. */
+export const Guidance: Story = {
+	args: {
+		advisory: {
+			...discrepancy,
+			regulation: {
+				...discrepancy.regulation!,
+				legalWeight: "OFFICIAL_GUIDELINE",
+			},
+		},
+	},
+};
+
+/** Its regulation is only proposed, which a small tag says. */
+export const Proposed: Story = {
+	args: {
+		advisory: {
+			...discrepancy,
+			regulation: { ...discrepancy.regulation!, status: "PROPOSED" },
+		},
+	},
+};
+
 /** No company rule covers it yet, with a link to the work policy where one is added. */
 export const NoRuleYet: Story = {
 	args: {

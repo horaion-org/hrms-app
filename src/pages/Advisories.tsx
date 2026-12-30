@@ -18,6 +18,7 @@ import { advisoryDecisionRefusal } from "@/features/advisories/advisoryRefusal";
 import {
 	advisorySectionsOf,
 	checkLineOf,
+	comparedCountsOf,
 	emptyStateOf,
 	runNoticeOf,
 	standingCountsOf,
@@ -95,6 +96,7 @@ export const Advisories = (): FunctionComponent => {
 				<div className="mt-8 flex flex-col gap-8">
 					<AdvisoryCheckPanel
 						checkLine={checkLineOf(advisories)}
+						comparedCounts={comparedCountsOf(advisories.run)}
 						notice={runNoticeOf(advisories.latestRun)}
 						dailyCheckTime={dailyCheckTimeOf(
 							advisories.dailyCheckFrom,

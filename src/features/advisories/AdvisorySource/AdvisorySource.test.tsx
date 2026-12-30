@@ -11,6 +11,8 @@ const HOURS: AdvisoryRegulation = {
 	sourceUrl: "https://www.mom.gov.sg/employment-practices/hours-of-work",
 	quote: "An employee shall not work more than 12 hours in any one day.",
 	effectiveFrom: null,
+	legalWeight: "LAW",
+	status: "IN_FORCE",
 };
 
 const show = (regulation: AdvisoryRegulation): void => {

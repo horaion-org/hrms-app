@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { describe, expect, it } from "vitest";
 import { authTestI18n } from "@/features/auth/testingI18n";
@@ -41,6 +42,50 @@ describe("AdvisoryComingUpList", () => {
 
 		expect(screen.getByText(UPCOMING.headline!)).toBeVisible();
 		expect(screen.queryByText(/2027/)).not.toBeInTheDocument();
+	});
+
+	it("tags a change that is announced, and none already in force", () => {
+		show([
+			UPCOMING,
+			{
+				...UPCOMING,
+				advisoryId: "in-force",
+				regulation: { ...UPCOMING.regulation!, status: "IN_FORCE" },
+			},
+		]);
+
+		expect(screen.getAllByText("Announced")).toHaveLength(1);
+	});
+
+	it("shows the action, the source and its quote behind Details", async () => {
+		show([
+			{
+				...UPCOMING,
+				suggestedAction: "Budget for the higher rate.",
+				regulation: { ...UPCOMING.regulation!, quote: "Pay $1.50 an hour." },
+			},
+		]);
+		expect(screen.queryByText("Action")).not.toBeInTheDocument();
+
+		await userEvent
+			.setup()
+			.click(screen.getByRole("button", { name: "Details" }));
+
+		expect(
+			screen.getByText("Budget for the higher rate.", { exact: false })
+		).toBeVisible();
+		expect(
+			screen.getByRole("link", { name: "Open the source: Overtime pay" })
+		).toBeVisible();
+		expect(screen.getByText("Pay $1.50 an hour.")).toBeVisible();
+	});
+
+	it("offers no Details with neither an action nor a source", () => {
+		show([{ ...UPCOMING, regulation: null }]);
+
+		expect(
+			screen.queryByRole("button", { name: "Details" })
+		).not.toBeInTheDocument();
 	});
 
 	it("shows markup in the headline as the characters it is", () => {

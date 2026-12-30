@@ -95,6 +95,22 @@ export const COMPARISON_BOUNDS = ["AT_MOST", "AT_LEAST"] as const;
 /** What a person decided about something to fix; `LATER` lasts 30 days. */
 export const ADVISORY_DECISIONS = ["NOT_APPLICABLE", "LATER"] as const;
 
+/** How binding a regulation's source is; the last two are guidance, never law. */
+export const REGULATION_LEGAL_WEIGHTS = [
+	"LAW",
+	"REGULATION",
+	"OFFICIAL_GUIDELINE",
+	"INDUSTRY_AGREEMENT",
+] as const;
+
+/** Where a regulation stands. */
+export const REGULATION_STATUSES = [
+	"IN_FORCE",
+	"ANNOUNCED",
+	"PROPOSED",
+	"WITHDRAWN",
+] as const;
+
 /** One compare run; only what the page shows is read. */
 const advisoryRunSchema = z.object({
 	runId: z.string(),
@@ -106,13 +122,22 @@ const advisoryRunSchema = z.object({
 		.catch("UNKNOWN"),
 	requestedAt: z.iso.datetime({ offset: true }),
 	finishedAt: z.iso.datetime({ offset: true }).nullable(),
+	/** How many company rules it compared; null on an old run, or from an API that does not send it yet. */
+	rulesCompared: z.number().int().nonnegative().nullable().catch(null),
+	/** With how many regulation items; null as above. */
+	regulationItemsCompared: z
+		.number()
+		.int()
+		.nonnegative()
+		.nullable()
+		.catch(null),
 });
 
 /** The regulation item an advisory rests on, as the page shows its source. */
 const regulationSchema = z.object({
 	title: z.string(),
 	sourcePublisher: z.string(),
-	/** The only link the page shows, so only an https link is kept; anything else reads as no link. */
+	/** The page links to it, so only an https link is kept; anything else reads as no link. */
 	sourceUrl: z
 		.url({ protocol: /^https$/ })
 		.nullable()
@@ -124,6 +149,10 @@ const regulationSchema = z.object({
 		.transform((value) => value ?? null),
 	/** The day it applies from; null when not stated, or from an API that does not send it yet. */
 	effectiveFrom: z.iso.date().nullable().catch(null),
+	legalWeight: z
+		.enum([...REGULATION_LEGAL_WEIGHTS, "UNKNOWN"])
+		.catch("UNKNOWN"),
+	status: z.enum([...REGULATION_STATUSES, "UNKNOWN"]).catch("UNKNOWN"),
 });
 
 /**
@@ -144,6 +173,8 @@ const relatedRuleSchema = z.object({
 	departmentName: z.string().nullable().catch(null),
 	/** That department's Branch; null without a department, or from an API that does not send it yet. */
 	branchId: z.string().nullable().catch(null),
+	/** How long a shift lasts; null for any other rule, or from an API that does not send it yet. */
+	lengthMinutes: z.number().int().positive().nullable().catch(null),
 });
 
 /**
@@ -178,6 +209,8 @@ const comparisonSchema = z.object({
 		.url({ protocol: /^https$/ })
 		.nullable()
 		.catch(null),
+	/** A short citation of that page, such as "Employment Act s 38(5)"; null when there is none. */
+	sourceLabel: z.string().nullable().catch(null),
 	subjectKey: z.string(),
 	decision: decisionSchema.nullable().catch(null),
 	/** The related rules, at most 50; for a `DIFFERS` only those that differ. */

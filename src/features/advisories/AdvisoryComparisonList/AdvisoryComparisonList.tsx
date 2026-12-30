@@ -12,6 +12,8 @@ import {
 	comparisonPlaceOf,
 	comparisonYoursOf,
 } from "@/features/advisories/advisoryScreen";
+import { AdvisoryAffectedShifts } from "@/features/advisories/AdvisoryAffectedShifts";
+import { AdvisoryComparisonSource } from "@/features/advisories/AdvisoryComparisonSource";
 import {
 	AdvisoryDecisionActions,
 	type Decide,
@@ -31,7 +33,7 @@ const STATUS_TONES = {
 const COLUMNS =
 	"grid grid-cols-[minmax(0,1fr)_5rem_7rem] items-start gap-x-3 text-sm";
 
-/** A compact line's whole line is its link, outlined when focused, as Home's tiles are. */
+/** A match's or a rule not set's whole line is its link, outlined when focused, as Home's tiles are. */
 const LINE_LINK_CLASSES = `${COLUMNS} rounded-md py-3 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-blue-500`;
 
 export type AdvisoryComparisonListProps = {
@@ -43,13 +45,14 @@ export type AdvisoryComparisonListProps = {
 
 /**
  * Your rules, compared with the law by code, under one row of column
- * headings (Yours, Law). A match is one compact line: the rule's name, its
- * figure and the Matches mark, and the whole line opens the rule. A rule the
- * company has not set is the same: Not set, the law's figure, and the line
- * opens the work policy. A rule that differs keeps where it lives, both
- * figures, the Differs mark and the fix, with a menu to decide it as not
- * applicable or for later. Each figure carries its column's name for
- * screen readers, so the headings are read once.
+ * headings (Yours, Law). Every rule is one line, its name and both figures,
+ * over a second one with the law's source and its mark. The line of a match
+ * opens the rule; the line of a rule the company has not set reads Not set
+ * and opens the work policy. A rule that differs says where it lives, and
+ * its second line offers the fix and a menu to decide it as not applicable
+ * or for later; breaks that differ also fold open to the shifts they are
+ * about. Each figure carries its column's name for screen readers, so the
+ * headings are read once.
  */
 export const AdvisoryComparisonList = ({
 	comparisons,
@@ -87,65 +90,53 @@ export const AdvisoryComparisonList = ({
 				{comparisons.map((comparison) => {
 					const name = comparisonNameOf(comparison, t);
 					const action = comparisonActionOf(comparison, t);
-					if (
-						comparison.status === "MATCHES" ||
-						comparison.status === "NOT_SET"
-					) {
-						// Typed as `Button` types its link, so a rule on either screen fits.
-						const link: LinkProps | undefined =
-							action?.kind === "line" ? action.link : undefined;
-						const matches = comparison.status === "MATCHES";
-						const line = (
-							<>
-								<span className="font-semibold break-words text-neutral-900">
+					const place =
+						comparison.status === "DIFFERS"
+							? comparisonPlaceOf(comparison, t)
+							: undefined;
+					const isSet = comparison.status !== "NOT_SET";
+					// Typed as `Button` types its link, so a rule on either screen fits.
+					const link: LinkProps | undefined =
+						action?.kind === "line" ? action.link : undefined;
+					const line = (
+						<>
+							<span className="min-w-0 break-words">
+								<span className="block font-semibold text-neutral-900">
 									{name}
 								</span>
-								{matches ? (
-									figure(yoursColumn, comparisonYoursOf(comparison, t))
-								) : (
-									<span>{statusMark(comparison)}</span>
+								{place !== undefined && (
+									<span className="block text-neutral-700">{place}</span>
 								)}
-								{matches ? (
-									<span>{statusMark(comparison)}</span>
-								) : (
-									figure(lawColumn, comparisonLawOf(comparison, t))
-								)}
-							</>
-						);
-						return (
-							<li key={comparison.key}>
-								{link && action ? (
-									<Link
-										{...link}
-										aria-label={action.label}
-										className={LINE_LINK_CLASSES}
-									>
-										{line}
-									</Link>
-								) : (
-									<div className={`${COLUMNS} py-3`}>{line}</div>
-								)}
-							</li>
-						);
-					}
-					const place = comparisonPlaceOf(comparison, t);
+							</span>
+							{isSet ? (
+								figure(yoursColumn, comparisonYoursOf(comparison, t))
+							) : (
+								<span>{statusMark(comparison)}</span>
+							)}
+							{figure(lawColumn, comparisonLawOf(comparison, t))}
+						</>
+					);
 					return (
-						<li key={comparison.key} className="flex flex-col gap-2 py-3">
-							<div className={COLUMNS}>
-								<p className="min-w-0 break-words">
-									<span className="block font-semibold text-neutral-900">
-										{name}
-									</span>
-									{place !== undefined && (
-										<span className="block text-neutral-700">{place}</span>
-									)}
-								</p>
-								{figure(yoursColumn, comparisonYoursOf(comparison, t))}
-								{figure(lawColumn, comparisonLawOf(comparison, t))}
-							</div>
+						<li key={comparison.key} className="flex flex-col gap-2 pb-3">
+							{link && action ? (
+								<Link
+									{...link}
+									aria-label={action.label}
+									className={LINE_LINK_CLASSES}
+								>
+									{line}
+								</Link>
+							) : (
+								<div className={`${COLUMNS} py-3`}>{line}</div>
+							)}
 							{/* From desktop up, right under the figures; on a phone, wrapped under the name. */}
 							<div className="flex flex-wrap items-center gap-3 lg:justify-end">
-								{statusMark(comparison)}
+								<AdvisoryComparisonSource
+									name={name}
+									sourceLabel={comparison.sourceLabel}
+									sourceUrl={comparison.sourceUrl}
+								/>
+								{isSet && statusMark(comparison)}
 								{action?.kind === "fix" && (
 									<Button {...action.link} size="sm" variant="secondary">
 										{action.label}
@@ -159,6 +150,7 @@ export const AdvisoryComparisonList = ({
 									/>
 								)}
 							</div>
+							<AdvisoryAffectedShifts comparison={comparison} />
 						</li>
 					);
 				})}

@@ -12,6 +12,7 @@ const meta = {
 			result: "NO_CHANGE",
 			checkedOn: "2026-12-17",
 		},
+		comparedCounts: undefined,
 		notice: undefined,
 	},
 } satisfies Meta<typeof AdvisoryCheckPanel>;
@@ -21,6 +22,11 @@ type Story = StoryObj<typeof meta>;
 
 /** A quiet day, with when the daily check starts. */
 export const QuietDay: Story = {};
+
+/** How many rules the latest run checked against how many regulations. */
+export const WithProof: Story = {
+	args: { comparedCounts: { rules: 14, regulations: 32 } },
+};
 
 /** The API sends no start time: the line says only that checks run daily. */
 export const NoStartTime: Story = { args: { dailyCheckTime: undefined } };

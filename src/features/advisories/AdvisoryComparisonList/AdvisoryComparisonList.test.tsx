@@ -47,12 +47,12 @@ describe("AdvisoryComparisonList", () => {
 		expect(rowOf("Hours a day").querySelectorAll(".sr-only")).toHaveLength(2);
 	});
 
-	it("shows breaks that differ: where, none against the law, Differs and the fix for every shift", async () => {
+	it("shows breaks that differ: where, how many shifts have none against the law, Differs and the fix for every shift", async () => {
 		await show([BREAK_COMPARISON]);
 		const row = rowOf("Breaks");
 
 		expect(within(row).getByText("Shifts · Kitchen")).toBeVisible();
-		expect(within(row).getByText("None")).toBeVisible();
+		expect(within(row).getByText("2 shifts, no break")).toBeVisible();
 		expect(within(row).getByText("By 6 hours")).toBeVisible();
 		expect(within(row).getByText("Differs")).toBeVisible();
 		expect(
@@ -73,20 +73,23 @@ describe("AdvisoryComparisonList", () => {
 		expect(within(row).getByRole("link", { name: "Fix" })).toBeVisible();
 	});
 
-	it("shows a match as one line, its figure and the Matches mark, that opens the rule", async () => {
+	it("shows a match as one line, both figures, that opens the rule, with the Matches mark under it", async () => {
 		await show([OVERTIME_COMPARISON]);
 
 		const line = screen.getByRole("link", {
-			name: "Overtime a month: 72 hours, matches the law. Open the rule.",
+			name: "Overtime a month: 72 hours, matches the law: At most 72 hours. Open the rule.",
 		});
 		expect(line).toHaveAttribute(
 			"href",
 			`/settings?section=scheduling&rule=${OVERTIME_COMPARISON.rules[0]!.ruleId}`
 		);
 		expect(within(line).getByText("72 hours")).toBeVisible();
-		expect(within(line).getByText("Matches")).toBeVisible();
+		expect(within(line).getByText("At most 72 hours")).toBeVisible();
+		expect(within(line).queryByText("Matches")).not.toBeInTheDocument();
+		expect(
+			within(rowOf("Overtime a month")).getByText("Matches")
+		).toBeVisible();
 		expect(screen.queryByText("Work policy")).not.toBeInTheDocument();
-		expect(screen.queryByText("At most 72 hours")).not.toBeInTheDocument();
 	});
 
 	it("shows a match whose rule no longer exists without a link", async () => {
@@ -98,7 +101,9 @@ describe("AdvisoryComparisonList", () => {
 		]);
 
 		expect(screen.getByText("Overtime a month")).toBeVisible();
-		expect(screen.queryByRole("link")).not.toBeInTheDocument();
+		expect(
+			screen.queryByRole("link", { name: /Open the rule/ })
+		).not.toBeInTheDocument();
 	});
 
 	it("shows a rule the company has not set as one line, Not set and the law's figure, that opens the work policy", async () => {
@@ -111,6 +116,29 @@ describe("AdvisoryComparisonList", () => {
 		expect(within(line).getByText("Not set")).toBeVisible();
 		expect(within(line).getByText("At most 12 days")).toBeVisible();
 		expect(screen.queryByText("None")).not.toBeInTheDocument();
+	});
+
+	it("folds the shifts under breaks that differ, and under nothing else", async () => {
+		await show([BREAK_COMPARISON, DAILY_HOURS_COMPARISON, OVERTIME_COMPARISON]);
+
+		expect(screen.getAllByRole("button", { name: "Shifts" })).toHaveLength(1);
+		expect(
+			within(rowOf("Breaks")).getByRole("button", { name: "Shifts" })
+		).toBeVisible();
+	});
+
+	it("links every rule to the law's source, outside the line that opens the rule", async () => {
+		await show([BREAK_COMPARISON, OVERTIME_COMPARISON, LONGEST_RUN_COMPARISON]);
+
+		for (const name of [
+			"MOM: hours of work: Breaks",
+			"Employment Act s 38(5): Overtime a month",
+			"Source: Days without a rest day",
+		]) {
+			const source = screen.getByRole("link", { name });
+			expect(source).toHaveAttribute("href", BREAK_COMPARISON.sourceUrl);
+			expect(source.parentElement?.closest("a")).toBeNull();
+		}
 	});
 
 	it("offers a decision menu only on a rule that differs, and only to people who may decide", async () => {

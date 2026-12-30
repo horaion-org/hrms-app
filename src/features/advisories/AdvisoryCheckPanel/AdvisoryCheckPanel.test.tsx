@@ -17,6 +17,7 @@ const show = (props: Partial<AdvisoryCheckPanelProps> = {}): void => {
 		<I18nextProvider i18n={authTestI18n}>
 			<AdvisoryCheckPanel
 				checkLine={QUIET}
+				comparedCounts={undefined}
 				dailyCheckTime="6:00 AM"
 				notice={undefined}
 				{...props}
@@ -51,6 +52,15 @@ describe("AdvisoryCheckPanel", () => {
 		show({ checkLine: { result, checkedOn: "2026-12-17" } });
 		expect(
 			screen.getByText(`Checked daily from 6:00 AM · ${line}`)
+		).toBeVisible();
+	});
+
+	it("ends the line with how much was compared, when known", () => {
+		show({ comparedCounts: { rules: 14, regulations: 32 } });
+		expect(
+			screen.getByText(
+				"Checked daily from 6:00 AM · Dec 17, no changes · 14 rules checked against 32 regulations"
+			)
 		).toBeVisible();
 	});
 

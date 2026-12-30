@@ -23,6 +23,8 @@ export const SUCCEEDED_RUN: AdvisoryRun = {
 	failure: null,
 	requestedAt: "2026-12-16T01:00:00Z",
 	finishedAt: "2026-12-16T01:04:00Z",
+	rulesCompared: 14,
+	regulationItemsCompared: 32,
 };
 
 /** A run saved and waiting for the task. */
@@ -32,6 +34,8 @@ export const PENDING_RUN: AdvisoryRun = {
 	failure: null,
 	requestedAt: "2026-12-18T02:00:00Z",
 	finishedAt: null,
+	rulesCompared: null,
+	regulationItemsCompared: null,
 };
 
 /** A run that ended without advisories because the model could not be reached. */
@@ -41,6 +45,8 @@ export const FAILED_RUN: AdvisoryRun = {
 	failure: "MODEL_UNAVAILABLE",
 	requestedAt: "2026-12-18T02:00:00Z",
 	finishedAt: "2026-12-18T02:01:00Z",
+	rulesCompared: null,
+	regulationItemsCompared: null,
 };
 
 /** 8 words; the page no longer shows the overall note. */
@@ -75,6 +81,7 @@ export const WORK_POLICY_RULE: AdvisoryRelatedRule = {
 	departmentId: null,
 	departmentName: null,
 	branchId: null,
+	lengthMinutes: null,
 };
 
 /** A department's shift that runs past the law's hours with no break. */
@@ -87,6 +94,17 @@ export const MORNING_SHIFT_RULE: AdvisoryRelatedRule = {
 	departmentId: "d-1",
 	departmentName: "Kitchen",
 	branchId: "b-1",
+	lengthMinutes: 480,
+};
+
+/** A shift of another department that runs past the law's hours with no break. */
+export const HOUSEKEEPING_SHIFT_RULE: AdvisoryRelatedRule = {
+	...MORNING_SHIFT_RULE,
+	ruleId: "0b6c6a52-7d1e-4f43-9d0f-0a8b0c1f2e03",
+	name: "Night",
+	departmentId: "d-2",
+	departmentName: "Housekeeping",
+	lengthMinutes: 720,
 };
 
 /** The work policy rule on overtime, which matches the law. */
@@ -118,6 +136,7 @@ export const REST_BETWEEN_SHIFTS_RULE: AdvisoryRelatedRule = {
 	departmentId: null,
 	departmentName: null,
 	branchId: null,
+	lengthMinutes: null,
 };
 
 const MOM_HOURS =
@@ -133,6 +152,7 @@ export const BREAK_COMPARISON: AdvisoryComparison = {
 	bound: "AT_MOST",
 	affected: 2,
 	sourceUrl: MOM_HOURS,
+	sourceLabel: "MOM: hours of work",
 	subjectKey: "COMPARISON:BREAK_DURING_A_SHIFT",
 	decision: null,
 	rules: [
@@ -141,8 +161,20 @@ export const BREAK_COMPARISON: AdvisoryComparison = {
 			...MORNING_SHIFT_RULE,
 			ruleId: "0b6c6a52-7d1e-4f43-9d0f-0a8b0c1f2e02",
 			name: "Evening",
+			lengthMinutes: 450,
 		},
 	],
+};
+
+/** 63 shifts with no break across two departments, of which the API lists the first 50. */
+export const MANY_BREAKS_COMPARISON: AdvisoryComparison = {
+	...BREAK_COMPARISON,
+	affected: 63,
+	rules: Array.from({ length: 50 }, (_, index) => ({
+		...(index % 2 === 0 ? MORNING_SHIFT_RULE : HOUSEKEEPING_SHIFT_RULE),
+		ruleId: `0b6c6a52-7d1e-4f43-9d0f-0a8b0c1f3e${String(index).padStart(2, "0")}`,
+		name: `Shift ${index + 1}`,
+	})),
 };
 
 /** The work policy's daily limit, above the law's. */
@@ -155,6 +187,7 @@ export const DAILY_HOURS_COMPARISON: AdvisoryComparison = {
 	bound: "AT_MOST",
 	affected: 1,
 	sourceUrl: MOM_HOURS,
+	sourceLabel: "Employment Act s 38(8)",
 	subjectKey: "COMPARISON:MOST_WORK_HOURS_A_DAY",
 	decision: null,
 	rules: [WORK_POLICY_RULE],
@@ -170,6 +203,7 @@ export const OVERTIME_COMPARISON: AdvisoryComparison = {
 	bound: "AT_MOST",
 	affected: 0,
 	sourceUrl: MOM_HOURS,
+	sourceLabel: "Employment Act s 38(5)",
 	subjectKey: "COMPARISON:MOST_OVERTIME_HOURS_A_MONTH",
 	decision: null,
 	rules: [OVERTIME_RULE],
@@ -185,6 +219,7 @@ export const REST_DAYS_COMPARISON: AdvisoryComparison = {
 	bound: "AT_LEAST",
 	affected: 0,
 	sourceUrl: MOM_HOURS,
+	sourceLabel: "MOM: hours of work",
 	subjectKey: "COMPARISON:REST_DAYS_A_WEEK",
 	decision: null,
 	rules: [REST_DAY_RULE],
@@ -200,6 +235,7 @@ export const LONGEST_RUN_COMPARISON: AdvisoryComparison = {
 	bound: "AT_MOST",
 	affected: 0,
 	sourceUrl: MOM_HOURS,
+	sourceLabel: null,
 	subjectKey: "COMPARISON:LONGEST_RUN_WITHOUT_A_REST_DAY",
 	decision: null,
 	rules: [],
@@ -230,6 +266,8 @@ const upcomingAdvisory = (
 		sourceUrl: null,
 		quote: null,
 		effectiveFrom,
+		legalWeight: "LAW",
+		status: "ANNOUNCED",
 	},
 	subjectKey: `ADVISORY:UPCOMING_CHANGE:reg-up-${index}:-`,
 	decision: null,
@@ -277,6 +315,8 @@ export const DISCREPANCY_ADVISORY: Advisory = {
 		sourceUrl: "https://www.mom.gov.sg/employment-practices/hours-of-work",
 		quote: "Give at least 11 hours of rest between two shifts.",
 		effectiveFrom: null,
+		legalWeight: "LAW",
+		status: "IN_FORCE",
 	},
 	subjectKey: `ADVISORY:DISCREPANCY:reg-1:${REST_BETWEEN_SHIFTS_RULE.ruleId}`,
 	decision: null,
@@ -302,6 +342,8 @@ export const UPCOMING_ADVISORY: Advisory = {
 		sourceUrl: "https://www.mom.gov.sg/employment-practices/overtime",
 		quote: null,
 		effectiveFrom: "2027-07-01",
+		legalWeight: "LAW",
+		status: "ANNOUNCED",
 	},
 	subjectKey: "ADVISORY:UPCOMING_CHANGE:reg-2:-",
 	decision: null,

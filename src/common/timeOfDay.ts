@@ -13,6 +13,14 @@ export const minutesOfDay = (time: string): number => {
 	return hours * MINUTES_PER_HOUR + minutes;
 };
 
+/**
+ * Minutes as hours to two places, as the roster export shows them. Sum the
+ * minutes first and round the total once, so totals match the export and the
+ * hours ledger.
+ */
+export const hoursFromMinutes = (minutes: number): number =>
+	Math.round((minutes * 100) / MINUTES_PER_HOUR) / 100;
+
 /** The "HH:mm" time `minutes` after midnight, wrapping past the end of the day. */
 export const timeOfDay = (minutes: number): string => {
 	const wrapped = minutes % MINUTES_PER_DAY;

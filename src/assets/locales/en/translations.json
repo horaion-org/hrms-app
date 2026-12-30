@@ -6978,6 +6978,10 @@
 			"openLabel": "Open the source: {{title}}",
 			"quoted": "Quoted"
 		},
+		"regulationStatus": {
+			"ANNOUNCED": "Announced",
+			"PROPOSED": "Proposed"
+		},
 		"priority": {
 			"HIGH": "High",
 			"MEDIUM": "Medium",
@@ -6990,6 +6994,7 @@
 			"action": "Action",
 			"yours": "Yours {{figure}}",
 			"law": "Law {{figure}}",
+			"guidance": "Guidance {{figure}}",
 			"notTracked": "Outside your rules",
 			"noRuleYet": "No rule for this yet",
 			"openWorkPolicy": "Open Work policy"
@@ -7018,6 +7023,7 @@
 			"NO_REGULATIONS_TO_COMPARE": "{{date}}, no regulations found yet",
 			"RESEARCH_NOT_DONE": "{{date}}, regulations not ready yet",
 			"UNKNOWN": "{{date}}",
+			"compared": "{{rules}} rules checked against {{regulations}} regulations",
 			"never": "Not checked yet"
 		},
 		"notice": {
@@ -7073,6 +7079,10 @@
 			"lawLabel": "Law",
 			"none": "None",
 			"inPlace": "In place",
+			"shiftsNoBreak_one": "{{count}} shift, no break",
+			"shiftsNoBreak_other": "{{count}} shifts, no break",
+			"shifts": "Shifts",
+			"moreShifts": "{{count}} more",
 			"statuses": {
 				"MATCHES": "Matches",
 				"DIFFERS": "Differs",
@@ -7083,7 +7093,8 @@
 			"fixShifts_other": "Fix {{count}} shifts",
 			"fixRules_one": "Fix {{count}} rule",
 			"fixRules_other": "Fix {{count}} rules",
-			"openMatch": "{{name}}: {{figure}}, matches the law. Open the rule.",
+			"openMatch": "{{name}}: {{figure}}, matches the law: {{law}}. Open the rule.",
+			"sourceLabel": "{{source}}: {{name}}",
 			"openNotSet": "{{name}}: not set. Law: {{law}}. Open Work policy."
 		},
 		"comingUp": {

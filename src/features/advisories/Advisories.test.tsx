@@ -44,12 +44,19 @@ const READ_AND_DECIDE = ["advisory:read", "advisory:run"];
  * The word budget (Moses, 2026-12-18, replacing the plan's "fewer than the
  * page before", which a page showing five comparisons cannot meet): with
  * every fold closed, the page's own words for a person with `advisory:run`
- * are at most 90 on `ADVISORIES_FIXTURE` (five comparisons, three changes
- * to come, the folded lines closed, no cards). Own words are everything on
- * screen less the model's words and the company's own names, which the
- * fixture counts; text only screen readers get (`sr-only`) is not on screen.
+ * are at most `OWN_WORD_BUDGET` on `ADVISORIES_FIXTURE` (five comparisons,
+ * three changes to come, the folded lines closed, no cards). Own words are
+ * everything on screen less the model's words and the company's own names,
+ * which the fixture counts; text only screen readers get (`sr-only`) is not
+ * on screen.
+ *
+ * Raised from 90 on 2026-12-30 to show the evidence, by what each part shows:
+ * the law's figure on the two matches, 8; each comparison's citation, 17;
+ * how many shifts have no break and the fold that lists them, 4;
+ * Details on the three changes to come, 3; how much was compared, 6;
+ * the Announced tag on each change to come, 3.
  */
-const OWN_WORD_BUDGET = 90;
+const OWN_WORD_BUDGET = 131;
 
 let app: OpenedApp | undefined;
 beforeEach(() => {
@@ -133,7 +140,7 @@ describe("Advisories", () => {
 		// The start is shown on the viewer's own clock, so the test does not fix the hour.
 		expect(
 			await screen.findByText(
-				/^Checked daily from \d{1,2}:\d{2}\s?[AP]M · Dec 17, no changes$/
+				/^Checked daily from \d{1,2}:\d{2}\s?[AP]M · Dec 17, no changes · 14 rules checked against 32 regulations$/
 			)
 		).toBeVisible();
 		expect(screen.getByRole("region", { name: "To fix" })).toHaveTextContent(
@@ -175,11 +182,12 @@ describe("Advisories", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it("says only that checks run daily when the API sends no start", async () => {
+	it("says only that checks run daily when the API sends no start and no counts", async () => {
 		stubApi(
 			routes(READ, {
 				[`GET ${ADVISORIES}`]: answered({
 					...ADVISORIES_FIXTURE,
+					run: { ...SUCCEEDED_RUN, rulesCompared: null },
 					dailyCheckFrom: null,
 				}),
 			})
