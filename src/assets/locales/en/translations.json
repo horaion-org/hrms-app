@@ -6977,6 +6977,10 @@
 			"openLabel": "Open the source: {{title}}",
 			"quoted": "Quoted"
 		},
+		"regulationStatus": {
+			"ANNOUNCED": "Announced",
+			"PROPOSED": "Proposed"
+		},
 		"priority": {
 			"HIGH": "High",
 			"MEDIUM": "Medium",

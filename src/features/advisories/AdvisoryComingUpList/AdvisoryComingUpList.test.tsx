@@ -44,6 +44,19 @@ describe("AdvisoryComingUpList", () => {
 		expect(screen.queryByText(/2027/)).not.toBeInTheDocument();
 	});
 
+	it("tags a change that is announced, and none already in force", () => {
+		show([
+			UPCOMING,
+			{
+				...UPCOMING,
+				advisoryId: "in-force",
+				regulation: { ...UPCOMING.regulation!, status: "IN_FORCE" },
+			},
+		]);
+
+		expect(screen.getAllByText("Announced")).toHaveLength(1);
+	});
+
 	it("shows the action, the source and its quote behind Details", async () => {
 		show([
 			{

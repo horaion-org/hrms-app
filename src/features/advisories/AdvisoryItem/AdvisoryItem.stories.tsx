@@ -41,6 +41,16 @@ export const Guidance: Story = {
 	},
 };
 
+/** Its regulation is only proposed, which a small tag says. */
+export const Proposed: Story = {
+	args: {
+		advisory: {
+			...discrepancy,
+			regulation: { ...discrepancy.regulation!, status: "PROPOSED" },
+		},
+	},
+};
+
 /** No company rule covers it yet, with a link to the work policy where one is added. */
 export const NoRuleYet: Story = {
 	args: {

@@ -58,3 +58,15 @@ export const WithDetails: Story = {
 		],
 	},
 };
+
+/** Its regulation is only proposed, which a small tag says; the others are announced. */
+export const Proposed: Story = {
+	args: {
+		advisories: [
+			{
+				...upcoming,
+				regulation: { ...upcoming.regulation!, status: "PROPOSED" },
+			},
+		],
+	},
+};

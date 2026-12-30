@@ -44,6 +44,20 @@ describe("AdvisoryItem", () => {
 		expect(screen.getByText("Yours 8 hours · Guidance 11 hours")).toBeVisible();
 	});
 
+	it("tags a regulation that is only proposed", async () => {
+		await show({
+			regulation: { ...DISCREPANCY.regulation!, status: "PROPOSED" },
+		});
+		expect(screen.getByText("Proposed")).toBeVisible();
+	});
+
+	it("shows no tag for a regulation in force", async () => {
+		await show();
+		expect(
+			screen.queryByText(/^(Announced|Proposed)$/)
+		).not.toBeInTheDocument();
+	});
+
 	it("shows one figure alone when only the other is unknown", async () => {
 		await show({ yours: null });
 		expect(screen.getByText("Law 11 hours")).toBeVisible();
