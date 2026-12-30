@@ -462,7 +462,18 @@ describe("standingCountsOf", () => {
 
 describe("a comparison's words", () => {
 	it.each([
-		["the break that differs", BREAK_COMPARISON, "None", "By 6 hours"],
+		[
+			"the break that differs",
+			BREAK_COMPARISON,
+			"2 shifts, no break",
+			"By 6 hours",
+		],
+		[
+			"the break that differs on one shift",
+			{ ...BREAK_COMPARISON, affected: 1 },
+			"1 shift, no break",
+			"By 6 hours",
+		],
 		[
 			"a limit that differs",
 			DAILY_HOURS_COMPARISON,

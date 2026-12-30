@@ -334,7 +334,8 @@ export const comparisonNameOf = (
 
 /**
  * The company's figure: "None" without one. The break has no figure (a
- * shift has a break or has none), so it reads "In place" when it matches.
+ * shift has a break or has none), so it reads "In place" when it matches,
+ * and how many shifts have none when it differs ("16 shifts, no break").
  */
 export const comparisonYoursOf = (
 	comparison: AdvisoryComparison,
@@ -342,6 +343,10 @@ export const comparisonYoursOf = (
 ): string => {
 	if (comparison.key === BREAK && comparison.status === "MATCHES")
 		return t("advisories.comparisons.inPlace");
+	if (comparison.key === BREAK && comparison.status === "DIFFERS")
+		return t("advisories.comparisons.shiftsNoBreak", {
+			count: comparison.affected,
+		});
 	if (comparison.yours === null) return t("advisories.comparisons.none");
 	return figureOf(comparison.yours, comparison.unit, t);
 };

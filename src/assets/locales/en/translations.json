@@ -7072,6 +7072,8 @@
 			"lawLabel": "Law",
 			"none": "None",
 			"inPlace": "In place",
+			"shiftsNoBreak_one": "{{count}} shift, no break",
+			"shiftsNoBreak_other": "{{count}} shifts, no break",
 			"statuses": {
 				"MATCHES": "Matches",
 				"DIFFERS": "Differs",

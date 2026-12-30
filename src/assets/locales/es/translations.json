@@ -7072,6 +7072,8 @@
 			"lawLabel": "Ley",
 			"none": "Ninguna",
 			"inPlace": "Incluida",
+			"shiftsNoBreak_one": "{{count}} turno, sin pausa",
+			"shiftsNoBreak_other": "{{count}} turnos, sin pausa",
 			"statuses": {
 				"MATCHES": "Coincide",
 				"DIFFERS": "Difiere",

@@ -47,12 +47,12 @@ describe("AdvisoryComparisonList", () => {
 		expect(rowOf("Hours a day").querySelectorAll(".sr-only")).toHaveLength(2);
 	});
 
-	it("shows breaks that differ: where, none against the law, Differs and the fix for every shift", async () => {
+	it("shows breaks that differ: where, how many shifts have none against the law, Differs and the fix for every shift", async () => {
 		await show([BREAK_COMPARISON]);
 		const row = rowOf("Breaks");
 
 		expect(within(row).getByText("Shifts · Kitchen")).toBeVisible();
-		expect(within(row).getByText("None")).toBeVisible();
+		expect(within(row).getByText("2 shifts, no break")).toBeVisible();
 		expect(within(row).getByText("By 6 hours")).toBeVisible();
 		expect(within(row).getByText("Differs")).toBeVisible();
 		expect(
