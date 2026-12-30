@@ -106,6 +106,15 @@ const advisoryRunSchema = z.object({
 		.catch("UNKNOWN"),
 	requestedAt: z.iso.datetime({ offset: true }),
 	finishedAt: z.iso.datetime({ offset: true }).nullable(),
+	/** How many company rules it compared; null on an old run, or from an API that does not send it yet. */
+	rulesCompared: z.number().int().nonnegative().nullable().catch(null),
+	/** With how many regulation items; null as above. */
+	regulationItemsCompared: z
+		.number()
+		.int()
+		.nonnegative()
+		.nullable()
+		.catch(null),
 });
 
 /** The regulation item an advisory rests on, as the page shows its source. */
@@ -144,6 +153,8 @@ const relatedRuleSchema = z.object({
 	departmentName: z.string().nullable().catch(null),
 	/** That department's Branch; null without a department, or from an API that does not send it yet. */
 	branchId: z.string().nullable().catch(null),
+	/** How long a shift lasts; null for any other rule, or from an API that does not send it yet. */
+	lengthMinutes: z.number().int().positive().nullable().catch(null),
 });
 
 /**
@@ -178,6 +189,8 @@ const comparisonSchema = z.object({
 		.url({ protocol: /^https$/ })
 		.nullable()
 		.catch(null),
+	/** A short citation of that page, such as "Employment Act s 38(5)"; null when there is none. */
+	sourceLabel: z.string().nullable().catch(null),
 	subjectKey: z.string(),
 	decision: decisionSchema.nullable().catch(null),
 	/** The related rules, at most 50; for a `DIFFERS` only those that differ. */

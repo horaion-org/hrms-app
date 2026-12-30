@@ -23,6 +23,8 @@ export const SUCCEEDED_RUN: AdvisoryRun = {
 	failure: null,
 	requestedAt: "2026-12-16T01:00:00Z",
 	finishedAt: "2026-12-16T01:04:00Z",
+	rulesCompared: 14,
+	regulationItemsCompared: 32,
 };
 
 /** A run saved and waiting for the task. */
@@ -32,6 +34,8 @@ export const PENDING_RUN: AdvisoryRun = {
 	failure: null,
 	requestedAt: "2026-12-18T02:00:00Z",
 	finishedAt: null,
+	rulesCompared: null,
+	regulationItemsCompared: null,
 };
 
 /** A run that ended without advisories because the model could not be reached. */
@@ -41,6 +45,8 @@ export const FAILED_RUN: AdvisoryRun = {
 	failure: "MODEL_UNAVAILABLE",
 	requestedAt: "2026-12-18T02:00:00Z",
 	finishedAt: "2026-12-18T02:01:00Z",
+	rulesCompared: null,
+	regulationItemsCompared: null,
 };
 
 /** 8 words; the page no longer shows the overall note. */
@@ -75,6 +81,7 @@ export const WORK_POLICY_RULE: AdvisoryRelatedRule = {
 	departmentId: null,
 	departmentName: null,
 	branchId: null,
+	lengthMinutes: null,
 };
 
 /** A department's shift that runs past the law's hours with no break. */
@@ -87,6 +94,7 @@ export const MORNING_SHIFT_RULE: AdvisoryRelatedRule = {
 	departmentId: "d-1",
 	departmentName: "Kitchen",
 	branchId: "b-1",
+	lengthMinutes: 480,
 };
 
 /** The work policy rule on overtime, which matches the law. */
@@ -118,6 +126,7 @@ export const REST_BETWEEN_SHIFTS_RULE: AdvisoryRelatedRule = {
 	departmentId: null,
 	departmentName: null,
 	branchId: null,
+	lengthMinutes: null,
 };
 
 const MOM_HOURS =
@@ -133,6 +142,7 @@ export const BREAK_COMPARISON: AdvisoryComparison = {
 	bound: "AT_MOST",
 	affected: 2,
 	sourceUrl: MOM_HOURS,
+	sourceLabel: "MOM: hours of work",
 	subjectKey: "COMPARISON:BREAK_DURING_A_SHIFT",
 	decision: null,
 	rules: [
@@ -141,6 +151,7 @@ export const BREAK_COMPARISON: AdvisoryComparison = {
 			...MORNING_SHIFT_RULE,
 			ruleId: "0b6c6a52-7d1e-4f43-9d0f-0a8b0c1f2e02",
 			name: "Evening",
+			lengthMinutes: 450,
 		},
 	],
 };
@@ -155,6 +166,7 @@ export const DAILY_HOURS_COMPARISON: AdvisoryComparison = {
 	bound: "AT_MOST",
 	affected: 1,
 	sourceUrl: MOM_HOURS,
+	sourceLabel: "Employment Act s 38(8)",
 	subjectKey: "COMPARISON:MOST_WORK_HOURS_A_DAY",
 	decision: null,
 	rules: [WORK_POLICY_RULE],
@@ -170,6 +182,7 @@ export const OVERTIME_COMPARISON: AdvisoryComparison = {
 	bound: "AT_MOST",
 	affected: 0,
 	sourceUrl: MOM_HOURS,
+	sourceLabel: "Employment Act s 38(5)",
 	subjectKey: "COMPARISON:MOST_OVERTIME_HOURS_A_MONTH",
 	decision: null,
 	rules: [OVERTIME_RULE],
@@ -185,6 +198,7 @@ export const REST_DAYS_COMPARISON: AdvisoryComparison = {
 	bound: "AT_LEAST",
 	affected: 0,
 	sourceUrl: MOM_HOURS,
+	sourceLabel: "MOM: hours of work",
 	subjectKey: "COMPARISON:REST_DAYS_A_WEEK",
 	decision: null,
 	rules: [REST_DAY_RULE],
@@ -200,6 +214,7 @@ export const LONGEST_RUN_COMPARISON: AdvisoryComparison = {
 	bound: "AT_MOST",
 	affected: 0,
 	sourceUrl: MOM_HOURS,
+	sourceLabel: null,
 	subjectKey: "COMPARISON:LONGEST_RUN_WITHOUT_A_REST_DAY",
 	decision: null,
 	rules: [],
