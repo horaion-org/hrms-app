@@ -35,6 +35,17 @@ const ONLY_KITCHEN = [
 		departments: [TEST_BRANCHES[0]!.departments[0]!],
 	},
 ];
+const CHOOSE_DEPARTMENT = "Choose a department to set fill order";
+/** The test branches with `constraint:update` held at one department alone. */
+const updateOnlyAt = (departmentId: string): typeof TEST_BRANCHES =>
+	TEST_BRANCHES.map((branch) => ({
+		...branch,
+		departments: branch.departments.map((department) => ({
+			...department,
+			permissions:
+				department.uuid === departmentId ? ["constraint:update"] : [],
+		})),
+	}));
 
 beforeEach(() => {
 	configureApiClient({
@@ -111,19 +122,54 @@ describe("StaffingOrderAction", () => {
 			},
 		],
 		["noUpdateKey", { requested: KITCHEN, permissions: ["constraint:read"] }],
-		["severalDepartmentsAndNoneChosen", {}],
 	])("given_%s_when_rendered_then_offersNoOrder", async (_case, setting) => {
 		show(setting);
 
 		await screen.findByRole("heading", { name: "People on shifts" });
-		expect(screen.queryByRole("button", { name: "Fill first" })).toBeNull();
+		expect(screen.queryByRole("button", { name: "Set fill order" })).toBeNull();
+	});
+
+	it("given_severalDepartmentsAndNoneChosen_when_oneToOrderMayBeUpdated_then_asksToChooseADepartment", async () => {
+		show({ permissions: ["constraint:read"], branches: updateOnlyAt("d-1") });
+
+		expect(await screen.findByText(CHOOSE_DEPARTMENT)).toBeVisible();
+		expect(screen.queryByRole("button", { name: "Set fill order" })).toBeNull();
+	});
+
+	it.each<[string, Parameters<typeof show>[0]]>([
+		["noUpdateKey", { permissions: ["constraint:read"] }],
+		[
+			"theUpdateKeyOnlyWhereThereIsNoOrder",
+			{ permissions: ["constraint:read"], branches: updateOnlyAt("d-2") },
+		],
+		[
+			"noDepartmentWithTwoRules",
+			{ constraints: STAFFING_MUST_FIXTURES.slice(0, 1) },
+		],
+	])(
+		"given_noneChosenAnd_%s_when_rendered_then_showsNoHint",
+		async (_case, setting) => {
+			show(setting);
+
+			await screen.findByRole("heading", { name: "People on shifts" });
+			expect(screen.queryByText(CHOOSE_DEPARTMENT)).toBeNull();
+		}
+	);
+
+	it("given_oneDepartmentChosen_when_rendered_then_offersItsOrderAndNoHint", async () => {
+		show({ requested: KITCHEN });
+
+		expect(
+			await screen.findByRole("button", { name: "Set fill order" })
+		).toBeVisible();
+		expect(screen.queryByText(CHOOSE_DEPARTMENT)).toBeNull();
 	});
 
 	it("given_theOnlyDepartmentInReach_when_noneIsChosen_then_offersItsOrder", async () => {
 		show({ branches: ONLY_KITCHEN });
 
 		expect(
-			await screen.findByRole("button", { name: "Fill first" })
+			await screen.findByRole("button", { name: "Set fill order" })
 		).toBeVisible();
 	});
 
@@ -134,7 +180,9 @@ describe("StaffingOrderAction", () => {
 		});
 		show({ requested: KITCHEN });
 
-		await user.click(await screen.findByRole("button", { name: "Fill first" }));
+		await user.click(
+			await screen.findByRole("button", { name: "Set fill order" })
+		);
 		await user.click(
 			screen.getByRole("button", { name: "Move Weekday cover up" })
 		);
@@ -153,7 +201,9 @@ describe("StaffingOrderAction", () => {
 		stubApi({ [STAFFING_ORDER]: problemReply(400, "INVALID_STAFFING_ORDER") });
 		show({ requested: KITCHEN });
 
-		await user.click(await screen.findByRole("button", { name: "Fill first" }));
+		await user.click(
+			await screen.findByRole("button", { name: "Set fill order" })
+		);
 		await user.click(screen.getByRole("button", { name: "Save" }));
 
 		expect(

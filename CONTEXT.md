@@ -115,7 +115,7 @@ Something a Department's schedules can be held to, such as "Staff on Front desk 
 _Avoid_: Rule, scheduling rule, condition, priority
 
 **Staffing order**:
-The order in which a Department's staffing constraints asked as a Must are filled when there are too few people, first filled first. The one below is still met as far as possible and its shortfall still shows as a gap. The Department has none until it saves one; the UI offers it as "Fill first".
+The order in which a Department's staffing constraints asked as a Must are filled when there are too few people, first filled first. The one below is still met as far as possible and its shortfall still shows as a gap. The Department has none until it saves one; the UI offers it as "Set fill order".
 _Avoid_: Rank, priority, weight
 
 **Redo part**:

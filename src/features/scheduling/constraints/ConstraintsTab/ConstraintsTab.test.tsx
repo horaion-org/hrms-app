@@ -911,16 +911,18 @@ describe("ConstraintsTab: staffing order", () => {
 			requested: KITCHEN_ONLY,
 		});
 
-		const fillFirst = await screen.findByRole("button", { name: "Fill first" });
+		const setFillOrder = await screen.findByRole("button", {
+			name: "Set fill order",
+		});
 		expect(
 			screen.getByRole("region", { name: "People on shifts · 3" })
-		).toContainElement(fillFirst);
+		).toContainElement(setFillOrder);
 		expect(staffingRows()).toEqual([
 			"- Closing cover",
 			"- Opening cover",
 			"- Weekday cover",
 		]);
-		await user.click(fillFirst);
+		await user.click(setFillOrder);
 		await user.click(
 			screen.getByRole("button", { name: "Move Weekday cover up" })
 		);

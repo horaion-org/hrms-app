@@ -8,6 +8,7 @@ import type {
 } from "@/features/scheduling/constraints/api";
 import { staffingOrderRefusal } from "@/features/scheduling/constraints/constraintRefusal";
 import {
+	departmentsToOrder,
 	orderingDepartmentOf,
 	staffingOrderOf,
 } from "@/features/scheduling/constraints/staffingOrder";
@@ -27,10 +28,11 @@ export type StaffingOrderActionProps = {
 };
 
 /**
- * The link that opens a department's staffing order, and saving it. Nothing
- * shows without one department to order, `constraint:update` there, or two
- * rules to put in order. A refused save keeps the dialog open over the
- * reloaded list.
+ * The link that opens a department's staffing order, and saving it. While
+ * several departments are in view, a line asks to choose one instead, if one
+ * the person may update has two rules to put in order. Nothing shows without
+ * `constraint:update` at the department or two rules there. A refused save
+ * keeps the dialog open over the reloaded list.
  */
 export const StaffingOrderAction = ({
 	companyId,
@@ -43,11 +45,15 @@ export const StaffingOrderAction = ({
 	const { saveStaffingOrder } = useConstraintActions(companyId);
 	const [open, setOpen] = useState(false);
 	const department = orderingDepartmentOf(units);
-	if (
-		!department ||
-		!access.can("constraint:update", departmentScope(department.departmentId))
-	)
-		return null;
+	const canUpdateAt = (departmentId: string): boolean =>
+		access.can("constraint:update", departmentScope(departmentId));
+	if (!department)
+		return departmentsToOrder(constraints, types).some(canUpdateAt) ? (
+			<p className="text-xs text-neutral-700">
+				{t("scheduling.constraints.staffingOrder.chooseDepartment")}
+			</p>
+		) : null;
+	if (!canUpdateAt(department.departmentId)) return null;
 	const rules = staffingOrderOf(constraints, types, department.departmentId);
 	if (rules.length < 2) return null;
 
