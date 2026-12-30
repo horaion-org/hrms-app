@@ -4219,6 +4219,7 @@
 			},
 			"staffingOrder": {
 				"title": "Definir orden de cobertura",
+				"chooseDepartment": "Elige un departamento para definir el orden de cobertura",
 				"notSet": "Aún no hay un orden.",
 				"place": "Orden de cobertura",
 				"moveUp": "Subir {{name}}",
