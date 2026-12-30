@@ -4416,6 +4416,18 @@
 					"DEFAULT": "Ticked by default",
 					"SYSTEM": "Required by law"
 				}
+			},
+			"staffingOrder": {
+				"title": "Fill first",
+				"notSet": "No order set yet.",
+				"place": "Fill order",
+				"moveUp": "Move {{name}} up",
+				"moveDown": "Move {{name}} down",
+				"moved": "{{name}} moved to place {{position}}.",
+				"saved": "Order saved",
+				"stale": "The list changed. Check it and save again.",
+				"forbidden": "You no longer have permission to change this order.",
+				"failed": "We couldn’t save the order. Try again."
 			}
 		},
 		"forecast": {

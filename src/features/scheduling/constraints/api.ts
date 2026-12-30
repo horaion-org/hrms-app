@@ -9,6 +9,7 @@ import {
 	constraintOptionsPath,
 	constraintsPath,
 	SCHEDULING_QUERY_ROOT,
+	staffingOrderPath,
 } from "@/features/scheduling/paths";
 import { administrativeMeta } from "@/features/workspace/queryAccess";
 import { retry } from "@/features/workspace/retry";
@@ -294,6 +295,8 @@ export const departmentConstraintSchema = z.object({
 	replacementStatus: replacementStatusSchema,
 	/** Whether it asks for one or more people on its shifts, so a schedule using it rosters someone (ADR-0071). */
 	requiresPeople: z.boolean().catch(false),
+	/** Its rank in the Department's staffing order, lowest filled first; null when not ranked. */
+	staffingRank: z.number().int().nullable().catch(null),
 });
 
 /** One of a Department's live constraints, as the constraint routes answer it. */
@@ -366,6 +369,17 @@ export const fetchConstraints = (
 ): Promise<Array<DepartmentConstraint>> =>
 	apiRequest(constraintsPath(companyId, unit), departmentConstraintsSchema, {
 		signal,
+	});
+
+/** Saves a Department's staffing order: every staffing Must, first filled first; answers them in it. */
+export const saveStaffingOrder = (
+	companyId: string,
+	unit: DepartmentPath,
+	constraintIds: Array<string>
+): Promise<Array<DepartmentConstraint>> =>
+	apiRequest(staffingOrderPath(companyId, unit), departmentConstraintsSchema, {
+		method: "PUT",
+		body: { constraintIds },
 	});
 
 /** The key a Department's live constraints are cached under. */
@@ -507,6 +521,8 @@ const constraintTypeOptionSchema = z.object({
 	addedBySystem: z.boolean().catch(false),
 	/** Whether it covers full-timers only; otherwise it covers everyone. */
 	fullTimersOnly: z.boolean().catch(false),
+	/** Whether a Must of the type takes a place in the Department's staffing order. */
+	staffingRanked: z.boolean().catch(false),
 });
 
 /** A constraint type and the fields it takes. */

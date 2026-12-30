@@ -92,7 +92,6 @@ const ALLOWED_DEEP_IMPORTS = [
 	"@/features/scheduling/createSchedule/ScheduleSetupStep/chosenDepartment",
 	"@/features/scheduling/constraints/ConstraintDialog/typeGroups",
 	"@/features/scheduling/coverOffers/CoverOfferActions/CoverOfferSent",
-	"@/features/settings/LeaveTypesSettings/useMovedArrowFocus",
 ];
 
 /** A `src/…` path as the `@/…` alias names it. */

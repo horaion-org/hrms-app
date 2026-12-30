@@ -25,6 +25,7 @@ import {
 	CONSTRAINT_FIXTURES,
 	CONSTRAINT_OPTIONS_RESPONSE,
 	DAYS_LIMIT_FIXTURE,
+	STAFFING_MUST_FIXTURES,
 } from "@/features/scheduling/constraints/fixtures";
 import { scheduleFixture } from "@/features/scheduling/schedules/fixtures";
 import { SCHEDULING_UNIT_RULES } from "@/features/scheduling/schedules/schedulesUnitRules";
@@ -845,6 +846,97 @@ describe("ConstraintsTab", () => {
 				(call) => call.path.includes("d-3") || call.search.includes("d-3")
 			)
 		).toEqual([]);
+	});
+});
+
+describe("ConstraintsTab: staffing order", () => {
+	const [closing, opening, weekday] = STAFFING_MUST_FIXTURES;
+	/** Weekday cover first, then Closing and Opening cover, as the API answers them: by name. */
+	const RANKED = [
+		{ ...closing!, staffingRank: 2 },
+		{ ...opening!, staffingRank: 3 },
+		{ ...weekday!, staffingRank: 1 },
+	];
+	const OPTIONS = {
+		[`GET ${KITCHEN}/constraint-options`]: ok(CONSTRAINT_OPTIONS_RESPONSE),
+	};
+	/** The staffing section's rows, each as its place and name. */
+	const staffingRows = (): Array<string> =>
+		screen
+			.getAllByRole("listitem", { name: / cover$/ })
+			.map(
+				(item) =>
+					`${within(item).queryByTitle("Fill order")?.textContent ?? "-"} ${
+						within(item).getByText(/ cover$/).textContent
+					}`
+			);
+
+	it("given_aSavedOrder_when_listed_then_rowsFollowItWithTheirPlaces", async () => {
+		stubApi({ [`GET ${KITCHEN}/constraints`]: ok(RANKED), ...OPTIONS });
+		show({ permissions: ["constraint:read"], requested: KITCHEN_ONLY });
+
+		await screen.findByRole("listitem", { name: "Weekday cover" });
+		expect(staffingRows()).toEqual([
+			"1 Weekday cover",
+			"2 Closing cover",
+			"3 Opening cover",
+		]);
+	});
+
+	it("given_aSearchHidingTheFirst_when_listed_then_theNextKeepsItsPlace", async () => {
+		const user = userEvent.setup();
+		stubApi({ [`GET ${KITCHEN}/constraints`]: ok(RANKED), ...OPTIONS });
+		show({ permissions: ["constraint:read"], requested: KITCHEN_ONLY });
+
+		await screen.findByRole("listitem", { name: "Weekday cover" });
+		await user.type(
+			screen.getByRole("searchbox", { name: "Search constraints" }),
+			"Closing"
+		);
+
+		await waitFor(() => {
+			expect(staffingRows()).toEqual(["2 Closing cover"]);
+		});
+	});
+
+	it("given_noOrderYet_when_oneIsSaved_then_theStaffingSectionShowsIt", async () => {
+		const user = userEvent.setup();
+		stubApi({
+			[`GET ${KITCHEN}/constraints`]: [ok(STAFFING_MUST_FIXTURES), ok(RANKED)],
+			[`PUT ${KITCHEN}/constraints/staffing-order`]: ok([]),
+			...OPTIONS,
+		});
+		show({
+			permissions: ["constraint:read", "constraint:update"],
+			requested: KITCHEN_ONLY,
+		});
+
+		const fillFirst = await screen.findByRole("button", { name: "Fill first" });
+		expect(
+			screen.getByRole("region", { name: "People on shifts · 3" })
+		).toContainElement(fillFirst);
+		expect(staffingRows()).toEqual([
+			"- Closing cover",
+			"- Opening cover",
+			"- Weekday cover",
+		]);
+		await user.click(fillFirst);
+		await user.click(
+			screen.getByRole("button", { name: "Move Weekday cover up" })
+		);
+		await user.click(
+			screen.getByRole("button", { name: "Move Weekday cover up" })
+		);
+		await user.click(screen.getByRole("button", { name: "Save" }));
+
+		await waitFor(() => {
+			expect(screen.queryByRole("dialog")).toBeNull();
+		});
+		expect(staffingRows()).toEqual([
+			"1 Weekday cover",
+			"2 Closing cover",
+			"3 Opening cover",
+		]);
 	});
 });
 

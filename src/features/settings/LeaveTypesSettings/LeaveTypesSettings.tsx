@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ApiProblemError } from "@/common/problem";
 import { mapRefusal } from "@/common/refusal";
 import type { FunctionComponent } from "@/common/types";
+import { useMovedArrowFocus } from "@/common/useMovedArrowFocus";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { DataTable } from "@/components/ui/DataTable";
@@ -26,7 +27,6 @@ import {
 	leaveTypeColumns,
 	type LeaveTypeTableColumns,
 } from "@/features/settings/LeaveTypesSettings/leaveTypeColumns";
-import { useMovedArrowFocus } from "@/features/settings/LeaveTypesSettings/useMovedArrowFocus";
 import { workspaceQuery } from "@/features/workspace/api";
 import { retry } from "@/features/workspace/retry";
 import { COMPANY_SCOPE } from "@/features/workspace/scopes";

@@ -140,8 +140,12 @@ const optionalNumber = (
 	max: number
 ): ConstraintFieldSpec => ({ ...number(field, min, max), minCount: 0 });
 
-/** Neither added by the system nor limited to full-timers, as every type but the day-type rules. */
-const ORDINARY = { addedBySystem: false, fullTimersOnly: false } as const;
+/** Not added by the system, limited to full-timers or ranked, as most types. */
+const ORDINARY = {
+	addedBySystem: false,
+	fullTimersOnly: false,
+	staffingRanked: false,
+} as const;
 
 /** Every constraint type as `constraint-options` answers it, declared as the API's `ConstraintType` does. */
 export const CONSTRAINT_TYPE_OPTIONS: Array<ConstraintTypeOption> = [
@@ -153,6 +157,7 @@ export const CONSTRAINT_TYPE_OPTIONS: Array<ConstraintTypeOption> = [
 		onePerDepartment: false,
 		levels: [...DEPARTMENT_ONLY],
 		...ORDINARY,
+		staffingRanked: true,
 		fields: [
 			choice("COMPARISON", "COMPARISON"),
 			number("HEADCOUNT", 0, 999),
@@ -168,6 +173,7 @@ export const CONSTRAINT_TYPE_OPTIONS: Array<ConstraintTypeOption> = [
 		onePerDepartment: false,
 		levels: [...DEPARTMENT_ONLY],
 		...ORDINARY,
+		staffingRanked: true,
 		fields: [
 			number("HEADCOUNT", 0, 999),
 			number("STAND_INS_PER_PERSON", 1, 10),
@@ -240,6 +246,7 @@ export const CONSTRAINT_TYPE_OPTIONS: Array<ConstraintTypeOption> = [
 		],
 		addedBySystem: false,
 		fullTimersOnly: true,
+		staffingRanked: false,
 	},
 	{
 		type: "DAY_TYPE_DAYS_PER_WEEK",
@@ -258,6 +265,7 @@ export const CONSTRAINT_TYPE_OPTIONS: Array<ConstraintTypeOption> = [
 		],
 		addedBySystem: true,
 		fullTimersOnly: true,
+		staffingRanked: false,
 	},
 	{
 		type: "MAX_WORK_HOURS_PER_DAY",
@@ -269,6 +277,7 @@ export const CONSTRAINT_TYPE_OPTIONS: Array<ConstraintTypeOption> = [
 		fields: [number("WORK_HOURS_A_DAY", 1, 24)],
 		addedBySystem: true,
 		fullTimersOnly: false,
+		staffingRanked: false,
 	},
 	{
 		type: "MAX_OVERTIME_HOURS_PER_MONTH",
@@ -280,6 +289,7 @@ export const CONSTRAINT_TYPE_OPTIONS: Array<ConstraintTypeOption> = [
 		fields: [number("OVERTIME_HOURS_A_MONTH", 0, 744)],
 		addedBySystem: true,
 		fullTimersOnly: false,
+		staffingRanked: false,
 	},
 	{
 		type: "MAX_CALL_BACKS_PER_PERSON",
@@ -424,6 +434,7 @@ export const constraintFixture = (
 	overriddenByConstraintId: null,
 	replacementStatus: null,
 	requiresPeople: false,
+	staffingRank: null,
 	...overrides,
 });
 
@@ -665,6 +676,44 @@ export const CONSTRAINT_FIXTURES: Array<DepartmentConstraint> = [
 		requirement: "SHOULD",
 		status: "INACTIVE",
 		values: [plain("WEEKDAY", "FRI"), plain("WEEKDAY", "SAT")],
+	}),
+];
+
+/** Front Office's staffing Musts by name, none ranked yet; Closing cover is inactive. */
+export const STAFFING_MUST_FIXTURES: Array<DepartmentConstraint> = [
+	constraintFixture({
+		constraintId: "closing-cover",
+		name: "Closing cover",
+		type: "SHIFT_STAFFING",
+		status: "INACTIVE",
+		values: [
+			plain("COMPARISON", "AT_LEAST"),
+			plain("HEADCOUNT", "1"),
+			named("JOB_TITLE", "supervisor", "Supervisor"),
+			named("SHIFT", "closing-crew", "Closing Crew"),
+		],
+	}),
+	constraintFixture({
+		constraintId: "opening-cover",
+		name: "Opening cover",
+		type: "SHIFT_STAFFING",
+		values: [
+			plain("COMPARISON", "AT_LEAST"),
+			plain("HEADCOUNT", "1"),
+			named("JOB_TITLE", "front-desk-lead", "Front Desk Lead"),
+			named("SHIFT", "front-desk-am", "Front Desk AM"),
+		],
+	}),
+	constraintFixture({
+		constraintId: "weekday-cover",
+		name: "Weekday cover",
+		type: "SHIFT_STAFFING",
+		values: [
+			plain("COMPARISON", "AT_LEAST"),
+			plain("HEADCOUNT", "8"),
+			named("JOB_TITLE", "front-desk-staff", "Front Desk Staff"),
+			named("SHIFT", "front-desk-am", "Front Desk AM"),
+		],
 	}),
 ];
 

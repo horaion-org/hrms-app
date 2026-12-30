@@ -95,6 +95,32 @@ describe("ConstraintRow", () => {
 		expect(screen.queryByRole("button", { name: /^Edit/ })).toBeNull();
 	});
 
+	it("given_aRankedConstraint_when_rendered_then_showsItsPlaceNamed", () => {
+		renderRow(
+			<ConstraintRow
+				constraint={own}
+				fillPlace={2}
+				needsAttention={false}
+				types={CONSTRAINT_TYPE_OPTIONS}
+			/>
+		);
+
+		expect(screen.getByText("Fill order")).toBeInTheDocument();
+		expect(screen.getByTitle("Fill order")).toHaveTextContent("2");
+	});
+
+	it("given_anUnrankedConstraint_when_rendered_then_showsNoPlace", () => {
+		renderRow(
+			<ConstraintRow
+				constraint={own}
+				needsAttention={false}
+				types={CONSTRAINT_TYPE_OPTIONS}
+			/>
+		);
+
+		expect(screen.queryByText("Fill order")).toBeNull();
+	});
+
 	it("given_aSwitchedOffConstraint_when_rendered_then_saysInactive", () => {
 		renderRow(
 			<ConstraintRow

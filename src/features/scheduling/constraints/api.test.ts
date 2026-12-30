@@ -11,6 +11,7 @@ import {
 	fetchCompanyConstraints,
 	fetchConstraintOptions,
 	fetchConstraints,
+	saveStaffingOrder,
 	updateConstraint,
 	type ConstraintBody,
 } from "@/features/scheduling/constraints/api";
@@ -18,6 +19,7 @@ import { isRetiredConstraintType } from "@/features/scheduling/constraints/const
 import {
 	constraintRefusal,
 	deleteConstraintRefusal,
+	staffingOrderRefusal,
 } from "@/features/scheduling/constraints/constraintRefusal";
 import {
 	COMPANY_CONSTRAINT_FIXTURES,
@@ -138,6 +140,26 @@ describe("constraints client", () => {
 		expect(calls[0]?.body).toEqual(BODY);
 	});
 
+	it("saves the department's staffing order and answers the constraints in it", async () => {
+		const ranked = [
+			{ ...LIVE, constraintId: "opening-cover", staffingRank: 1 },
+			{ ...LIVE, staffingRank: 2 },
+		];
+		const calls = stubApi({
+			[`PUT ${CONSTRAINTS}/staffing-order`]: {
+				status: 200,
+				body: envelope(ranked),
+			},
+		});
+
+		await expect(
+			saveStaffingOrder("c-1", UNIT, ["opening-cover", "morning-cover"])
+		).resolves.toEqual(ranked);
+		expect(calls[0]?.body).toEqual({
+			constraintIds: ["opening-cover", "morning-cover"],
+		});
+	});
+
 	it("reads every type's fields with the department's shifts and job titles from its constraint options", async () => {
 		const calls = stubApi({
 			[`GET ${DEPARTMENT}/constraint-options`]: {
@@ -177,6 +199,7 @@ describe("constraints client", () => {
 			],
 			addedBySystem: false,
 			fullTimersOnly: false,
+			staffingRanked: false,
 		});
 		expect(calls.map((call) => call.path)).toEqual([
 			`${DEPARTMENT}/constraint-options`,
@@ -430,6 +453,7 @@ describe("constraints client", () => {
 		expect(options.types[0]).toMatchObject({
 			addedBySystem: false,
 			fullTimersOnly: false,
+			staffingRanked: false,
 		});
 		expect(options.types[0]?.fields[0]?.comparisons).toBeNull();
 	});
@@ -714,6 +738,22 @@ describe("constraints client", () => {
 		expect(older?.requiresPeople).toBe(false);
 	});
 
+	it("reads a constraint's staffing rank, and none from an API that predates it", async () => {
+		const { staffingRank, ...predating } = CONSTRAINT_FIXTURES[2]!;
+		stubApi({
+			[`GET ${CONSTRAINTS}`]: {
+				status: 200,
+				body: envelope([{ ...predating, staffingRank: 2 }, predating]),
+			},
+		});
+
+		const [ranked, older] = await fetchConstraints("c-1", UNIT);
+
+		expect(staffingRank).toBeNull();
+		expect(ranked?.staffingRank).toBe(2);
+		expect(older?.staffingRank).toBeNull();
+	});
+
 	it("asks for nothing without the read, and keys the company's constraints per branch", () => {
 		expect(typeof companyConstraintsQuery("c-1", "b-1").queryFn).toBe(
 			"function"
@@ -849,6 +889,21 @@ describe("constraint refusals", () => {
 		);
 		expect(deleteConstraintRefusal(new Error("offline"), t)).toBe(
 			"We couldn’t delete the constraint. Try again."
+		);
+	});
+
+	it("explains a refused staffing order as one message", () => {
+		expect(
+			staffingOrderRefusal(problem(400, "INVALID_STAFFING_ORDER"), t)
+		).toBe("The list changed. Check it and save again.");
+		expect(staffingOrderRefusal(problem(404, "DEPARTMENT_NOT_FOUND"), t)).toBe(
+			"This department is no longer available."
+		);
+		expect(staffingOrderRefusal(problem(403, "ACCESS_DENIED"), t)).toBe(
+			"You no longer have permission to change this order."
+		);
+		expect(staffingOrderRefusal(new Error("offline"), t)).toBe(
+			"We couldn’t save the order. Try again."
 		);
 	});
 });

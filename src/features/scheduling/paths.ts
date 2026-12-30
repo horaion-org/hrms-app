@@ -27,6 +27,12 @@ export const constraintsPath = (
 	unit: DepartmentPath
 ): string => `${departmentPath(companyId, unit)}/constraints`;
 
+/** The order a department's staffing constraints asked as a Must are filled in. */
+export const staffingOrderPath = (
+	companyId: string,
+	unit: DepartmentPath
+): string => `${constraintsPath(companyId, unit)}/staffing-order`;
+
 /** The live constraints of every department in reach across the company, with the company's own first. */
 export const companyConstraintsPath = (companyId: string): string =>
 	`${companyPath(companyId)}/constraints`;

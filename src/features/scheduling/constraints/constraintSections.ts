@@ -2,11 +2,12 @@ import type {
 	ConstraintCategory,
 	DepartmentConstraint,
 } from "@/features/scheduling/constraints/api";
+import { byStaffingRank } from "@/features/scheduling/constraints/staffingOrder";
 
 /** What the sections read of a constraint. */
 export type SectionedConstraint = Pick<
 	DepartmentConstraint,
-	"category" | "level" | "requirement" | "name"
+	"category" | "level" | "requirement" | "name" | "staffingRank"
 >;
 
 /** One purpose's section: its category and its constraints, what needs fixing first. */
@@ -29,10 +30,10 @@ const NO_FIRMNESS = 2;
 /**
  * Lays constraints out by what they are for: one section per category the API
  * offers, in its order, even with none yet (then any other, as first met), each
- * with what needs attention first, then Must, If possible and by name. The
- * company's own constraints stand apart, as given, unless the list is the
- * work policy itself (`keepCompanyApart` false); `needingAttention` names every
- * one that needs fixing, in section order.
+ * with what needs attention first, then Must, If possible, by staffing rank and
+ * by name. The company's own constraints stand apart, as given, unless the list
+ * is the work policy itself (`keepCompanyApart` false); `needingAttention` names
+ * every one that needs fixing, in section order.
  */
 export const constraintSectionsOf = <Row extends SectionedConstraint>(
 	rows: ReadonlyArray<Row>,
@@ -47,19 +48,17 @@ export const constraintSectionsOf = <Row extends SectionedConstraint>(
 	const categories = [
 		...new Set([...categoryOrder, ...own.map((row) => row.category)]),
 	];
-	const rank = (row: Row): [number, number] => [
+	const attentionAndFirmness = (row: Row): [number, number] => [
 		needsFixing(row) ? 0 : 1,
 		row.requirement === null
 			? NO_FIRMNESS
 			: (FIRMNESS_ORDER[row.requirement] ?? NO_FIRMNESS),
 	];
 	const inOrder = (a: Row, b: Row): number => {
-		const [attentionA, firmnessA] = rank(a);
-		const [attentionB, firmnessB] = rank(b);
+		const [attentionA, firmnessA] = attentionAndFirmness(a);
+		const [attentionB, firmnessB] = attentionAndFirmness(b);
 		return (
-			attentionA - attentionB ||
-			firmnessA - firmnessB ||
-			a.name.localeCompare(b.name)
+			attentionA - attentionB || firmnessA - firmnessB || byStaffingRank(a, b)
 		);
 	};
 	const sections = categories.map((category) => ({

@@ -22,6 +22,8 @@ export type ConstraintRowProps = {
 	needsAttention: boolean;
 	/** Why it can never be met, where the staffing read says so. */
 	capacity?: CapacityProblem;
+	/** Its place in the department's staffing order, from 1; none when it is not ranked. */
+	fillPlace?: number;
 	/** No Department is chosen, so the row names its own. */
 	showDepartment?: boolean;
 	/** Where the attention banner's link brings the row into view. */
@@ -33,8 +35,8 @@ export type ConstraintRowProps = {
 };
 
 /**
- * One constraint in a ConstraintSection: what needs attention or is switched
- * off as tags, then the sentence it reads as (its Must or If possible tag,
+ * One constraint in a ConstraintSection: its place in the staffing order, what
+ * needs attention or is switched off as tags, then the sentence it reads as (its Must or If possible tag,
  * who it applies to and any value that no longer fits), then its name and
  * where it comes from, and its actions. A row that needs attention offers Fix.
  */
@@ -43,6 +45,7 @@ export const ConstraintRow = ({
 	types,
 	needsAttention,
 	capacity,
+	fillPlace,
 	showDepartment = false,
 	id,
 	onEdit,
@@ -75,8 +78,18 @@ export const ConstraintRow = ({
 			}
 		>
 			<div className="min-w-0 flex-1">
-				{(needsAttention || inactive) && (
+				{(fillPlace !== undefined || needsAttention || inactive) && (
 					<p className="mb-2 flex flex-wrap gap-1">
+						{fillPlace !== undefined && (
+							<>
+								<span className="sr-only">
+									{t(`${key}.staffingOrder.place`)}
+								</span>
+								<Badge compact title={t(`${key}.staffingOrder.place`)}>
+									{String(fillPlace)}
+								</Badge>
+							</>
+						)}
 						{needsAttention && (
 							<Badge compact className="uppercase" tone="error">
 								{t(`${key}.problems.needsAttention`)}
