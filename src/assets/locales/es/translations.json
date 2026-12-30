@@ -7082,7 +7082,7 @@
 			"fixShifts_other": "Corregir {{count}} turnos",
 			"fixRules_one": "Corregir {{count}} regla",
 			"fixRules_other": "Corregir {{count}} reglas",
-			"openMatch": "{{name}}: {{figure}}, coincide con la ley. Abrir la regla.",
+			"openMatch": "{{name}}: {{figure}}, coincide con la ley: {{law}}. Abrir la regla.",
 			"openNotSet": "{{name}}: sin definir. Ley: {{law}}. Abrir Política de trabajo."
 		},
 		"comingUp": {

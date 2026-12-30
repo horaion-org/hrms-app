@@ -388,7 +388,7 @@ const WORK_POLICY_LINK = {
 
 /**
  * What a comparison's action opens, and its words. `fix` is the button on a
- * rule that differs; `line` makes a compact line (a match, or a rule not
+ * rule that differs; `line` makes the line (of a match, or a rule not
  * set) the link, `label` being its accessible name.
  */
 export type ComparisonAction = {
@@ -412,7 +412,8 @@ const fixLabelOf = (
 /**
  * A comparison's action: when it differs, the first differing rule's link
  * to fix it; when it matches, its first rule's link, named for the whole
- * line ("Overtime a month: 72 hours, matches the law. Open the rule.");
+ * line ("Overtime a month: 72 hours, matches the law: At most 72 hours. Open
+ * the rule.");
  * when the company has no such rule, the work policy, where one is added,
  * named the same way. None when the rule has no link (it no longer exists,
  * or its department is missing).
@@ -443,6 +444,7 @@ export const comparisonActionOf = (
 		label: t("advisories.comparisons.openMatch", {
 			name: comparisonNameOf(comparison, t),
 			figure: comparisonYoursOf(comparison, t),
+			law: comparisonLawOf(comparison, t),
 		}),
 		kind: "line",
 	};

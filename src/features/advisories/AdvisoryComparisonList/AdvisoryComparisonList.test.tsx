@@ -73,20 +73,23 @@ describe("AdvisoryComparisonList", () => {
 		expect(within(row).getByRole("link", { name: "Fix" })).toBeVisible();
 	});
 
-	it("shows a match as one line, its figure and the Matches mark, that opens the rule", async () => {
+	it("shows a match as one line, both figures, that opens the rule, with the Matches mark under it", async () => {
 		await show([OVERTIME_COMPARISON]);
 
 		const line = screen.getByRole("link", {
-			name: "Overtime a month: 72 hours, matches the law. Open the rule.",
+			name: "Overtime a month: 72 hours, matches the law: At most 72 hours. Open the rule.",
 		});
 		expect(line).toHaveAttribute(
 			"href",
 			`/settings?section=scheduling&rule=${OVERTIME_COMPARISON.rules[0]!.ruleId}`
 		);
 		expect(within(line).getByText("72 hours")).toBeVisible();
-		expect(within(line).getByText("Matches")).toBeVisible();
+		expect(within(line).getByText("At most 72 hours")).toBeVisible();
+		expect(within(line).queryByText("Matches")).not.toBeInTheDocument();
+		expect(
+			within(rowOf("Overtime a month")).getByText("Matches")
+		).toBeVisible();
 		expect(screen.queryByText("Work policy")).not.toBeInTheDocument();
-		expect(screen.queryByText("At most 72 hours")).not.toBeInTheDocument();
 	});
 
 	it("shows a match whose rule no longer exists without a link", async () => {

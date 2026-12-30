@@ -44,12 +44,16 @@ const READ_AND_DECIDE = ["advisory:read", "advisory:run"];
  * The word budget (Moses, 2026-12-18, replacing the plan's "fewer than the
  * page before", which a page showing five comparisons cannot meet): with
  * every fold closed, the page's own words for a person with `advisory:run`
- * are at most 90 on `ADVISORIES_FIXTURE` (five comparisons, three changes
- * to come, the folded lines closed, no cards). Own words are everything on
- * screen less the model's words and the company's own names, which the
- * fixture counts; text only screen readers get (`sr-only`) is not on screen.
+ * are at most `OWN_WORD_BUDGET` on `ADVISORIES_FIXTURE` (five comparisons,
+ * three changes to come, the folded lines closed, no cards). Own words are
+ * everything on screen less the model's words and the company's own names,
+ * which the fixture counts; text only screen readers get (`sr-only`) is not
+ * on screen.
+ *
+ * Raised from 90 on 2026-12-30 to show the evidence, by what each part shows:
+ * the law's figure on the two matches, 8.
  */
-const OWN_WORD_BUDGET = 90;
+const OWN_WORD_BUDGET = 98;
 
 let app: OpenedApp | undefined;
 beforeEach(() => {

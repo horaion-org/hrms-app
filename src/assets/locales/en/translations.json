@@ -7082,7 +7082,7 @@
 			"fixShifts_other": "Fix {{count}} shifts",
 			"fixRules_one": "Fix {{count}} rule",
 			"fixRules_other": "Fix {{count}} rules",
-			"openMatch": "{{name}}: {{figure}}, matches the law. Open the rule.",
+			"openMatch": "{{name}}: {{figure}}, matches the law: {{law}}. Open the rule.",
 			"openNotSet": "{{name}}: not set. Law: {{law}}. Open Work policy."
 		},
 		"comingUp": {

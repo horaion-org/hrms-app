@@ -572,7 +572,8 @@ describe("comparisonActionOf", () => {
 			OVERTIME_COMPARISON,
 			{
 				link: workPolicyRuleLink(OVERTIME_COMPARISON.rules[0]!.ruleId),
-				label: "Overtime a month: 72 hours, matches the law. Open the rule.",
+				label:
+					"Overtime a month: 72 hours, matches the law: At most 72 hours. Open the rule.",
 				kind: "line",
 			},
 		],
