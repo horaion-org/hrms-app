@@ -37,7 +37,7 @@ describe("StaffingOrderDialog", () => {
 		render(dialogOf({}));
 
 		expect(
-			screen.getByRole("dialog", { name: "Fill first" })
+			screen.getByRole("dialog", { name: "Set fill order" })
 		).toHaveAccessibleDescription("No order set yet.");
 		expect(listed()).toEqual([
 			"1Closing coverInactive",

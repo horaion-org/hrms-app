@@ -116,14 +116,14 @@ describe("StaffingOrderAction", () => {
 		show(setting);
 
 		await screen.findByRole("heading", { name: "People on shifts" });
-		expect(screen.queryByRole("button", { name: "Fill first" })).toBeNull();
+		expect(screen.queryByRole("button", { name: "Set fill order" })).toBeNull();
 	});
 
 	it("given_theOnlyDepartmentInReach_when_noneIsChosen_then_offersItsOrder", async () => {
 		show({ branches: ONLY_KITCHEN });
 
 		expect(
-			await screen.findByRole("button", { name: "Fill first" })
+			await screen.findByRole("button", { name: "Set fill order" })
 		).toBeVisible();
 	});
 
@@ -134,7 +134,9 @@ describe("StaffingOrderAction", () => {
 		});
 		show({ requested: KITCHEN });
 
-		await user.click(await screen.findByRole("button", { name: "Fill first" }));
+		await user.click(
+			await screen.findByRole("button", { name: "Set fill order" })
+		);
 		await user.click(
 			screen.getByRole("button", { name: "Move Weekday cover up" })
 		);
@@ -153,7 +155,9 @@ describe("StaffingOrderAction", () => {
 		stubApi({ [STAFFING_ORDER]: problemReply(400, "INVALID_STAFFING_ORDER") });
 		show({ requested: KITCHEN });
 
-		await user.click(await screen.findByRole("button", { name: "Fill first" }));
+		await user.click(
+			await screen.findByRole("button", { name: "Set fill order" })
+		);
 		await user.click(screen.getByRole("button", { name: "Save" }));
 
 		expect(
