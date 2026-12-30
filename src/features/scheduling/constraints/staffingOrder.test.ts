@@ -5,6 +5,7 @@ import {
 	constraintFixture,
 } from "@/features/scheduling/constraints/fixtures";
 import {
+	departmentsToOrder,
 	fillPlaceOf,
 	inChosenOrder,
 	movedOnePlace,
@@ -59,6 +60,39 @@ describe("staffingOrderOf", () => {
 				rule("Weekday", { staffingRank: 1 }),
 			])
 		).toEqual(["Weekday", "Closing", "Added"]);
+	});
+});
+
+describe("departmentsToOrder", () => {
+	it("given_severalDepartments_when_asked_then_onlyThoseWithTwoOrMoreInTheirOrder", () => {
+		expect(
+			departmentsToOrder(
+				[
+					rule("Closing"),
+					rule("Opening"),
+					rule("Bar", { departmentId: "d-2" }),
+					rule("Bar if possible", {
+						departmentId: "d-2",
+						requirement: "SHOULD",
+					}),
+					rule("Lobby", { departmentId: "d-3" }),
+					rule("Lobby weekend", { departmentId: "d-3" }),
+				],
+				CONSTRAINT_TYPE_OPTIONS
+			)
+		).toEqual(["d-1", "d-3"]);
+	});
+
+	it("given_onlyCompanyConstraints_when_asked_then_none", () => {
+		expect(
+			departmentsToOrder(
+				[
+					rule("Closing", { departmentId: null }),
+					rule("Opening", { departmentId: null }),
+				],
+				CONSTRAINT_TYPE_OPTIONS
+			)
+		).toEqual([]);
 	});
 });
 

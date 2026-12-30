@@ -41,6 +41,20 @@ export const staffingOrderOf = (
 		.sort(byStaffingRank);
 };
 
+/** The ids of the departments with an order to set: two or more constraints in it. */
+export const departmentsToOrder = (
+	constraints: ReadonlyArray<DepartmentConstraint>,
+	types: ReadonlyArray<ConstraintTypeOption>
+): Array<string> => {
+	const departmentIds = new Set(
+		constraints.flatMap((constraint) => constraint.departmentId ?? [])
+	);
+	return [...departmentIds].filter(
+		(departmentId) =>
+			staffingOrderOf(constraints, types, departmentId).length >= 2
+	);
+};
+
 type PlacedRow = Pick<DepartmentConstraint, "departmentId" | "staffingRank">;
 
 /**
