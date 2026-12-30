@@ -136,6 +136,8 @@ const routes = (
 let app: OpenedApp | undefined;
 beforeEach(() => {
 	vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+	// Only the clock is fixed, so the sample change of 4 Jan 2027 is still ahead.
+	vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-10T09:00:00") });
 });
 afterEach(() => {
 	app?.disconnect();
@@ -143,6 +145,7 @@ afterEach(() => {
 	app = undefined;
 	endSession("expired");
 	resetApiClient();
+	vi.useRealTimers();
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
 	localStorage.clear();
