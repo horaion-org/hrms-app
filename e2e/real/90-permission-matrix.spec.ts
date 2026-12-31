@@ -5,11 +5,14 @@ import { expect, test } from "@playwright/test";
 
 import { ApiClient, expectStatus, rowsOf } from "./support/api";
 import { COMPANY_A_ROLES, readAccounts, type Role, RUN_DIRECTORY } from "./support/environment";
-import { callEveryRoute, failuresOf, type MatrixRow, roleGrants, ROUTES_FILE, variantsFor, withoutDeniedAudit, writeResults } from "./support/matrix-calls";
+import { checkOtherUnitInBody } from "./support/matrix-bodies";
+import { callEveryRoute, failuresOf, type MatrixRow, roleGrants, ROUTES_FILE, unitVariantsFor, variantsFor, withoutDeniedAudit, writeResults } from "./support/matrix-calls";
 import { cleanFixtures, type Fixtures, prepareFixtures } from "./support/matrix-fixtures";
-import { checkLists, type ListCheck } from "./support/matrix-lists";
-import { type Grants, judge, type RouteDefinition } from "./support/permission-matrix";
-import { addDays, readSeed, WEEKS } from "./support/seed-data";
+import { giveWideGrants, removeWideGrants, WIDE_HOLDERS, type WideGrants } from "./support/matrix-grants";
+import { checkLists, foreignMarkers, type ListCheck } from "./support/matrix-lists";
+import { DEPARTMENT_KEYS } from "./support/matrix-units";
+import { type Grants, holdsAtDepartment, judge, type RouteDefinition } from "./support/permission-matrix";
+import { addDays, readSeed, type Seed, WEEKS } from "./support/seed-data";
 import { actual } from "./support/ui";
 
 /**
@@ -212,3 +215,59 @@ test("E2E-PM-004 a department manager edits only the leave headcount limits thei
 		for (const limitId of [companyLimit, operationsLimit, supportLimit]) await admin.delete(`~/leave-headcount-limits/${limitId}`);
 	}
 });
+
+/**
+ * E2E-PM-005 and its lists: the same routes with wide grants. Operations' and Support's managers hold every key the
+ * catalogue allows on a department, on their own only; the worker, who holds no role otherwise, holds every key it
+ * allows on a branch, on North only. Each must stay inside: other units' real records, their own path with another
+ * unit's record, a department under the wrong branch, and another unit's ids in a request body are all refused.
+ */
+test.describe("wide grants", () => {
+	let wide: WideGrants;
+
+	test.beforeAll(async () => {
+		wide = await giveWideGrants(await signIn("admin"), readSeed());
+	});
+
+	test.afterAll(async () => {
+		if (wide) await removeWideGrants(await signIn("admin"), wide);
+	});
+
+	test("E2E-PM-005 department and branch holders of every key stay inside their unit", async () => {
+		const seed = readSeed();
+		const routes = readRoutes().filter((route) => route.path.includes("{companyId}") && typeof route.guard === "object");
+		const callers: Role[] = ["admin", ...WIDE_HOLDERS];
+		const clients = Object.fromEntries(await Promise.all(callers.map(async (role) => [role, await signIn(role)]))) as Record<Role, ApiClient>;
+		const startedAt = new Date().toISOString();
+		const rows = await callEveryRoute({ seed, fixtures, clients, grants: wide.grants, variants: unitVariantsFor, callers: () => callers, foreignMarkers: (role) => markersOutside(role, seed, wide.grants[role]) }, routes);
+		const unaudited = withoutDeniedAudit(rows, clients, startedAt);
+		writeResults("matrix-wide", rows, unaudited, routes);
+		expect.soft(unaudited.map((row) => `${row.role} ${row.method} ${row.url}`), "403s without a DENIED audit row").toEqual([]);
+		expect(failuresOf(rows)).toEqual([]);
+	});
+
+	test("E2E-PM-005 another unit's ids in a request body are refused", async ({}, testInfo) => {
+		const checks = await checkOtherUnitInBody({ seed: readSeed(), fixtures, admin: await signIn("admin"), clients: { manager: await signIn("manager"), manager2: await signIn("manager2"), worker: await signIn("worker") } });
+		writeFileSync(`${RUN_DIRECTORY}/run/matrix-wide-bodies.json`, JSON.stringify(checks, null, 1));
+		actual(testInfo, checks.map((check) => `${check.role} ${check.label} → ${check.status} ${check.code}`).join("; "));
+		expect(checks.filter((check) => check.reachedOtherUnit).map((check) => `${check.role} ${check.label} → ${check.status}`)).toEqual([]);
+	});
+
+	test("E2E-PM-002 with wide grants, lists only return the caller's own unit", async ({}, testInfo) => {
+		// A role names no unit, so its answer has no rows to leak, but its holder count must leave the others out: the
+		// matrix gave its approver role to one member of each department.
+		const role = `~/access-roles/${fixtures.single["accessRoleId"]}`;
+		const holderCounts: Record<string, number> = {};
+		for (const holder of ["admin" as Role, ...WIDE_HOLDERS]) holderCounts[holder] = (await (await signIn(holder)).get(role)).data.holderCount;
+		testInfo.annotations.push({ type: "actual", description: `holders of one role as each caller sees them: ${JSON.stringify(holderCounts)}` });
+		expect.soft(holderCounts).toEqual({ admin: 3, manager: 1, manager2: 1, worker: 1 });
+		reportLists("list-scope-wide", await readListsAs(WIDE_HOLDERS, wide.grants), testInfo);
+	});
+});
+
+/** What a wide holder may never read in any answer: whatever belongs to a department their grants do not reach. */
+function markersOutside(role: Role, seed: Seed, grants: Grants): string[] {
+	if (role === "admin") return [];
+	const own = DEPARTMENT_KEYS.filter((department) => holdsAtDepartment(grants, "department:read", seed.departments[department]));
+	return DEPARTMENT_KEYS.filter((department) => !own.includes(department)).flatMap((department) => foreignMarkers(seed, fixtures, own, department, role));
+}
