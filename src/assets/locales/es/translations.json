@@ -1879,6 +1879,9 @@
 				"leaveDurationUpdated": "Duración de permiso cambiada: {{name}}",
 				"leaveDurationDeleted": "Duración de permiso eliminada: {{name}}",
 				"leaveDurationsReordered": "Duraciones de permiso reordenadas",
+				"leaveHeadcountLimitCreated": "Límite de personas de permiso añadido: {{name}}",
+				"leaveHeadcountLimitUpdated": "Límite de personas de permiso cambiado: {{name}}",
+				"leaveHeadcountLimitDeleted": "Límite de personas de permiso eliminado: {{name}}",
 				"employmentTermsCreated": "Condiciones de empleo añadidas: {{name}}",
 				"employmentTermsUpdated": "Condiciones de empleo actualizadas: {{name}}",
 				"employmentTermsChangedFromDate": "Condiciones de empleo cambiadas desde una fecha: {{name}}",
@@ -1938,6 +1941,9 @@
 				"leaveDurationUpdated": "Duración de permiso cambiada",
 				"leaveDurationDeleted": "Duración de permiso eliminada",
 				"leaveDurationsReordered": "Duraciones de permiso reordenadas",
+				"leaveHeadcountLimitCreated": "Límite de personas de permiso añadido",
+				"leaveHeadcountLimitUpdated": "Límite de personas de permiso cambiado",
+				"leaveHeadcountLimitDeleted": "Límite de personas de permiso eliminado",
 				"employmentTermsCreated": "Condiciones de empleo añadidas",
 				"employmentTermsUpdated": "Condiciones de empleo actualizadas",
 				"employmentTermsChangedFromDate": "Condiciones de empleo cambiadas desde una fecha",
@@ -2004,6 +2010,7 @@
 				"EmploymentTerms": "condiciones de empleo",
 				"LeaveType": "tipo de permiso",
 				"LeaveDuration": "Duración de permiso",
+				"LeaveHeadcountLimit": "Límite de personas de permiso",
 				"ScheduleRosterChange": "cambio de cuadrante"
 			}
 		},

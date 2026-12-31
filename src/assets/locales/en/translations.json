@@ -3077,6 +3077,9 @@
 				"leaveDurationUpdated": "Leave duration changed: {{name}}",
 				"leaveDurationDeleted": "Leave duration removed: {{name}}",
 				"leaveDurationsReordered": "Leave durations reordered",
+				"leaveHeadcountLimitCreated": "Leave headcount limit added: {{name}}",
+				"leaveHeadcountLimitUpdated": "Leave headcount limit changed: {{name}}",
+				"leaveHeadcountLimitDeleted": "Leave headcount limit removed: {{name}}",
 				"employmentTermsCreated": "Employment terms added: {{name}}",
 				"employmentTermsUpdated": "Employment terms updated: {{name}}",
 				"employmentTermsChangedFromDate": "Employment terms changed from a date: {{name}}",
@@ -3136,6 +3139,9 @@
 				"leaveDurationUpdated": "Leave duration changed",
 				"leaveDurationDeleted": "Leave duration removed",
 				"leaveDurationsReordered": "Leave durations reordered",
+				"leaveHeadcountLimitCreated": "Leave headcount limit added",
+				"leaveHeadcountLimitUpdated": "Leave headcount limit changed",
+				"leaveHeadcountLimitDeleted": "Leave headcount limit removed",
 				"employmentTermsCreated": "Employment terms added",
 				"employmentTermsUpdated": "Employment terms updated",
 				"employmentTermsChangedFromDate": "Employment terms changed from a date",
@@ -3202,6 +3208,7 @@
 				"EmploymentTerms": "Employment terms",
 				"LeaveType": "Leave type",
 				"LeaveDuration": "Leave duration",
+				"LeaveHeadcountLimit": "Leave headcount limit",
 				"ScheduleRosterChange": "Roster change"
 			}
 		},
