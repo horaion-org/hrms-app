@@ -28,12 +28,15 @@ export const WEEKS = {
 	leaveFlow: "2027-04-05",
 } as const;
 
+/** Operations and Support are in the Central branch, Logistics is alone in the North branch. */
+export type DepartmentKey = "operations" | "support" | "logistics";
+
 export type SeedMember = {
 	key: string;
 	name: string;
 	email: string;
 	membershipId: string;
-	department: "operations" | "support";
+	department: DepartmentKey;
 	jobTitle: string;
 	role?: Role;
 };
@@ -43,10 +46,12 @@ export type Seed = {
 	runTag: string;
 	companyId: string;
 	branchId: string;
-	departments: Record<"operations" | "support", string>;
-	jobTitles: Record<"officer" | "supervisor" | "agent", string>;
-	shifts: Record<"morning" | "evening" | "night" | "day", string>;
-	constraints: Record<"morning" | "evening" | "night" | "day", string>;
+	/** The second branch, so a branch holder has another branch to stay out of. */
+	northBranchId: string;
+	departments: Record<DepartmentKey, string>;
+	jobTitles: Record<"officer" | "supervisor" | "agent" | "driver", string>;
+	shifts: Record<"morning" | "evening" | "night" | "day" | "delivery", string>;
+	constraints: Record<"morning" | "evening" | "night" | "day" | "delivery", string>;
 	policyConstraintId: string;
 	accessRoles: Record<RoleWithGrant, string>;
 	members: SeedMember[];
