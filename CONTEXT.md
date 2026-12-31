@@ -144,6 +144,10 @@ _Avoid_: Half day, partial day, AM leave, PM leave
 A named part of a day a Company offers for leave, with its start and end time; it counts as the hours between them. Admins choose where it applies. A person may instead give their own times (Custom). Only a Leave request for a single day, of a Leave type that can be taken in part days, can use one.
 _Avoid_: Day portion, preset, leave code
 
+**Leave headcount limit**:
+The most people who may have approved leave on the same day, for the whole Company, chosen Branches, chosen Departments or chosen job titles, every day or between two dates, and counting every Leave type or chosen ones. A day that has reached it is full: each limit says whether a person can still apply for a full day. Approving over it needs a comment.
+_Avoid_: Leave limit, leave quota, leave cap
+
 **Leave type**:
 A kind of leave a Company offers and a Leave request is for. Every Company starts with the same default set (Annual, Sick, Hospitalisation, Childcare, Maternity, Paternity, Shared parental, Marriage, Compassionate, Off in lieu, Unpaid and Other); its admins add, rename, reorder, deactivate and reactivate them under Settings › Leave, and never delete one. Each has a Grant kind, may ask for a reason when someone applies, and says whether it can be taken in part days. It applies to the whole Company, chosen Branches or chosen Departments, and a person is offered the types that apply to their home Department. The app names a Leave type as the Company does, never in its own words.
 _Avoid_: Request type, leave code, absence type

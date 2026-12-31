@@ -24,6 +24,13 @@ is sampled or kept in page state beyond the timeline's window.
   `leaveLength.ts` counts the minutes between two times, past midnight included.
 - `leaveTypeOptions.ts` — the applicable leave types (active, never the scheduler's day off) as Select options,
   grouped by Grant kind in the company's order.
+- `leaveHeadcountLimit.ts` — a Leave headcount limit's shared shapes and its sentence ("Bell Attendant: at most 2
+  on leave on the same day."). Admins manage limits under Settings › Leave (`features/leaveHeadcountLimits`,
+  `features/settings/LeaveHeadcountLimitsSettings`), which import from here, never the reverse.
+- `leaveHeadcountLimitDays.ts` — the two day reads: the full days before applying, and a pending request's days
+  against its limits. `useDaysOverHeadcountLimits.ts` reads the first for the apply form, 366 days at once; a
+  failed read marks nothing and holds nothing back.
+- `fullDays.ts` — full days as pure rules: the window asked for, the days within a range, and their words.
 - `leaveSearch.ts` — what belongs in the URL (`view`, `branch`, `status`, `sort`, `page`), the tabs a person has
   and the one shown (`leaveViewsOf`, `leaveViewOf`), and the API queries built from it; `timelineQueryOf` asks for one window of up to 200 rows.
 - `types.ts` — the request types re-exported from `api.ts`, and each status's Badge tone.
@@ -62,7 +69,10 @@ is sampled or kept in page state beyond the timeline's window.
   The shell holds the review (its step and both notes) and the footer; its parts are `LeaveRequestDetails`
   (what the request says), `LeaveDecisionStep` (the reason or comment being confirmed) and `LeaveApplyForm`
   (a new application, with its own state and footer). `RosteredDaysNotice` names the days that hold a shift;
-  a reviewer must tick it, and nothing can be confirmed until those days are read. `LeaveRequestLifecycle` is
+  a reviewer must tick it, and nothing can be confirmed until those days are read. `FullDaysNotice` names
+  the chosen days that are full: one's own are refused or warned about, as the limit says; for someone else they
+  only warn. `LeaveHeadcountLimitDays` shows the approver each day against the limit when approving goes over it,
+  and the comment is then required. `LeaveRequestLifecycle` is
   the history, Withdraw on one's own pending request, and Change and Cancel on approved leave.
 - `LinkedLeaveRequest` — the request a notification links to (`?requestId=`), opened over any Leave tab and
   closed after a decision.
@@ -76,7 +86,7 @@ A request a company's leave flow governs carries `approval` (its instance, open 
 decided on that open step through the approvals API (`features/approvals`), not the leave review routes:
 `useLeaveDecisionActions` picks the route, the dialog limits the note to the approvals API's 500 characters
 (`APPROVAL_COMMENT_MAX_LENGTH`; the leave routes keep 2,000, `LEAVE_APPROVAL_COMMENT_MAX_LENGTH`), and the
-roster check and the comment on past leave apply only at the last step. `useLeaveTurns` reads the caller's
+roster check and the comment on past leave, or on going over a Leave headcount limit, apply only at the last step. `useLeaveTurns` reads the caller's
 pending approvals to know whose turn it is; a reviewer holding `approval:read` sees the steps
 (`ApprovalTrail`).
 
