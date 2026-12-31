@@ -121,13 +121,14 @@ setup("seed the e2e companies", async () => {
 		);
 	}
 
-	// 7. Employment terms: the seeded Default plus a dated part-time entry for one person.
+	// 7. Employment terms: the seeded Default plus a dated part-time entry for one person. Terms name their overtime
+	// and rest-day rates (1.5 times) and how extra hours are paid.
 	// The terms list answers `{ terms: [...] }`, not a page.
 	const termsAnswer = expectStatus(await admin.get("~/employment-terms"), 200, "terms");
 	const termsList = termsAnswer?.terms ?? rowsOf(termsAnswer);
 	const standard = termsList.find((terms: any) => terms.isDefault ?? terms.default) ?? termsList[0];
 	const partTime = expectStatus(
-		await admin.post("~/employment-terms", { name: "Part-time 3 days", description: null, daysPerWeek: 3, weekMinutes: 1440, dayMinutes: 480, restDay: "SUN", dailyOvertime: true, shiftWork: false, hoursLimitsApply: true }),
+		await admin.post("~/employment-terms", { name: "Part-time 3 days", description: null, daysPerWeek: 3, weekMinutes: 1440, restDay: "SUN", dailyOvertime: true, hoursLimitsApply: true, overtimePercent: 150, restDayWorkPercent: 150, dayOffWorkPercent: 150, extraHoursPaidAs: "RATE" }),
 		201,
 		"part-time terms"
 	);
