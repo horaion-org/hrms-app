@@ -41,21 +41,29 @@ setup("seed the e2e companies", async () => {
 	await waitForAccess(admin);
 	const adminMembershipId = (await findMember(admin, accounts.emails.admin)).membershipId;
 
-	// 2. Organisation: one branch, two departments, job titles.
+	// 2. Organisation: Central with Operations and Support, North with Logistics, and their job titles.
 	const branch = expectStatus(
 		await admin.post("~/branches", { name: "Central", code: "CEN", city: "Singapore", country: "SG", timeZone: "Asia/Singapore", initialHeadCompanyMembershipIds: [adminMembershipId] }),
 		201,
 		"create branch"
 	);
+	const northBranch = expectStatus(
+		await admin.post("~/branches", { name: "North", code: "NOR", city: "Singapore", country: "SG", timeZone: "Asia/Singapore", initialHeadCompanyMembershipIds: [adminMembershipId] }),
+		201,
+		"create north branch"
+	);
 	const base = { branchId: branch.branchId as string };
+	const north = { branchId: northBranch.branchId as string };
 	const departments = {
 		operations: await createDepartment(admin, base.branchId, "Operations", adminMembershipId),
 		support: await createDepartment(admin, base.branchId, "Support", adminMembershipId),
+		logistics: await createDepartment(admin, north.branchId, "Logistics", adminMembershipId),
 	};
 	const jobTitles: Seed["jobTitles"] = {
 		officer: await createJobTitle(admin, base, departments.operations, "Security Officer"),
 		supervisor: await createJobTitle(admin, base, departments.operations, "Supervisor"),
 		agent: await createJobTitle(admin, base, departments.support, "Support Agent"),
+		driver: await createJobTitle(admin, north, departments.logistics, "Delivery Driver"),
 	};
 
 	// 3. Shifts: Night crosses midnight; Morning has an unpaid break; Evening carries built-in overtime.
@@ -65,6 +73,7 @@ setup("seed the e2e companies", async () => {
 		evening: await createShift(admin, base, departments.operations, { name: "Evening", startTime: "15:00", endTime: "23:00", jobTitleIds: operationsRoles, unpaidBreakMinutes: 0, carriesOvertime: true, colour: "#D97706" }),
 		night: await createShift(admin, base, departments.operations, { name: "Night", startTime: "23:00", endTime: "07:00", jobTitleIds: operationsRoles, unpaidBreakMinutes: 0, carriesOvertime: false, colour: "#7C3AED" }),
 		day: await createShift(admin, base, departments.support, { name: "Day", startTime: "09:00", endTime: "17:00", jobTitleIds: [jobTitles.agent], unpaidBreakMinutes: 30, carriesOvertime: false, colour: "#059669" }),
+		delivery: await createShift(admin, north, departments.logistics, { name: "Delivery", startTime: "08:00", endTime: "16:00", jobTitleIds: [jobTitles.driver], unpaidBreakMinutes: 0, carriesOvertime: false, colour: "#0891B2" }),
 	};
 
 	// 4. Staffing per shift (the engine needs demand) and one locked company policy rule.
@@ -73,6 +82,7 @@ setup("seed the e2e companies", async () => {
 		evening: await createStaffing(admin, base, departments.operations, "evening officer", jobTitles.officer, shifts.evening),
 		night: await createStaffing(admin, base, departments.operations, "night officer", jobTitles.officer, shifts.night),
 		day: await createStaffing(admin, base, departments.support, "day agent", jobTitles.agent, shifts.day),
+		delivery: await createStaffing(admin, north, departments.logistics, "delivery driver", jobTitles.driver, shifts.delivery),
 	};
 	const policy = expectStatus(
 		await admin.post("~/scheduling-policy/constraints", { name: "Rest between shifts", type: "REST_BETWEEN_SHIFTS", status: "ACTIVE", lock: "LOCKED", values: [{ field: "REST_HOURS", value: "11" }] }),
@@ -94,8 +104,10 @@ setup("seed the e2e companies", async () => {
 		{ key: "hr", name: "Hana HR", email: email("p9"), department: "support", jobTitle: "Support Agent", role: "hr" },
 		{ key: "p10", name: "Sam Agent", email: email("p10"), department: "support", jobTitle: "Support Agent" },
 		{ key: "p11", name: "Tess Agent", email: email("p11"), department: "support", jobTitle: "Support Agent" },
+		{ key: "p12", name: "Dina Driver", email: email("p12"), department: "logistics", jobTitle: "Delivery Driver" },
 	];
-	await runImport(admin, importCsv(people.map((person) => ({ ...person, branch: "CEN", departmentName: person.department === "operations" ? "Operations" : "Support" }))));
+	const departmentNames = { operations: "Operations", support: "Support", logistics: "Logistics" };
+	await runImport(admin, importCsv(people.map((person) => ({ ...person, branch: person.department === "logistics" ? "NOR" : "CEN", departmentName: departmentNames[person.department] }))));
 	people.forEach((person) => recordCreatedIdentity(person.email));
 	const members: SeedMember[] = [];
 	for (const person of people) {
@@ -108,10 +120,11 @@ setup("seed the e2e companies", async () => {
 	}
 	const memberOf = (role: Role) => members.find((member) => member.role === role)!;
 
-	// 6. Roles: department managers and editor at their department, approver at Operations, HR company-wide.
+	// 6. Roles: department managers and editor at their department, approver at Operations, HR company-wide. A role
+	// assigned inside a department is LOCAL, the company-wide one COMPANY (role kinds, ADR-0049).
 	const accessRoles = {} as Record<RoleWithGrant, string>;
 	for (const role of Object.keys(ROLE_KEYS) as RoleWithGrant[]) {
-		accessRoles[role] = expectStatus(await admin.post("~/access-roles", { name: ROLE_NAMES[role], permissions: ROLE_KEYS[role] }), 201, `${role} role`).accessRoleId;
+		accessRoles[role] = expectStatus(await admin.post("~/access-roles", { name: ROLE_NAMES[role], kind: role === "hr" ? "COMPANY" : "LOCAL", permissions: ROLE_KEYS[role] }), 201, `${role} role`).accessRoleId;
 		const scopePath = role === "hr" ? "~" : departmentPath(base, role === "manager2" ? departments.support : departments.operations);
 		expectStatus(
 			await admin.post(`${scopePath}/access-role-assignments`, { companyMembershipId: memberOf(role).membershipId, accessRoleId: accessRoles[role] }),
@@ -120,13 +133,14 @@ setup("seed the e2e companies", async () => {
 		);
 	}
 
-	// 7. Employment terms: the seeded Default plus a dated part-time entry for one person.
+	// 7. Employment terms: the seeded Default plus a dated part-time entry for one person. Terms name their overtime
+	// and rest-day rates (1.5 times) and how extra hours are paid.
 	// The terms list answers `{ terms: [...] }`, not a page.
 	const termsAnswer = expectStatus(await admin.get("~/employment-terms"), 200, "terms");
 	const termsList = termsAnswer?.terms ?? rowsOf(termsAnswer);
 	const standard = termsList.find((terms: any) => terms.isDefault ?? terms.default) ?? termsList[0];
 	const partTime = expectStatus(
-		await admin.post("~/employment-terms", { name: "Part-time 3 days", description: null, daysPerWeek: 3, weekMinutes: 1440, dayMinutes: 480, restDay: "SUN", dailyOvertime: true, shiftWork: false, hoursLimitsApply: true }),
+		await admin.post("~/employment-terms", { name: "Part-time 3 days", description: null, daysPerWeek: 3, weekMinutes: 1440, restDay: "SUN", dailyOvertime: true, hoursLimitsApply: true, overtimePercent: 150, restDayWorkPercent: 150, dayOffWorkPercent: 150, extraHoursPaidAs: "RATE" }),
 		201,
 		"part-time terms"
 	);
@@ -173,6 +187,7 @@ setup("seed the e2e companies", async () => {
 		runTag,
 		companyId,
 		branchId: base.branchId,
+		northBranchId: north.branchId,
 		departments,
 		jobTitles,
 		shifts,

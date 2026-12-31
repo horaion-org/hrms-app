@@ -15,13 +15,13 @@ export async function createSchedule(
 	api: ApiClient,
 	seed: Pick<Seed, "branchId">,
 	departmentId: string,
-	input: { name: string; periodStart: string; shiftIds: string[]; constraintIds: string[]; includeLeave?: boolean }
+	input: { name: string; periodStart: string; shiftIds: string[]; constraintIds: string[]; includeLeave?: boolean; allowOpenShifts?: boolean }
 ): Promise<any> {
 	const result = await api.post(`${departmentPath(seed, departmentId)}/schedules`, {
 		name: input.name,
 		periodStart: input.periodStart,
 		includeLeave: input.includeLeave ?? true,
-		allowOpenShifts: false,
+		allowOpenShifts: input.allowOpenShifts ?? false,
 		includedShiftIds: input.shiftIds,
 		includedConstraintIds: input.constraintIds,
 	});

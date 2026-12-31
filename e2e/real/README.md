@@ -82,7 +82,7 @@ E2E_RESULTS_FILE=<run dir>/run/results.json \
 | `77-approvals-gaps.spec.ts` | Judges gaps 76 records (`run/approvals-seen.json`), one case each and not serial, so one gap never skips another |
 | `85-spanish.spec.ts` | Spanish walk-through |
 | `88-user-types.spec.ts` | Navigation, key screens and inboxes per user type |
-| `90-permission-matrix.spec.ts` | Every company and `/me` route × every user type; expected outcomes come from the route guards (`run/routes.json`) |
+| `90-permission-matrix.spec.ts` | Every company and `/me` route × every user type; expected outcomes come from the route guards (`run/routes.json`). A route nobody got a real answer from is listed as not tested in `run/matrix.md`. Also: lists stay in the caller's departments, write keys need their read key, and leave headcount limits follow coverage. Last, the same routes and lists with wide grants: both managers hold every department key on their department and the worker every branch key on North (`run/matrix-wide.md`); the roles are removed afterwards |
 | `95-isolation.spec.ts` | No data crosses between company A and company B |
 | `99-regression.spec.ts` | Re-checks of earlier defects no flow case covers (D-01, D-05, D-07–D-10 of the 2026-11-08 report) |
 | `support/` | API client, database reads, seed data, roster, schedule and notification helpers, the matrix model, UI helpers |

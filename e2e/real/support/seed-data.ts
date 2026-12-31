@@ -2,10 +2,14 @@ import { appendFileSync, readFileSync } from "node:fs";
 
 import { CREATED_IDENTITIES_FILE, type Role, SEED_FILE } from "./environment";
 
-/** The weeks every flow works on (Mondays). The runs were on 2026-11-08 and 2026-11-09; all of them lie ahead. */
+/**
+ * The weeks every flow works on (Mondays). A passed week can no longer be generated (ADR-0091), so the seed's own two
+ * weeks lie in 2029, past 60-leave's random days (to late 2028). The other weeks date from the 2026-11 runs; the flow
+ * specs that use a passed one need it moved first.
+ */
 export const WEEKS = {
-	published: "2026-11-16",
-	draft: "2026-11-23",
+	published: "2029-01-08",
+	draft: "2029-01-15",
 	generateFlow: "2026-11-30",
 	approvals: "2026-12-07",
 	approvalsReject: "2026-12-14",
@@ -24,12 +28,15 @@ export const WEEKS = {
 	leaveFlow: "2027-04-05",
 } as const;
 
+/** Operations and Support are in the Central branch, Logistics is alone in the North branch. */
+export type DepartmentKey = "operations" | "support" | "logistics";
+
 export type SeedMember = {
 	key: string;
 	name: string;
 	email: string;
 	membershipId: string;
-	department: "operations" | "support";
+	department: DepartmentKey;
 	jobTitle: string;
 	role?: Role;
 };
@@ -39,10 +46,12 @@ export type Seed = {
 	runTag: string;
 	companyId: string;
 	branchId: string;
-	departments: Record<"operations" | "support", string>;
-	jobTitles: Record<"officer" | "supervisor" | "agent", string>;
-	shifts: Record<"morning" | "evening" | "night" | "day", string>;
-	constraints: Record<"morning" | "evening" | "night" | "day", string>;
+	/** The second branch, so a branch holder has another branch to stay out of. */
+	northBranchId: string;
+	departments: Record<DepartmentKey, string>;
+	jobTitles: Record<"officer" | "supervisor" | "agent" | "driver", string>;
+	shifts: Record<"morning" | "evening" | "night" | "day" | "delivery", string>;
+	constraints: Record<"morning" | "evening" | "night" | "day" | "delivery", string>;
 	policyConstraintId: string;
 	accessRoles: Record<RoleWithGrant, string>;
 	members: SeedMember[];
