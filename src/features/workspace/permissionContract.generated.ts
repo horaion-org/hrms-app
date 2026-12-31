@@ -3,7 +3,7 @@
 
 /** SHA-256 of the contract file this module was generated from. */
 export const PERMISSION_CONTRACT_SHA256 =
-	"6f2107326266a04bc517142c5e5563d3cd8d91dd6ab4c28e6a73dc66a4e5d0c4";
+	"da83ac4b55ed275b2a3e976baebbb813f88fb90e287ef7a03e714d1aeb20a5f4";
 
 /** The places a permission can be assigned at, widest first. */
 export const ASSIGNABLE_SCOPES = ["COMPANY", "BRANCH", "DEPARTMENT"] as const;
@@ -570,6 +570,28 @@ export const PERMISSION_DEFINITIONS = [
 		systemRolesOnly: false,
 	},
 	{
+		key: "leave_headcount_limit:read",
+		resource: "leave_headcount_limit",
+		action: "read",
+		module: "company_settings",
+		assignableScopes: ["COMPANY", "BRANCH", "DEPARTMENT"],
+		prerequisites: [],
+		since: "2026-12-31",
+		worksWith: [],
+		systemRolesOnly: false,
+	},
+	{
+		key: "leave_headcount_limit:update",
+		resource: "leave_headcount_limit",
+		action: "update",
+		module: "company_settings",
+		assignableScopes: ["COMPANY", "BRANCH", "DEPARTMENT"],
+		prerequisites: ["leave_headcount_limit:read"],
+		since: "2026-12-31",
+		worksWith: [],
+		systemRolesOnly: false,
+	},
+	{
 		key: "schedule:read",
 		resource: "schedule",
 		action: "read",
@@ -996,6 +1018,8 @@ export const PERMISSION_KEYS = [
 	"leave_type:update",
 	"leave_duration:read",
 	"leave_duration:update",
+	"leave_headcount_limit:read",
+	"leave_headcount_limit:update",
 	"schedule:read",
 	"schedule:create",
 	"schedule:update",
@@ -1082,6 +1106,8 @@ export const ROLE_TEMPLATES = [
 			"leave_type:update",
 			"leave_duration:read",
 			"leave_duration:update",
+			"leave_headcount_limit:read",
+			"leave_headcount_limit:update",
 			"schedule:read",
 			"schedule:create",
 			"schedule:update",
@@ -1140,6 +1166,8 @@ export const ROLE_TEMPLATES = [
 			"leave_request:review",
 			"leave_duration:read",
 			"leave_duration:update",
+			"leave_headcount_limit:read",
+			"leave_headcount_limit:update",
 			"approval:read",
 			"approval:decide",
 		],
@@ -1197,6 +1225,8 @@ export const ROLE_TEMPLATES = [
 			"leave_request:review",
 			"leave_duration:read",
 			"leave_duration:update",
+			"leave_headcount_limit:read",
+			"leave_headcount_limit:update",
 			"schedule:read",
 			"schedule:create",
 			"schedule:update",
@@ -1259,6 +1289,7 @@ export const ROLE_TEMPLATES = [
 			"member_event:read",
 			"member_employment_terms:read",
 			"leave_duration:read",
+			"leave_headcount_limit:read",
 			"schedule:read",
 			"shift:read",
 			"constraint:read",

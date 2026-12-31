@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import dayjs from "dayjs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectiveWorkspace } from "@/common/testing/effectiveWorkspace";
 import { resetApiClient } from "@/common/api-client";
@@ -19,6 +20,7 @@ import { approvalInstanceFixture } from "@/features/approvals/fixtures";
 import { endSession } from "@/features/auth/session";
 import { renderAuthApp } from "@/features/auth/testing";
 import {
+	dayOverHeadcountLimitFixture,
 	LEAVE_FIXTURES,
 	LEAVE_TYPE_FIXTURES,
 	leaveFixture,
@@ -155,6 +157,10 @@ const routes = (
 		body: envelope(LEAVE_TYPE_FIXTURES),
 	},
 	[`GET ${AISHA}/rostered-days`]: { status: 200, body: envelope([]) },
+	[`GET ${AISHA}/leave-aisha/headcount-limit-days`]: {
+		status: 200,
+		body: envelope([]),
+	},
 	[`GET ${OWN_LEAVE_OPTIONS_PATH}`]: {
 		status: 200,
 		body: envelope({ leaveTypes: LEAVE_TYPE_FIXTURES }),
@@ -667,6 +673,60 @@ describe("Leave", () => {
 		]);
 		// Read when the dialog opens (and again after the request refreshes every leave read).
 		expect(searchesOf(calls, OWN_LEAVE_OPTIONS_PATH)).toContain("");
+	});
+
+	it("says which days filled up when an application is refused, then marks them Full", async () => {
+		const user = userEvent.setup();
+		const FULL_DAYS_PATH = `${MY_LEAVE_PATH}/days-over-headcount-limits`;
+		const refused = problemReply(409, "LEAVE_HEADCOUNT_LIMIT_REACHED");
+		// The form opens on the device's today.
+		const today = dayOverHeadcountLimitFixture({
+			date: dayjs().format("YYYY-MM-DD"),
+		});
+		stubApi({
+			...routes(workspaceReply([])),
+			[`GET ${FULL_DAYS_PATH}`]: [
+				{ status: 200, body: envelope({ days: [] }) },
+				{ status: 200, body: envelope({ days: [today] }) },
+			],
+			[`POST ${MY_LEAVE_PATH}`]: {
+				...refused,
+				body: {
+					...(refused.body as object),
+					blockedDays: [today],
+				},
+			},
+		});
+		await open("/leave");
+		await screen.findByRole("table", { name: "Requests" });
+		await user.click(screen.getByRole("button", { name: "Apply for leave" }));
+		const dialog = await screen.findByRole("dialog", {
+			name: "Apply for leave",
+		});
+		const submit = within(dialog).getByRole("button", {
+			name: "Submit request",
+		});
+		await waitFor(() => {
+			expect(submit).toBeEnabled();
+		});
+
+		await user.click(submit);
+
+		expect(
+			await within(dialog).findByText(
+				/^Full for Bell Attendant \(2 of 2\): .*\. Pick other days\.$/
+			)
+		).toBeVisible();
+		await waitFor(() => {
+			expect(submit).toBeDisabled();
+		});
+		await user.click(
+			within(dialog).getByRole("button", { name: /^Leave dates:/ })
+		);
+		expect(screen.getByRole("gridcell", { name: /, Full$/ })).toHaveAttribute(
+			"aria-disabled",
+			"true"
+		);
 	});
 
 	it("reads the leave types again from the dialog after they failed to load", async () => {

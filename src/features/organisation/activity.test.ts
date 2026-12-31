@@ -196,6 +196,9 @@ describe("describeActivity", () => {
 		["leave_duration.create", "Leave duration added"],
 		["leave_duration.delete", "Leave duration removed"],
 		["leave_duration.reorder", "Leave durations reordered"],
+		["leave_headcount_limit.create", "Leave headcount limit added"],
+		["leave_headcount_limit.update", "Leave headcount limit changed"],
+		["leave_headcount_limit.delete", "Leave headcount limit removed"],
 	])("words %s without a name as %s", (action, title) => {
 		expect(
 			describeActivity(event({ action, entityName: null }), t)?.title

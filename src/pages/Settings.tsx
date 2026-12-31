@@ -12,6 +12,7 @@ import { DataSettings } from "@/features/settings/DataSettings";
 import { EmploymentTermsSettings } from "@/features/settings/EmploymentTermsSettings";
 import { GeneralSettingsForm } from "@/features/settings/GeneralSettingsForm";
 import { LeaveDurationsSettings } from "@/features/settings/LeaveDurationsSettings";
+import { LeaveHeadcountLimitsSettings } from "@/features/settings/LeaveHeadcountLimitsSettings";
 import { LeaveTypesSettings } from "@/features/settings/LeaveTypesSettings";
 import { PlanSettings } from "@/features/settings/PlanSettings";
 import { SchedulingPolicySettings } from "@/features/settings/SchedulingPolicySettings";
@@ -175,6 +176,8 @@ export const Settings = (): FunctionComponent => {
 				return (
 					<ApprovalsSettings {...approvalsProps} subject="LEAVE_REQUEST" />
 				);
+			case "leave-headcount-limits":
+				return <LeaveHeadcountLimitsSettings companyId={companyId} />;
 			case "data":
 				return <DataSettings companyId={companyId} items={dataItems} />;
 			case "plan":

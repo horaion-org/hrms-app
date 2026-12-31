@@ -277,6 +277,7 @@ export const Calendar = ({
 				<CalendarDayView
 					aria-label={props["aria-label"]}
 					aria-labelledby={props["aria-labelledby"]}
+					dayTag={props.dayTag}
 					draftStart={props.mode === "range" ? draftStart : null}
 					focusedCellRef={focusedCellRef}
 					focusedDate={focusedDate}

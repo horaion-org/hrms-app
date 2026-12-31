@@ -14,10 +14,15 @@ export type CalendarGridFocusProps = {
 	onCellKeyDown?: KeyboardEventHandler<HTMLButtonElement>;
 };
 
+/** A word shown on a day, such as "Full": neutral states a fact, warning asks for attention. */
+export type CalendarDayTag = { text: string; tone: "neutral" | "warning" };
+
 type SharedProps = {
 	minDate?: IsoDate;
 	maxDate?: IsoDate;
 	isDateDisabled?: (date: IsoDate) => boolean;
+	/** A word to show on a day; none for a day without one. */
+	dayTag?: (date: IsoDate) => CalendarDayTag | undefined;
 	defaultMonth?: IsoDate;
 	name?: string;
 	className?: string;

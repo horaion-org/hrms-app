@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Refusal } from "@/common/refusal";
 import type { FunctionComponent } from "@/common/types";
+import type { CalendarDayTag } from "@/components/forms/Calendar";
 import { DatePicker } from "@/components/forms/DatePicker";
 import { FormRow, formRowIds } from "@/components/forms/FormRow";
 import { Select } from "@/components/forms/Select";
@@ -28,6 +29,8 @@ import {
 } from "@/features/leave/dayPortion";
 import { durationText, minutesBetween } from "@/features/leave/leaveLength";
 import type { ApplyField } from "@/features/leave/leaveRefusal";
+import { daysWithin } from "@/features/leave/fullDays";
+import type { DayOverHeadcountLimit } from "@/features/leave/leaveHeadcountLimitDays";
 import { leaveTypeOptions } from "@/features/leave/leaveTypeOptions";
 import { durationShort } from "@/features/employmentTerms/hours";
 import {
@@ -35,10 +38,12 @@ import {
 	myTimeOffBalanceQuery,
 } from "@/features/employmentTerms/timeOffBalance";
 import type { LeaveRequestBody } from "@/features/leave/types";
+import { useDaysOverHeadcountLimits } from "@/features/leave/useDaysOverHeadcountLimits";
 import {
 	ApplyEmployeePicker,
 	type ApplyEmployees,
 } from "./ApplyEmployeePicker";
+import { FullDaysNotice } from "../FullDaysNotice";
 import { RosteredDaysNotice } from "../RosteredDaysNotice";
 
 export type { ApplyEmployees } from "./ApplyEmployeePicker";
@@ -184,11 +189,34 @@ export const LeaveApplyForm = ({
 	// Recording on days not read yet is how a 409 comes back with nothing to confirm.
 	const rosterUnknown =
 		recording && rosterReadable && (rostered.isFetching || rostered.isError);
+	const fullDays = useDaysOverHeadcountLimits(
+		companyId,
+		typeCode,
+		chosen?.membershipId,
+		optionsReadable
+	);
+	// Only one's own application is ever refused for a full day; for someone else every full day is a warning.
+	const isBlocked = (day: DayOverHeadcountLimit): boolean =>
+		own && day.action === "BLOCK_REQUEST";
+	const fullDayOn = (date: string): DayOverHeadcountLimit | undefined =>
+		fullDays.find((day) => day.date === date);
+	const dayTag = (date: string): CalendarDayTag | undefined => {
+		const day = fullDayOn(date);
+		return (
+			day && {
+				text: t("leave.fullDays.tag"),
+				tone: isBlocked(day) ? "neutral" : "warning",
+			}
+		);
+	};
+	const chosenFullDays = daysWithin(fullDays, dates);
+	const chosenBlockedDays = chosenFullDays.filter(isBlocked);
 	const incomplete =
 		(!own && !chosen) ||
 		typeCode === "" ||
 		customIncomplete ||
 		rosterUnknown ||
+		chosenBlockedDays.length > 0 ||
 		(recording && rosteredDays.length > 0 && !takeOffConfirmed);
 	return (
 		<Dialog
@@ -311,16 +339,30 @@ export const LeaveApplyForm = ({
 				<div className="space-y-2">
 					<p className="text-sm font-medium">{t("leave.applyPeriod")}</p>
 					<DatePicker
+						dayTag={dayTag}
 						label={t("leave.applyPeriod")}
 						value={dates}
+						isDateDisabled={(date) => {
+							const day = fullDayOn(date);
+							return day !== undefined && isBlocked(day);
+						}}
 						onChange={setDates}
 					/>
+					{chosenBlockedDays.length > 0 ? (
+						<FullDaysNotice days={chosenBlockedDays} outcome="REFUSED" />
+					) : (
+						<FullDaysNotice
+							days={chosenFullDays}
+							outcome={own ? "WARNED" : "FOR_SOMEONE_ELSE"}
+						/>
+					)}
 					{!oneDate && typeAllowsPartDays && (
 						<p className="text-sm text-neutral-700">
 							{t("leave.portion.severalDays")}
 						</p>
 					)}
-					{fields.endDate && (
+					{/* A blocked day holds Submit back, so an earlier refusal no longer says why. */}
+					{fields.endDate && chosenBlockedDays.length === 0 && (
 						<p className="text-sm text-error-700" role="alert">
 							{fields.endDate}
 						</p>

@@ -32,11 +32,11 @@ type SharedProps = {
 
 export type DatePickerProps = SharedProps &
 	(
-		| {
+		| (Pick<CalendarProps, "isDateDisabled" | "dayTag"> & {
 				mode?: "range";
 				value: DateRange;
 				onChange: (range: DateRange) => void;
-		  }
+		  })
 		| (Pick<
 				CalendarProps,
 				"minDate" | "maxDate" | "isDateDisabled" | "defaultMonth"
@@ -99,6 +99,8 @@ export const DatePicker = (props: DatePickerProps): FunctionComponent => {
 					{({ close }) => (
 						<Calendar
 							aria-label={label}
+							dayTag={props.dayTag}
+							isDateDisabled={props.isDateDisabled}
 							mode="range"
 							value={value}
 							onChange={(range) => {

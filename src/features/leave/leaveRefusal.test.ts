@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiProblemError } from "@/common/problem";
 import { authTestI18n } from "@/features/auth/testingI18n";
+import { dayOverHeadcountLimitFixture } from "@/features/leave/fixtures";
 import {
 	applyRefusal,
 	changeRefusal,
@@ -34,25 +35,85 @@ describe("leaveDecisionRefusal", () => {
 			comment: "Enter a comment: this leave includes days before today.",
 		});
 	});
+
+	it("puts a missing comment on approving over a headcount limit on the comment field", () => {
+		expect(
+			leaveDecisionRefusal(
+				problem(400, "LEAVE_COMMENT_REQUIRED_OVER_HEADCOUNT_LIMIT"),
+				t
+			).fields
+		).toEqual({ comment: "Add a comment to approve over the limit." });
+	});
 });
 
 describe("applyRefusal", () => {
+	const refusedForFullDays = (body: unknown): string | undefined =>
+		applyRefusal(
+			new ApiProblemError({
+				message: "API says no",
+				status: 409,
+				errorCode: "LEAVE_HEADCOUNT_LIMIT_REACHED",
+				fieldErrors: [],
+				reason: "http",
+				body,
+			}),
+			t,
+			"en"
+		).fields.endDate;
+
+	it("names the full days of a refused application on the dates", () => {
+		expect(
+			refusedForFullDays({
+				blockedDays: [dayOverHeadcountLimitFixture({ date: "2027-02-13" })],
+			})
+		).toBe("Full for Bell Attendant (2 of 2): Sat, Feb 13. Pick other days.");
+	});
+
+	it("says no leave on the dates when the limit of a refused application is 0", () => {
+		expect(
+			refusedForFullDays({
+				blockedDays: [
+					dayOverHeadcountLimitFixture({
+						date: "2027-02-13",
+						peopleOnLeave: 0,
+						maxPeopleOnLeave: 0,
+					}),
+				],
+			})
+		).toBe("No leave for Bell Attendant: Sat, Feb 13. Pick other days.");
+	});
+
+	it.each([undefined, { blockedDays: [] }, { blockedDays: [{ day: 1 }] }])(
+		"says only that some days are full when the answer names none it can read (%j)",
+		(body) => {
+			expect(refusedForFullDays(body)).toBe(
+				"Some of these days are full. Pick other days."
+			);
+		}
+	);
+
 	it("puts a missing reason on the remarks field", () => {
-		expect(applyRefusal(problem(400, "LEAVE_NOTES_REQUIRED"), t)).toEqual({
-			fields: { notes: "Enter what this leave is for." },
-			refreshMembers: false,
-		});
+		expect(applyRefusal(problem(400, "LEAVE_NOTES_REQUIRED"), t, "en")).toEqual(
+			{
+				fields: { notes: "Enter what this leave is for." },
+				refreshMembers: false,
+			}
+		);
 	});
 
 	it("puts a leave type no longer offered on the type field", () => {
-		expect(applyRefusal(problem(400, "LEAVE_TYPE_NOT_AVAILABLE"), t)).toEqual({
+		expect(
+			applyRefusal(problem(400, "LEAVE_TYPE_NOT_AVAILABLE"), t, "en")
+		).toEqual({
 			fields: { type: "This leave type is no longer offered. Choose another." },
 			refreshMembers: false,
 		});
 	});
 
 	it("given_offInLieuBeyondTheBalance_when_refused_then_saysWhatToDoOnTheType", () => {
-		expect(applyRefusal(problem(409, "TIME_OFF_BALANCE_SHORT"), t)).toEqual({
+		expect(
+			applyRefusal(problem(409, "TIME_OFF_BALANCE_SHORT"), t, "en")
+		).toEqual({
 			fields: {
 				type: "There isn’t enough time off earned for this leave. Choose fewer days, a shorter duration or another leave type.",
 			},
@@ -62,7 +123,7 @@ describe("applyRefusal", () => {
 
 	it("puts a part day over several dates on the end date", () => {
 		expect(
-			applyRefusal(problem(400, "INVALID_LEAVE_DURATION", ["endDate"]), t)
+			applyRefusal(problem(400, "INVALID_LEAVE_DURATION", ["endDate"]), t, "en")
 				.fields
 		).toEqual({
 			endDate:
@@ -74,7 +135,8 @@ describe("applyRefusal", () => {
 		"puts a part-day rule refused on %s on how much of the day",
 		(field) => {
 			expect(
-				applyRefusal(problem(400, "INVALID_LEAVE_DURATION", [field]), t).fields
+				applyRefusal(problem(400, "INVALID_LEAVE_DURATION", [field]), t, "en")
+					.fields
 			).toEqual({
 				duration:
 					"This leave type can’t be taken for part of a day, or the times need another look. Choose again.",
@@ -84,7 +146,7 @@ describe("applyRefusal", () => {
 
 	it("puts a duration that no longer applies on how much of the day", () => {
 		expect(
-			applyRefusal(problem(400, "LEAVE_DURATION_NOT_AVAILABLE"), t).fields
+			applyRefusal(problem(400, "LEAVE_DURATION_NOT_AVAILABLE"), t, "en").fields
 		).toEqual({
 			duration: "That duration no longer applies; choose another.",
 		});
@@ -92,7 +154,8 @@ describe("applyRefusal", () => {
 
 	it("puts a refused leaveType field on the type field", () => {
 		expect(
-			applyRefusal(problem(400, "VALIDATION_FAILED", ["leaveType"]), t).fields
+			applyRefusal(problem(400, "VALIDATION_FAILED", ["leaveType"]), t, "en")
+				.fields
 		).toEqual({
 			type: "This leave type is no longer offered. Choose another.",
 		});
@@ -110,7 +173,8 @@ describe("isRosterClash", () => {
 describe("refusals under an approval flow", () => {
 	it("says nobody can approve leave yet when applying starts a flow with an empty step", () => {
 		expect(
-			applyRefusal(problem(400, "APPROVAL_STEP_HAS_NO_APPROVER"), t).message
+			applyRefusal(problem(400, "APPROVAL_STEP_HAS_NO_APPROVER"), t, "en")
+				.message
 		).toBe(
 			"Nobody can approve leave in this department yet. Ask an HR admin to check who approves leave."
 		);

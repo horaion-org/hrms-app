@@ -26,3 +26,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
+
+/** Two full days: the 11th cannot be picked, the 12th can, with a warning. */
+export const FullDays: Story = {
+	args: {
+		isDateDisabled: (date) => date === "2026-06-11",
+		dayTag: (date) =>
+			date === "2026-06-11"
+				? { text: "Full", tone: "neutral" }
+				: date === "2026-06-12"
+					? { text: "Full", tone: "warning" }
+					: undefined,
+	},
+};

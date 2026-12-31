@@ -26,6 +26,7 @@ const EVERYTHING = visibleGroups({
 	"leave-types": true,
 	"leave-durations": true,
 	"leave-approvals": true,
+	"leave-headcount-limits": true,
 	access: true,
 	data: true,
 });
@@ -54,7 +55,12 @@ describe("SettingsNav", () => {
 			within(leave)
 				.getAllByRole("link")
 				.map((link) => link.textContent)
-		).toEqual(["Leave types", "Leave durations", "Leave approvals"]);
+		).toEqual([
+			"Leave types",
+			"Leave durations",
+			"Leave approvals",
+			"Leave headcount limits",
+		]);
 		expect(
 			within(nav).getByRole("list", { name: "Rostering" })
 		).toHaveTextContent("Employment termsWork policyRoster approvals");

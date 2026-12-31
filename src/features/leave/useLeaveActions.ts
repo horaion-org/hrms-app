@@ -20,7 +20,16 @@ import {
 	type LeaveRequestBody,
 	type RecordLeaveBody,
 } from "@/features/leave/api";
-import { isRosterClash, isStaleDecision } from "@/features/leave/leaveRefusal";
+import {
+	daysOverHeadcountLimitsKey,
+	requestHeadcountLimitDaysKey,
+} from "@/features/leave/leaveHeadcountLimitDays";
+import {
+	isHeadcountLimitCommentMissing,
+	isHeadcountLimitReached,
+	isRosterClash,
+	isStaleDecision,
+} from "@/features/leave/leaveRefusal";
 
 /**
  * Reloads every list and window of the company's requests, the
@@ -95,6 +104,11 @@ export const useLeaveDecisionActions = (
 	// A request that moved on (a flow started, another approver decided) is read again, so the screen shows where it stands.
 	const refreshDecided = (error: Error): void => {
 		refreshRosteredDaysOn(client, companyId, error);
+		// The request goes over a limit the screen did not know of: read its days again, so they show.
+		if (isHeadcountLimitCommentMissing(error))
+			void client.invalidateQueries({
+				queryKey: requestHeadcountLimitDaysKey(companyId),
+			});
 		if (isStaleDecision(error)) void reload();
 	};
 	const meta = {
@@ -178,6 +192,13 @@ export const useLeaveApplyActions = (companyId: string): LeaveApplyActions => {
 			mutationFn: (body: LeaveRequestBody) =>
 				createMyLeaveRequest(companyId, body),
 			onSuccess: reload,
+			// Days that filled up since the form read them: read them again, so the calendar marks them.
+			onError: (error) => {
+				if (isHeadcountLimitReached(error))
+					void client.invalidateQueries({
+						queryKey: daysOverHeadcountLimitsKey(companyId),
+					});
+			},
 		}),
 		record: useMutation({
 			mutationFn: ({

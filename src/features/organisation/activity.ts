@@ -64,6 +64,9 @@ type ActivityKey =
 	| "leaveDurationUpdated"
 	| "leaveDurationDeleted"
 	| "leaveDurationsReordered"
+	| "leaveHeadcountLimitCreated"
+	| "leaveHeadcountLimitUpdated"
+	| "leaveHeadcountLimitDeleted"
 	| "employmentTermsCreated"
 	| "employmentTermsUpdated"
 	| "employmentTermsChangedFromDate"
@@ -174,6 +177,19 @@ const ACTIVITIES: Record<string, { key: ActivityKey; icon: Heroicon }> = {
 	"leave_duration.update": { key: "leaveDurationUpdated", icon: LeaveIcon },
 	"leave_duration.delete": { key: "leaveDurationDeleted", icon: LeaveIcon },
 	"leave_duration.reorder": { key: "leaveDurationsReordered", icon: LeaveIcon },
+	// Leave headcount limits; a limit has no name of its own.
+	"leave_headcount_limit.create": {
+		key: "leaveHeadcountLimitCreated",
+		icon: LeaveIcon,
+	},
+	"leave_headcount_limit.update": {
+		key: "leaveHeadcountLimitUpdated",
+		icon: LeaveIcon,
+	},
+	"leave_headcount_limit.delete": {
+		key: "leaveHeadcountLimitDeleted",
+		icon: LeaveIcon,
+	},
 	// Employment terms (Settings › Employment) and who works on which, from when.
 	"employment_terms.create": { key: "employmentTermsCreated", icon: TimeIcon },
 	"employment_terms.update": { key: "employmentTermsUpdated", icon: TimeIcon },
@@ -289,6 +305,7 @@ type EntityTypeKey =
 	| "CoverOffer"
 	| "EmploymentTerms"
 	| "LeaveType"
+	| "LeaveHeadcountLimit"
 	| "ScheduleRosterChange";
 
 const ENTITY_TYPES: ReadonlySet<string> = new Set<EntityTypeKey>([
@@ -313,6 +330,7 @@ const ENTITY_TYPES: ReadonlySet<string> = new Set<EntityTypeKey>([
 	"CoverOffer",
 	"EmploymentTerms",
 	"LeaveType",
+	"LeaveHeadcountLimit",
 	"ScheduleRosterChange",
 ]);
 

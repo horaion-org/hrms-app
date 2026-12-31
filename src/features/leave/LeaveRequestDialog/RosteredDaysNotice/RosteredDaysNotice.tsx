@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { Checkbox } from "@/components/ui/Checkbox";
 import type { RosteredDay } from "@/features/leave/api";
+import { shortDay } from "@/features/leave/dates";
 import { timeRangeText } from "@/features/leave/dayPortion";
 
 export type RosteredDaysNoticeProps = {
@@ -18,13 +19,6 @@ export type RosteredDaysNoticeProps = {
 	/** With it, reading the days failed and they can't be confirmed: offers trying again. */
 	onRetry?: () => void;
 };
-
-const dayFormat = (language: string): Intl.DateTimeFormat =>
-	new Intl.DateTimeFormat(language, {
-		weekday: "short",
-		day: "numeric",
-		month: "short",
-	});
 
 /** A part-day leave's day whose shift approving would keep in part (the API's ADR-0077, part 4). */
 const keptInPart = (
@@ -76,9 +70,9 @@ export const RosteredDaysNotice = ({
 			</Callout>
 		);
 	if (days.length === 0) return null;
-	const format = dayFormat(formattingLocale(i18n));
+	const language = formattingLocale(i18n);
 	const list = new Intl.ListFormat(i18n.language).format(
-		days.map(({ day }) => format.format(new Date(`${day}T12:00:00`)))
+		days.map(({ day }) => shortDay(day, language))
 	);
 	const partDay = keptInPart(days);
 	const words = partDay ? partDayWords(partDay, t) : undefined;

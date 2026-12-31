@@ -301,7 +301,38 @@
 		"partDayOwn": "Tienes turno {{shift}} el {{day}}. Si se aprueba tu permiso, trabajarás {{time}}.",
 		"partDayOwnNoTimes": "Tienes turno el {{day}}. Si se aprueba tu permiso, trabajarás {{time}}.",
 		"partDayOther": "Si se aprueba, {{name}} trabaja {{time}} y {{gap}} necesita cobertura.",
-		"partDayConfirm": "Acortar el turno de {{name}} el {{day}} a {{time}} ({{gap}} necesitará cobertura)"
+		"partDayConfirm": "Acortar el turno de {{name}} el {{day}} a {{time}} ({{gap}} necesitará cobertura)",
+		"headcountLimit": {
+			"sentence": {
+				"people_one": "Como máximo {{count}} persona de permiso el mismo día.",
+				"people_other": "Como máximo {{count}} personas de permiso el mismo día.",
+				"noPeople": "Sin permisos.",
+				"jobTitles": "{{names}}: como máximo {{count}} de permiso el mismo día.",
+				"noJobTitles": "{{names}}: sin permisos."
+			},
+			"requestDays": {
+				"label": "Días frente al límite",
+				"over_one": "Por encima del límite en {{over}} de {{count}} día",
+				"over_other": "Por encima del límite en {{over}} de {{count}} días",
+				"day": "Día",
+				"ifApproved": "Si se aprueba",
+				"overBadge": "{{people}} de {{max}} · excede",
+				"fitsBadge": "{{people}} de {{max}} · cabe"
+			},
+			"approveAnyway": "Aprobar de todos modos",
+			"commentHint": "Necesario para aprobar por encima del límite.",
+			"commentMissing": "Añade un comentario para aprobar por encima del límite."
+		},
+		"fullDays": {
+			"tag": "Lleno",
+			"forSome": "Completo para {{who}} ({{people}} de {{max}}): {{days}}.",
+			"forEveryone": "Completo ({{people}} de {{max}}): {{days}}.",
+			"noLeaveForSome": "Sin permisos para {{who}}: {{days}}.",
+			"noLeaveForEveryone": "Sin permisos: {{days}}.",
+			"pickOthers": "Elige otros días.",
+			"canStillApply": "Aún puedes solicitarlo. Tu responsable debe aprobarlo.",
+			"refusedUnread": "Algunos de estos días están completos. Elige otros días."
+		}
 	},
 	"approvals": {
 		"panel": {
@@ -736,6 +767,10 @@
 				"title": "Aprobaciones de permisos",
 				"description": "Quién aprueba las solicitudes de permiso, paso a paso."
 			},
+			"leave-headcount-limits": {
+				"title": "Límites de personas de permiso",
+				"description": "Cuántas personas pueden estar de permiso el mismo día."
+			},
 			"access": {
 				"title": "Roles de acceso",
 				"description": "Qué puede gestionar cada persona y dónde."
@@ -937,6 +972,78 @@
 				"editForbidden": "Ya no tienes permiso para cambiar esta duración de permiso.",
 				"failed": "No pudimos añadir la duración de permiso. Inténtalo de nuevo.",
 				"editFailed": "No pudimos guardar la duración de permiso. Inténtalo de nuevo."
+			},
+			"headcountLimits": {
+				"refusal": {
+					"gone": "Este límite ya no existe.",
+					"notCovered": "Solo puedes fijar límites para tus sucursales o departamentos.",
+					"period": "Revisa las fechas.",
+					"reach": "Vuelve a elegir a quién se aplica.",
+					"unitGone": "Una sucursal o un departamento que elegiste ya no existe. Vuelve a elegir.",
+					"leaveTypes": "Vuelve a elegir los tipos de permiso.",
+					"forbidden": "Ya no tienes permiso para cambiar estos límites.",
+					"saveFailed": "No pudimos guardar el límite. Inténtalo de nuevo.",
+					"deleteFailed": "No pudimos eliminar el límite. Inténtalo de nuevo."
+				},
+				"words": {
+					"always": "Siempre",
+					"period": "{{start}} – {{end}}",
+					"everyYear": "Del {{start}} al {{end}}, cada año",
+					"blocks": "Bloquea",
+					"warns": "Avisa"
+				},
+				"title": "Límites de personas de permiso",
+				"subtitle": "Cuántas personas pueden estar de permiso el mismo día. El personal ve los días completos al solicitar.",
+				"add": "Añadir límite",
+				"limit": "Límite",
+				"when": "Cuándo",
+				"whenFull": "Al completarse",
+				"lock": "Cubre a personas que no gestionas",
+				"empty": "Todavía no hay límites.",
+				"loading": "Cargando límites…",
+				"failed": "No pudimos cargar los límites. Inténtalo de nuevo.",
+				"hidden": "No tienes permiso para ver estos límites.",
+				"added": "Límite añadido",
+				"saved": "Límite guardado",
+				"deleted": "Límite eliminado",
+				"deleteTitle": "¿Eliminar este límite?",
+				"deleteDescription": "{{limit}} El permiso ya aprobado se mantiene.",
+				"deleteConfirm": "Eliminar",
+				"cancel": "Cancelar"
+			},
+			"headcountLimitDialog": {
+				"title": "Añadir límite",
+				"editTitle": "Editar límite",
+				"description": "Limita cuántas personas pueden estar de permiso el mismo día.",
+				"readsAs": "Se lee así",
+				"maxPeople": "Cuántas pueden estar de permiso",
+				"maxPeopleHint": "0 significa sin permisos",
+				"jobTitles": "Puestos elegidos",
+				"jobTitlesDescription": "Solo los puestos que elijas.",
+				"jobTitlesPlaceholder": "Selecciona puestos",
+				"jobTitlesRequired": "Elige al menos un puesto.",
+				"period": "Cuándo",
+				"always": "Siempre",
+				"alwaysDescription": "Todos los días del año.",
+				"betweenDates": "Entre fechas",
+				"betweenDatesDescription": "Un periodo de mucho trabajo o de cierre.",
+				"periodStartDate": "Desde",
+				"periodEndDate": "Hasta",
+				"datePlaceholder": "Elige una fecha",
+				"repeatsEveryYear": "Repetir cada año",
+				"dateRequired": "Elige una fecha.",
+				"endBeforeStart": "El final no puede ser anterior al inicio.",
+				"repeatTooLong": "Un periodo que se repite debe durar menos de un año.",
+				"leaveTypes": "Permisos que cuentan",
+				"leaveTypesRequired": "Elige al menos un tipo de permiso.",
+				"whenFull": "Cuando un día está completo",
+				"block": "Bloquear",
+				"blockDescription": "El personal no puede solicitar.",
+				"warn": "Avisar",
+				"warnDescription": "El personal puede solicitar. Su responsable debe aprobar.",
+				"cancel": "Cancelar",
+				"submit": "Añadir límite",
+				"editSubmit": "Guardar"
 			},
 			"types": {
 				"title": "Tipos de permiso",
@@ -1541,6 +1648,18 @@
 					"update": "Añadirlos, renombrarlos, ordenarlos, desactivarlos y reactivarlos"
 				}
 			},
+			"leave_headcount_limit": {
+				"name": "Límites de personas de permiso",
+				"description": "Cuántas personas pueden estar de permiso el mismo día.",
+				"actions": {
+					"read": "Ver los límites de personas de permiso",
+					"update": "Gestionar los límites de personas de permiso"
+				},
+				"actionHints": {
+					"read": "Los de los lugares donde se da este rol y los de toda la empresa",
+					"update": "Añadir, cambiar y eliminar aquellos cuyos departamentos cubre por completo este rol"
+				}
+			},
 			"none": "Todavía no hay permisos.",
 			"company": {
 				"name": "Empresa",
@@ -1870,6 +1989,9 @@
 				"leaveDurationUpdated": "Duración de permiso cambiada: {{name}}",
 				"leaveDurationDeleted": "Duración de permiso eliminada: {{name}}",
 				"leaveDurationsReordered": "Duraciones de permiso reordenadas",
+				"leaveHeadcountLimitCreated": "Límite de personas de permiso añadido: {{name}}",
+				"leaveHeadcountLimitUpdated": "Límite de personas de permiso cambiado: {{name}}",
+				"leaveHeadcountLimitDeleted": "Límite de personas de permiso eliminado: {{name}}",
 				"employmentTermsCreated": "Condiciones de empleo añadidas: {{name}}",
 				"employmentTermsUpdated": "Condiciones de empleo actualizadas: {{name}}",
 				"employmentTermsChangedFromDate": "Condiciones de empleo cambiadas desde una fecha: {{name}}",
@@ -1929,6 +2051,9 @@
 				"leaveDurationUpdated": "Duración de permiso cambiada",
 				"leaveDurationDeleted": "Duración de permiso eliminada",
 				"leaveDurationsReordered": "Duraciones de permiso reordenadas",
+				"leaveHeadcountLimitCreated": "Límite de personas de permiso añadido",
+				"leaveHeadcountLimitUpdated": "Límite de personas de permiso cambiado",
+				"leaveHeadcountLimitDeleted": "Límite de personas de permiso eliminado",
 				"employmentTermsCreated": "Condiciones de empleo añadidas",
 				"employmentTermsUpdated": "Condiciones de empleo actualizadas",
 				"employmentTermsChangedFromDate": "Condiciones de empleo cambiadas desde una fecha",
@@ -1995,6 +2120,7 @@
 				"EmploymentTerms": "condiciones de empleo",
 				"LeaveType": "tipo de permiso",
 				"LeaveDuration": "Duración de permiso",
+				"LeaveHeadcountLimit": "Límite de personas de permiso",
 				"ScheduleRosterChange": "cambio de cuadrante"
 			}
 		},

@@ -301,7 +301,38 @@
 		"partDayOwn": "You’re rostered {{shift}} on {{day}}. If your leave is approved, you’ll work {{time}}.",
 		"partDayOwnNoTimes": "You’re rostered on {{day}}. If your leave is approved, you’ll work {{time}}.",
 		"partDayOther": "If approved, {{name}} works {{time}} and {{gap}} needs cover.",
-		"partDayConfirm": "Shorten {{name}}’s shift on {{day}} to {{time}} ({{gap}} will need cover)"
+		"partDayConfirm": "Shorten {{name}}’s shift on {{day}} to {{time}} ({{gap}} will need cover)",
+		"headcountLimit": {
+			"sentence": {
+				"people_one": "At most {{count}} person on leave on the same day.",
+				"people_other": "At most {{count}} people on leave on the same day.",
+				"noPeople": "No leave.",
+				"jobTitles": "{{names}}: at most {{count}} on leave on the same day.",
+				"noJobTitles": "{{names}}: no leave."
+			},
+			"requestDays": {
+				"label": "Days against the limit",
+				"over_one": "Over the limit on {{over}} of {{count}} day",
+				"over_other": "Over the limit on {{over}} of {{count}} days",
+				"day": "Day",
+				"ifApproved": "If approved",
+				"overBadge": "{{people}} of {{max}} · over",
+				"fitsBadge": "{{people}} of {{max}} · fits"
+			},
+			"approveAnyway": "Approve anyway",
+			"commentHint": "Needed to approve over the limit.",
+			"commentMissing": "Add a comment to approve over the limit."
+		},
+		"fullDays": {
+			"tag": "Full",
+			"forSome": "Full for {{who}} ({{people}} of {{max}}): {{days}}.",
+			"forEveryone": "Full ({{people}} of {{max}}): {{days}}.",
+			"noLeaveForSome": "No leave for {{who}}: {{days}}.",
+			"noLeaveForEveryone": "No leave: {{days}}.",
+			"pickOthers": "Pick other days.",
+			"canStillApply": "You can still apply. Your manager must approve.",
+			"refusedUnread": "Some of these days are full. Pick other days."
+		}
 	},
 	"approvals": {
 		"panel": {
@@ -1588,6 +1619,10 @@
 				"title": "Leave approvals",
 				"description": "Who approves leave requests, step by step."
 			},
+			"leave-headcount-limits": {
+				"title": "Leave headcount limits",
+				"description": "How many people can be on leave on the same day."
+			},
 			"access": {
 				"title": "Access roles",
 				"description": "What people can manage, and where."
@@ -1749,6 +1784,78 @@
 				"editForbidden": "You no longer have permission to change this leave duration.",
 				"failed": "We couldn’t add the leave duration. Try again.",
 				"editFailed": "We couldn’t save the leave duration. Try again."
+			},
+			"headcountLimits": {
+				"refusal": {
+					"gone": "This limit no longer exists.",
+					"notCovered": "You can only set limits for your own branches or departments.",
+					"period": "Check the dates.",
+					"reach": "Choose who this applies to again.",
+					"unitGone": "A branch or department you chose no longer exists. Choose again.",
+					"leaveTypes": "Choose the leave types again.",
+					"forbidden": "You no longer have permission to change these limits.",
+					"saveFailed": "We couldn’t save the limit. Try again.",
+					"deleteFailed": "We couldn’t delete the limit. Try again."
+				},
+				"words": {
+					"always": "Always",
+					"period": "{{start}} – {{end}}",
+					"everyYear": "{{start}} to {{end}}, every year",
+					"blocks": "Blocks",
+					"warns": "Warns"
+				},
+				"title": "Leave headcount limits",
+				"subtitle": "How many people can be on leave on the same day. Staff see full days when they apply.",
+				"add": "Add limit",
+				"limit": "Limit",
+				"when": "When",
+				"whenFull": "When full",
+				"lock": "Covers people you don’t manage",
+				"empty": "No limits yet.",
+				"loading": "Loading limits…",
+				"failed": "We couldn’t load the limits. Try again.",
+				"hidden": "You don’t have permission to see these limits.",
+				"added": "Limit added",
+				"saved": "Limit saved",
+				"deleted": "Limit deleted",
+				"deleteTitle": "Delete this limit?",
+				"deleteDescription": "{{limit}} Leave already approved stays.",
+				"deleteConfirm": "Delete",
+				"cancel": "Cancel"
+			},
+			"headcountLimitDialog": {
+				"title": "Add limit",
+				"editTitle": "Edit limit",
+				"description": "Cap how many people can be on leave on the same day.",
+				"readsAs": "Reads as",
+				"maxPeople": "How many can be on leave",
+				"maxPeopleHint": "0 means no leave",
+				"jobTitles": "Chosen job titles",
+				"jobTitlesDescription": "Only the job titles you choose.",
+				"jobTitlesPlaceholder": "Select job titles",
+				"jobTitlesRequired": "Choose at least one job title.",
+				"period": "When",
+				"always": "Always",
+				"alwaysDescription": "Every day of the year.",
+				"betweenDates": "Between dates",
+				"betweenDatesDescription": "A busy or closed period.",
+				"periodStartDate": "From",
+				"periodEndDate": "To",
+				"datePlaceholder": "Choose a date",
+				"repeatsEveryYear": "Repeat every year",
+				"dateRequired": "Choose a date.",
+				"endBeforeStart": "The end can’t be before the start.",
+				"repeatTooLong": "A period that repeats must be shorter than a year.",
+				"leaveTypes": "Leave that counts",
+				"leaveTypesRequired": "Choose at least one leave type.",
+				"whenFull": "When a day is full",
+				"block": "Block",
+				"blockDescription": "Staff cannot apply.",
+				"warn": "Warn",
+				"warnDescription": "Staff can apply. Manager must approve.",
+				"cancel": "Cancel",
+				"submit": "Add limit",
+				"editSubmit": "Save"
 			},
 			"types": {
 				"title": "Leave types",
@@ -2709,6 +2816,18 @@
 					"update": "Add, rename, reorder, deactivate and reactivate them"
 				}
 			},
+			"leave_headcount_limit": {
+				"name": "Leave headcount limits",
+				"description": "How many people can be on leave on the same day.",
+				"actions": {
+					"read": "See leave headcount limits",
+					"update": "Manage leave headcount limits"
+				},
+				"actionHints": {
+					"read": "Those for the places this role is given, and the whole company’s",
+					"update": "Add, change and delete those whose every department this role covers"
+				}
+			},
 			"none": "No permissions yet.",
 			"company": {
 				"name": "Company",
@@ -3068,6 +3187,9 @@
 				"leaveDurationUpdated": "Leave duration changed: {{name}}",
 				"leaveDurationDeleted": "Leave duration removed: {{name}}",
 				"leaveDurationsReordered": "Leave durations reordered",
+				"leaveHeadcountLimitCreated": "Leave headcount limit added: {{name}}",
+				"leaveHeadcountLimitUpdated": "Leave headcount limit changed: {{name}}",
+				"leaveHeadcountLimitDeleted": "Leave headcount limit removed: {{name}}",
 				"employmentTermsCreated": "Employment terms added: {{name}}",
 				"employmentTermsUpdated": "Employment terms updated: {{name}}",
 				"employmentTermsChangedFromDate": "Employment terms changed from a date: {{name}}",
@@ -3127,6 +3249,9 @@
 				"leaveDurationUpdated": "Leave duration changed",
 				"leaveDurationDeleted": "Leave duration removed",
 				"leaveDurationsReordered": "Leave durations reordered",
+				"leaveHeadcountLimitCreated": "Leave headcount limit added",
+				"leaveHeadcountLimitUpdated": "Leave headcount limit changed",
+				"leaveHeadcountLimitDeleted": "Leave headcount limit removed",
 				"employmentTermsCreated": "Employment terms added",
 				"employmentTermsUpdated": "Employment terms updated",
 				"employmentTermsChangedFromDate": "Employment terms changed from a date",
@@ -3193,6 +3318,7 @@
 				"EmploymentTerms": "Employment terms",
 				"LeaveType": "Leave type",
 				"LeaveDuration": "Leave duration",
+				"LeaveHeadcountLimit": "Leave headcount limit",
 				"ScheduleRosterChange": "Roster change"
 			}
 		},

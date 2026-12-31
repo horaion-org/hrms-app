@@ -32,7 +32,12 @@ describe("an area's level", () => {
 		const company = offeredKeys("settingsLeave", "COMPANY");
 		const local = offeredKeys("settingsLeave", "LOCAL");
 		expect(company).toContain("leave_type:read");
-		expect(local).toEqual(["leave_duration:read", "leave_duration:update"]);
+		expect(local).toEqual([
+			"leave_duration:read",
+			"leave_duration:update",
+			"leave_headcount_limit:read",
+			"leave_headcount_limit:update",
+		]);
 		expect(areaLevel(local, local)).toBe("MANAGE");
 		expect(offeredKeys("settingsWorkPolicy", "LOCAL")).toEqual([]);
 	});

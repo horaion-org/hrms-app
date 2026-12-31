@@ -79,6 +79,7 @@ describe("the role editor's areas", () => {
 			"shift_preference:update",
 		]);
 		expect(areaOf("leave_duration:update")).toBe("settingsLeave");
+		expect(areaOf("leave_headcount_limit:update")).toBe("settingsLeave");
 		expect(areaOf("audit_event:read")).toBe("organisation");
 	});
 });

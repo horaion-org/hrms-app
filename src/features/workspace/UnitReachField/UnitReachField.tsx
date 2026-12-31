@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { countryName } from "@/common/countries";
 import type { FunctionComponent } from "@/common/types";
@@ -14,6 +15,16 @@ import { branchGroupLabel } from "@/features/workspace/unitChoices";
 
 const key = "workspace.unitReach";
 
+/** One more way to say where an item applies, offered after the units. */
+type ExtraReachChoice = {
+	label: string;
+	description: string;
+	checked: boolean;
+	onChoose: () => void;
+	/** What to choose from, shown in place of the units while the choice is checked. */
+	control: ReactNode;
+};
+
 export type UnitReachFieldProps = {
 	choices: UnitReachChoices;
 	value: UnitReachValue;
@@ -28,12 +39,15 @@ export type UnitReachFieldProps = {
 	 * One choice still shows, checked, so the person reads where it applies.
 	 */
 	reaches?: ReadonlyArray<UnitReach>;
+	/** One more choice, such as chosen job titles; its owner holds whether it is checked. */
+	extraChoice?: ExtraReachChoice;
 };
 
 /**
  * Where a company item applies (ADR-0072, ADR-0077): the whole company, chosen
  * Branches (every Department in them, now and later) or chosen Departments,
- * then the Branches or the Departments, grouped by Branch, to choose from.
+ * then the Branches or the Departments, grouped by Branch, to choose from. A
+ * caller can offer one more choice, with its own control, after these.
  */
 export const UnitReachField = ({
 	choices,
@@ -43,12 +57,14 @@ export const UnitReachField = ({
 	disabled,
 	error,
 	reaches = UNIT_REACHES,
+	extraChoice,
 }: UnitReachFieldProps): FunctionComponent => {
 	const { t, i18n } = useTranslation();
 	const groupId = `${idPrefix}-applies-to`;
 	const unitsId = `${idPrefix}-units`;
 	const { hintId, errorId } = formRowIds(unitsId);
 	const byBranch = value.appliesTo === "BRANCHES";
+	const extraChecked = extraChoice?.checked === true;
 	return (
 		<div className="flex flex-col gap-4">
 			<div className="flex flex-col gap-2">
@@ -63,7 +79,7 @@ export const UnitReachField = ({
 						(reach) => (
 							<RadioCard
 								key={reach}
-								checked={value.appliesTo === reach}
+								checked={!extraChecked && value.appliesTo === reach}
 								description={t(`${key}.descriptions.${reach}`)}
 								disabled={disabled}
 								label={t(`${key}.choices.${reach}`)}
@@ -75,9 +91,21 @@ export const UnitReachField = ({
 							/>
 						)
 					)}
+					{extraChoice && (
+						<RadioCard
+							checked={extraChecked}
+							description={extraChoice.description}
+							disabled={disabled}
+							label={extraChoice.label}
+							name={groupId}
+							value="EXTRA"
+							onChange={extraChoice.onChoose}
+						/>
+					)}
 				</div>
 			</div>
-			{value.appliesTo !== "COMPANY" && (
+			{extraChecked && extraChoice.control}
+			{!extraChecked && value.appliesTo !== "COMPANY" && (
 				<FormRow
 					required
 					error={error}

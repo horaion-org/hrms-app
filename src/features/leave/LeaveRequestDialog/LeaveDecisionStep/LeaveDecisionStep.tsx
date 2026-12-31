@@ -9,6 +9,14 @@ import {
 /** The decision being confirmed. */
 export type LeaveDecision = "approve" | "reject";
 
+/** Why approving needs a comment. */
+export type ApprovalCommentReason = "pastDays" | "overHeadcountLimit";
+
+const commentHints = {
+	pastDays: "leave.pastDaysComment",
+	overHeadcountLimit: "leave.headcountLimit.commentHint",
+} as const satisfies Record<ApprovalCommentReason, string>;
+
 export type LeaveDecisionStepProps = {
 	/** The form's id, so the dialog's footer can submit it. */
 	id: string;
@@ -16,10 +24,11 @@ export type LeaveDecisionStepProps = {
 	/** The rejection reason (required) or the approval comment (optional), as typed. */
 	note: string;
 	/**
-	 * Approval only: the comment is required too, because the leave reaches
-	 * back before today and the member must be told why.
+	 * Approval only: why the comment is required too. The leave reaches back
+	 * before today and the member must be told why, or approving goes over a
+	 * leave headcount limit. Left out, the comment is optional.
 	 */
-	commentRequired?: boolean;
+	commentReason?: ApprovalCommentReason;
 	/** Why the note was refused or is missing. */
 	error?: string;
 	/**
@@ -36,15 +45,14 @@ export type LeaveDecisionStepProps = {
 
 /**
  * The confirmation step under a request: a reason to reject it, which is
- * required, or a comment to approve it, which is not unless the leave
- * reaches back before today. The dialog's footer
- * submits it; the dialog decides what a submit does.
+ * required, or a comment to approve it, which is not unless
+ * `commentReason` says why. The dialog's footer submits it; the dialog decides what a submit does.
  */
 export const LeaveDecisionStep = ({
 	id,
 	decision,
 	note,
-	commentRequired = false,
+	commentReason,
 	error,
 	stepNote,
 	noteMaxLength,
@@ -53,7 +61,7 @@ export const LeaveDecisionStep = ({
 }: LeaveDecisionStepProps): FunctionComponent => {
 	const { t } = useTranslation();
 	const rejecting = decision === "reject";
-	const required = rejecting || commentRequired;
+	const required = rejecting || commentReason !== undefined;
 	return (
 		<form
 			noValidate
@@ -102,9 +110,9 @@ export const LeaveDecisionStep = ({
 					onNoteChange(event.target.value);
 				}}
 			/>
-			{commentRequired && !rejecting && (
+			{commentReason && !rejecting && (
 				<p className="mt-2 text-sm text-neutral-700">
-					{t("leave.pastDaysComment")}
+					{t(commentHints[commentReason])}
 				</p>
 			)}
 			{error && (

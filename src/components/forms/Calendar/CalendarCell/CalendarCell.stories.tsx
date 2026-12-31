@@ -36,6 +36,21 @@ export const OutsideMonth: Story = {
 	},
 };
 export const Disabled: Story = { args: { disabled: true } };
+/** A day that cannot be picked, saying why. */
+export const Full: Story = {
+	args: {
+		disabled: true,
+		tag: { text: "Full", tone: "neutral" },
+		"aria-label": "Wednesday, 10 June 2026, Full",
+	},
+};
+/** A day that can be picked, with a warning. */
+export const FullWarned: Story = {
+	args: {
+		tag: { text: "Full", tone: "warning" },
+		"aria-label": "Wednesday, 10 June 2026, Full",
+	},
+};
 export const Selected: Story = { args: { selected: true } };
 export const Today: Story = { args: { today: true } };
 export const SelectedToday: Story = { args: { selected: true, today: true } };

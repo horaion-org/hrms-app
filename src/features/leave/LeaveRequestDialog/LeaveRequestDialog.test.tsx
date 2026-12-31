@@ -11,7 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { I18nextProvider } from "react-i18next";
 import { configureApiClient, resetApiClient } from "@/common/api-client";
-import { envelope, stubApi } from "@/common/testing/stubApi";
+import { envelope, problemReply, stubApi } from "@/common/testing/stubApi";
 import { authTestI18n } from "@/features/auth/testingI18n";
 import { approvalKeys } from "@/features/approvals/api";
 import { leaveOptionsQuery, rosteredDaysQuery } from "@/features/leave/api";
@@ -21,12 +21,15 @@ import {
 	LEAVE_TYPE_FIXTURES,
 	leaveAtStepFixture,
 	partDayLeaveFixture,
+	requestHeadcountLimitDayFixture,
 } from "@/features/leave/fixtures";
+import { requestHeadcountLimitDaysQuery } from "@/features/leave/leaveHeadcountLimitDays";
 import {
 	LeaveRequestDialog,
 	type LeaveApplyFormInput,
 	type LeaveReview,
 } from "@/features/leave/LeaveRequestDialog";
+import type { LeaveRequest } from "@/features/leave/types";
 
 /** The dialog reads rostered days, and an approval's steps, through the query cache. */
 const render = (
@@ -745,6 +748,177 @@ it("asks what approving a part day with no shift that day would do, sending its 
 			}
 		);
 	});
+	resetApiClient();
+	vi.unstubAllGlobals();
+});
+
+/** The dialog for a reviewer, with the request's days against the limits already read and nobody rostered. */
+const renderAgainstLimit = (
+	request: LeaveRequest,
+	{
+		over = true,
+		mode = "approve",
+		own = false,
+		today = BEFORE_THE_LEAVE,
+		onApprove = vi.fn<LeaveReview["onApprove"]>(),
+	}: {
+		over?: boolean;
+		mode?: "view" | "approve" | "reject";
+		own?: boolean;
+		today?: string;
+		onApprove?: LeaveReview["onApprove"];
+	} = {}
+): void => {
+	const client = new QueryClient({
+		defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+	});
+	client.setQueryData(
+		requestHeadcountLimitDaysQuery(
+			"c-1",
+			request.membershipId,
+			request.leaveRequestId
+		).queryKey,
+		[requestHeadcountLimitDayFixture({ date: request.startDate, over })]
+	);
+	client.setQueryData(
+		rosteredDaysQuery(
+			"c-1",
+			{ start: request.startDate, end: request.endDate },
+			request.membershipId
+		).queryKey,
+		[]
+	);
+	render(
+		<I18nextProvider i18n={authTestI18n}>
+			<LeaveRequestDialog
+				lifecycle={{ companyId: "c-1", own, onDone: vi.fn() }}
+				mode={mode}
+				request={request}
+				review={reviewWith({ onApprove })}
+				today={today}
+				onClose={vi.fn()}
+			/>
+		</I18nextProvider>,
+		client
+	);
+};
+const limitWarning = (): HTMLElement | null =>
+	screen.queryByText(/^Over the limit on/);
+
+it.each([
+	["in one review", pending],
+	["at the last step of a flow", leaveAtStepFixture(2)],
+])(
+	"needs a comment to approve over a headcount limit %s, then sends it",
+	async (_, request) => {
+		const user = userEvent.setup();
+		const onApprove = vi.fn<LeaveReview["onApprove"]>();
+		renderAgainstLimit(request, { onApprove });
+
+		expect(limitWarning()).toBeVisible();
+		const comment = screen.getByRole("textbox", { name: "Comment" });
+		expect(comment).toBeRequired();
+		expect(screen.getByText("Needed to approve over the limit.")).toBeVisible();
+		await user.type(comment, "   ");
+		await user.click(screen.getByRole("button", { name: "Approve anyway" }));
+		expect(onApprove).not.toHaveBeenCalled();
+		expect(comment).toHaveAccessibleDescription(
+			"Add a comment to approve over the limit."
+		);
+
+		await user.clear(comment);
+		await user.type(comment, "Cover arranged");
+		await user.click(screen.getByRole("button", { name: "Approve anyway" }));
+		expect(onApprove).toHaveBeenCalledWith(request, "Cover arranged", false);
+	}
+);
+
+it("asks nothing more when every day fits the headcount limit", () => {
+	renderAgainstLimit(pending, { over: false });
+
+	expect(limitWarning()).toBeNull();
+	expect(
+		screen.getByRole("textbox", { name: "Comment (optional)" })
+	).not.toBeRequired();
+	expect(
+		screen.getByRole("button", { name: "Confirm approval" })
+	).toBeEnabled();
+});
+
+it("shows the days over a headcount limit before a flow's last step, and asks no comment there", () => {
+	renderAgainstLimit(leaveAtStepFixture(1));
+
+	expect(limitWarning()).toBeVisible();
+	expect(
+		screen.getByRole("textbox", { name: "Comment (optional)" })
+	).not.toBeRequired();
+	expect(
+		screen.getByRole("button", { name: "Confirm approval" })
+	).toBeEnabled();
+});
+
+it("shows the days over a headcount limit while reading the request, and not while rejecting it", async () => {
+	const user = userEvent.setup();
+	renderAgainstLimit(pending, { mode: "view" });
+	expect(limitWarning()).toBeVisible();
+
+	await user.click(screen.getByRole("button", { name: "Reject" }));
+
+	expect(limitWarning()).toBeNull();
+	expect(
+		screen.getByRole("button", { name: "Confirm rejection" })
+	).toBeEnabled();
+});
+
+it("keeps the past-days hint when the leave is also over a headcount limit", () => {
+	renderAgainstLimit(pending, { today: AFTER_THE_LEAVE_STARTED });
+
+	expect(
+		screen.getByText(/^This leave includes days before today/)
+	).toBeVisible();
+	expect(screen.queryByText("Needed to approve over the limit.")).toBeNull();
+	expect(screen.getByRole("button", { name: "Approve anyway" })).toBeVisible();
+});
+
+it("never shows a member their own request against the headcount limit", () => {
+	renderAgainstLimit(pending, { mode: "view", own: true });
+
+	expect(limitWarning()).toBeNull();
+});
+
+it("lets an approval be confirmed when its headcount limit days cannot be read", async () => {
+	configureApiClient({
+		accessToken: () => Promise.resolve("test-pass"),
+		renew: () => Promise.resolve({ kind: "expired" }),
+		onUnauthenticated: () => {},
+	});
+	const requestPath = `/api/v1/companies/c-1/member-profiles/${pending.membershipId}/leave-requests`;
+	const calls = stubApi({
+		[`GET ${requestPath}/rostered-days`]: { status: 200, body: envelope([]) },
+		[`GET ${requestPath}/${pending.leaveRequestId}/headcount-limit-days`]:
+			problemReply(400, "BROKEN"),
+	});
+	render(
+		<I18nextProvider i18n={authTestI18n}>
+			<LeaveRequestDialog
+				lifecycle={{ companyId: "c-1", own: false, onDone: vi.fn() }}
+				mode="approve"
+				request={pending}
+				review={reviewWith()}
+				today={BEFORE_THE_LEAVE}
+				onClose={vi.fn()}
+			/>
+		</I18nextProvider>
+	);
+	const confirm = screen.getByRole("button", { name: "Confirm approval" });
+	expect(confirm).toBeDisabled();
+
+	await waitFor(() => {
+		expect(confirm).toBeEnabled();
+	});
+	expect(
+		calls.some((call) => call.path.endsWith("/headcount-limit-days"))
+	).toBe(true);
 	resetApiClient();
 	vi.unstubAllGlobals();
 });

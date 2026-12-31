@@ -4,8 +4,13 @@ import userEvent from "@testing-library/user-event";
 import { expect, it } from "vitest";
 import * as stories from "./UnitReachField.stories";
 
-const { WholeCompany, ChosenBranches, NoDepartmentChosen, DepartmentsOnly } =
-	composeStories(stories);
+const {
+	WholeCompany,
+	ChosenBranches,
+	NoDepartmentChosen,
+	DepartmentsOnly,
+	WithOneMoreChoice,
+} = composeStories(stories);
 
 it("given_wholeCompany_when_shown_then_threeChoicesAndNoUnitsToPick", () => {
 	render(<WholeCompany />);
@@ -59,4 +64,31 @@ it("given_onlyDepartmentsOffered_when_shown_then_oneCheckedChoiceWithTheirDepart
 	expect(
 		screen.getByRole("button", { name: "Chosen departments" })
 	).toHaveTextContent("Kitchen");
+});
+
+it("given_oneMoreChoice_when_checked_then_onlyItIsCheckedAndItsControlShows", () => {
+	render(<WithOneMoreChoice />);
+
+	const group = screen.getByRole("radiogroup", { name: /Applies to/ });
+	expect(within(group).getAllByRole("radio")).toHaveLength(4);
+	expect(
+		screen.getByRole("radio", { name: "Chosen job titles" })
+	).toBeChecked();
+	expect(
+		screen.getByRole("radio", { name: "Whole company" })
+	).not.toBeChecked();
+	expect(screen.getByText("Cook, Bartender")).toBeVisible();
+});
+
+it("given_oneMoreChoice_when_anotherIsPicked_then_theUnitsTakeOverAndItCanBePickedAgain", async () => {
+	const user = userEvent.setup();
+	render(<WithOneMoreChoice />);
+
+	await user.click(screen.getByRole("radio", { name: "Chosen branches" }));
+	expect(screen.getByRole("button", { name: "Chosen branches" })).toBeVisible();
+	expect(screen.queryByText("Cook, Bartender")).toBeNull();
+
+	await user.click(screen.getByRole("radio", { name: "Chosen job titles" }));
+	expect(screen.getByText("Cook, Bartender")).toBeVisible();
+	expect(screen.queryByRole("button", { name: "Chosen branches" })).toBeNull();
 });

@@ -41,6 +41,42 @@ it("keeps a draft open until both dates are chosen and returns focus", async () 
 	});
 });
 
+it("marks a range's full days, starting it on a warned day but never on a disabled one", async () => {
+	const user = userEvent.setup();
+	const onChange = vi.fn();
+	render(
+		<I18nextProvider i18n={authTestI18n}>
+			<DatePicker
+				isDateDisabled={(date) => date === "2026-06-11"}
+				label="Leave dates"
+				value={{ start: "2026-06-08", end: "2026-06-09" }}
+				dayTag={(date) =>
+					date === "2026-06-11"
+						? { text: "Full", tone: "neutral" }
+						: date === "2026-06-12"
+							? { text: "Full", tone: "warning" }
+							: undefined
+				}
+				onChange={onChange}
+			/>
+		</I18nextProvider>
+	);
+	await user.click(screen.getByRole("button", { name: /^Leave dates:/ }));
+	await user.click(
+		screen.getByRole("gridcell", { name: "Thursday, 11 June 2026, Full" })
+	);
+	await user.click(
+		screen.getByRole("gridcell", { name: "Friday, 12 June 2026, Full" })
+	);
+	await user.click(
+		screen.getByRole("gridcell", { name: "Saturday, 13 June 2026" })
+	);
+	expect(onChange).toHaveBeenCalledExactlyOnceWith({
+		start: "2026-06-12",
+		end: "2026-06-13",
+	});
+});
+
 describe("DatePicker date format", () => {
 	it.each([
 		["en", "18 May 2026 – 14 Jun 2026", "22 Mar 1987"],

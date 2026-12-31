@@ -1,7 +1,10 @@
 import type { ComponentPropsWithRef } from "react";
 import type { FunctionComponent } from "@/common/types";
 import { joinClassNames } from "@/common/joinClassNames";
-import type { RangePosition } from "@/components/forms/Calendar/Calendar.constants";
+import type {
+	CalendarDayTag,
+	RangePosition,
+} from "@/components/forms/Calendar/Calendar.constants";
 
 export type CalendarCellProps = Omit<
 	ComponentPropsWithRef<"button">,
@@ -14,6 +17,14 @@ export type CalendarCellProps = Omit<
 	weekend?: boolean;
 	outsideMonth?: boolean;
 	disabled?: boolean;
+	/** A word under the day's number; the caller also puts it in the accessible name. */
+	tag?: CalendarDayTag;
+};
+
+/** A tagged day's own look, while it is not chosen: a chosen day keeps the chosen colours. */
+const tagClasses: Record<CalendarDayTag["tone"], string> = {
+	neutral: "bg-neutral-200",
+	warning: "bg-warning-50 ring-1 ring-inset ring-warning-400",
 };
 
 export const CalendarCell = ({
@@ -24,6 +35,7 @@ export const CalendarCell = ({
 	weekend = false,
 	outsideMonth = false,
 	disabled = false,
+	tag,
 	className,
 	children,
 	onClick,
@@ -58,6 +70,7 @@ export const CalendarCell = ({
 						: weekend
 							? "text-ink-blue-500"
 							: "text-neutral-900"),
+			tag && !selected && !rangePosition && tagClasses[tag.tone],
 			today &&
 				"underline decoration-ink-blue-500 decoration-2 underline-offset-4",
 			className
@@ -67,5 +80,6 @@ export const CalendarCell = ({
 		}}
 	>
 		{children}
+		{tag && <span className="block text-[0.625rem] leading-3">{tag.text}</span>}
 	</button>
 );
