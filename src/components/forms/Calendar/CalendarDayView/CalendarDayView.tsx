@@ -99,8 +99,8 @@ export const CalendarDayView = ({
 								outsideMonth={day.outsideMonth}
 								rangePosition={draftOnly && position ? "start" : position}
 								rangePreview={Boolean(draftStart && position)}
-								tag={tag}
 								tabIndex={day.date === focusedDate ? 0 : -1}
+								tag={tag}
 								today={day.date === today}
 								weekend={day.weekend}
 								aria-description={

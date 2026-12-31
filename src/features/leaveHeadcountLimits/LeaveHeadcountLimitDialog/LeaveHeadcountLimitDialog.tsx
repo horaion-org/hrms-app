@@ -354,7 +354,7 @@ export const LeaveHeadcountLimitDialog = ({
 										description: t(`${key}.jobTitlesDescription`),
 										checked: byJobTitle,
 										control: jobTitleField,
-										onChoose: () => {
+										onChoose: (): void => {
 											setValue("byJobTitle", true);
 											// No unit is asked for or sent while job titles say who.
 											field.onChange({ ...field.value, appliesTo: "COMPANY" });

@@ -134,6 +134,7 @@ describe("LeaveHeadcountLimitDialog", () => {
 		await user.click(screen.getByRole("radio", { name: "Always" }));
 		const counted = screen.getByRole("group", { name: "Leave that counts" });
 		for (const box of within(counted).getAllByRole("checkbox"))
+			// eslint-disable-next-line no-await-in-loop
 			await user.click(box);
 		await user.click(add());
 		expect(

@@ -637,7 +637,7 @@ const later = earlier.add(2, "day");
 
 /** The own form, its roster clear, with `fullDays` as the API answers them. */
 const openOwnForm = async (
-	fullDays: ReturnType<typeof envelope> | null,
+	fullDays: unknown,
 	onCreate = vi.fn()
 ): Promise<ReturnType<typeof stubApi>> => {
 	const calls = stubApi({
@@ -667,10 +667,12 @@ const openOwnForm = async (
 };
 const pickDates = async (
 	user: ReturnType<typeof userEvent.setup>,
-	...dates: Array<dayjs.Dayjs>
+	start: dayjs.Dayjs,
+	end: dayjs.Dayjs
 ): Promise<void> => {
 	await user.click(screen.getByRole("button", { name: /^Leave dates:/ }));
-	for (const date of dates) await user.click(dayCell(date));
+	await user.click(dayCell(start));
+	await user.click(dayCell(end));
 };
 const submitButton = (): HTMLElement =>
 	screen.getByRole("button", { name: "Submit request" });

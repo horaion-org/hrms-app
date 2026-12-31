@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { TFunction } from "i18next";
 import { Badge } from "@/components/ui/Badge";
 import type { DataTableColumn } from "@/components/ui/DataTable";
@@ -71,7 +72,7 @@ export const leaveHeadcountLimitColumns = (
 			id: "whenFull",
 			header: t(`${key}.whenFull`),
 			headerClassName: "w-30",
-			cell: (limit) => {
+			cell: (limit): ReactNode => {
 				switch (limit.actionWhenLimitReached) {
 					case "BLOCK_REQUEST":
 						return <Badge tone="error">{t(`${key}.words.blocks`)}</Badge>;
