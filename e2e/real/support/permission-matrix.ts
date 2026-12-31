@@ -44,7 +44,8 @@ export type Verdict =
 	| "GUARD_ORDER"
 	| "UNDER_GRANT"
 	| "SERVER_ERROR"
-	| "INCONCLUSIVE";
+	| "INCONCLUSIVE"
+	| "NOT_TESTED";
 
 export function grantsFor(keys: string[], scope: GrantScope): Grants {
 	return Object.fromEntries(keys.map((key) => [key, [scope]]));
@@ -95,18 +96,23 @@ export function expectedOutcome(route: RouteDefinition, grants: Grants, isMember
 }
 
 /**
- * Judges an actual status. A write that the guard admits stops at body validation or a random record id, so any
- * non-refusal counts as admitted; a read with real ids must answer 200.
+ * Judges an actual status. A read with real ids must answer 2xx. A write that the guard admits stops at body
+ * validation or a random record id, so any non-refusal counts as admitted.
+ *
+ * `recordExists` is false when the call names a record that was never made (a random id). A 404 then says nothing about
+ * access: a read is NOT_TESTED, and so is a write the caller should have been refused.
  */
-export function judge(expected: Expectation, status: number, method: string, keyHeldElsewhere: boolean): Verdict {
+export function judge(expected: Expectation, status: number, method: string, keyHeldElsewhere: boolean, recordExists: boolean): Verdict {
 	if (status >= 500) return "SERVER_ERROR";
 	const refused = status === 403 || status === 404;
 	const success = status >= 200 && status < 300;
+	const isRead = method === "GET";
+	if (!recordExists && status === 404 && (isRead || expected !== "PASS")) return "NOT_TESTED";
 	switch (expected) {
 		case "PASS":
-			if (status === 403) return "UNDER_GRANT";
-			if (method === "GET" && status === 404) return "UNDER_GRANT";
-			return "OK";
+			if (status === 403 || (isRead && status === 404)) return "UNDER_GRANT";
+			// A read stopped by validation was given values the route does not take, so nothing was read.
+			return isRead && !success ? "NOT_TESTED" : "OK";
 		case "REFUSE":
 		case "HIDE":
 			if (refused) return "OK";
@@ -115,7 +121,7 @@ export function judge(expected: Expectation, status: number, method: string, key
 			// route authorises the record in the service, validation may legitimately run first.
 			return keyHeldElsewhere ? "INCONCLUSIVE" : "GUARD_ORDER";
 		case "EITHER":
-			return "OK";
+			return isRead && !success && !refused ? "NOT_TESTED" : "OK";
 	}
 }
 

@@ -17,15 +17,18 @@ import {
 	type RouteDefinition,
 	type Verdict,
 } from "./support/permission-matrix";
-import { readSeed, type Seed, WEEKS } from "./support/seed-data";
+import { addDays, readSeed, type Seed, WEEKS } from "./support/seed-data";
 import { ROLE_KEYS } from "./support/roles";
+import { createSchedule, generateAndWait, schedulePath } from "./support/schedules";
 import { actual } from "./support/ui";
 
 /**
  * E2E-PM: the permission matrix. Every company route in the backend (extracted from the controllers into
  * run/routes.json by tools/extract_routes.py) is called as every user type, per department variant, and judged
- * against the expected answer of its guard. Writes never change data: an admitted write stops at an empty body ({}), an empty upload, or a
- * random id for the record it would act on. Results: run/matrix-results.json and run/matrix.md.
+ * against the expected answer of its guard. An admitted write changes nothing: it stops at an empty body ({}), an empty
+ * upload, or a random id for the record it would act on. A write that must be refused names the real record, since a
+ * 404 for a random id would prove nothing. A route no admitted caller got a real answer from is listed as not tested.
+ * Results: run/matrix-results.json and run/matrix.md.
  */
 
 const ROUTES_FILE = process.env["E2E_ROUTES_FILE"] ?? `${RUN_DIRECTORY}/run/routes.json`;
@@ -72,7 +75,7 @@ test("E2E-PM-001 every route × every user type answers as its guard says", asyn
 	for (const route of companyRoutes) {
 		for (const variant of variantsFor(route)) {
 			const binding = bindingFor(route, variant, seed, fixtures);
-			if (!binding) continue;
+			if (!binding || hasUnfilledValue(binding.url)) continue;
 			// Company B's owner also calls company A's own routes (every method): a non-member must be refused.
 			const callers: Role[] = variant === "company-b" ? ["ownerB", "admin"] : variant === "operations" ? [...COMPANY_A_ROLES, "ownerB"] : COMPANY_A_ROLES;
 			for (const role of callers) {
@@ -88,9 +91,11 @@ test("E2E-PM-001 every route × every user type answers as its guard says", asyn
 							? "REFUSE"
 							: variant === "mismatch"
 							? mismatchExpectation(route)
-							: (meRecordExpectation(route, role, binding.department) ??
-								(binding.notFoundAccepted ? "EITHER" : expectedOutcome(route, grants[role], isMember, binding.target)));
-				const status = await call(clients[role], route, binding.url);
+							: (meRecordExpectation(route, role, binding.department) ?? expectedOutcome(route, grants[role], isMember, binding.target));
+				const mustBeRefused = expected === "REFUSE" || expected === "HIDE";
+				const url = mustBeRefused ? binding.realRecordUrl : binding.url;
+				const recordExists = binding.recordExists && (mustBeRefused || url === binding.realRecordUrl);
+				const status = await call(clients[role], route, url);
 				const key = typeof route.guard === "object" ? route.guard.key : String(route.guard);
 				const heldElsewhere = typeof route.guard === "object" && (grants[role][route.guard.key] ?? []).length > 0;
 				rows.push({
@@ -100,10 +105,10 @@ test("E2E-PM-001 every route × every user type answers as its guard says", asyn
 					mode: typeof route.guard === "object" ? route.guard.target : String(route.guard),
 					variant,
 					role,
-					url: binding.url,
+					url,
 					expected,
 					status: status.status,
-					verdict: status.leak ? "LEAK" : judge(expected, status.status, route.method, heldElsewhere),
+					verdict: status.leak ? "LEAK" : judge(expected, status.status, route.method, heldElsewhere, recordExists),
 					note: status.leak ? `body names ${status.leak}` : undefined,
 				});
 			}
@@ -114,7 +119,7 @@ test("E2E-PM-001 every route × every user type answers as its guard says", asyn
 	for (const route of routes.filter((candidate) => candidate.path.startsWith("/api/v1/me") && candidate.method === "GET")) {
 		for (const role of COMPANY_A_ROLES) {
 			const status = await call(clients[role], route, route.path);
-			rows.push({ route: route.path, method: route.method, key: String(route.guard), mode: "SIGNED_IN", variant: "operations", role, url: route.path, expected: "PASS", status: status.status, verdict: judge("PASS", status.status, "GET", false) });
+			rows.push({ route: route.path, method: route.method, key: String(route.guard), mode: "SIGNED_IN", variant: "operations", role, url: route.path, expected: "PASS", status: status.status, verdict: judge("PASS", status.status, "GET", false, true) });
 		}
 	}
 
@@ -136,7 +141,7 @@ test("E2E-PM-001 every route × every user type answers as its guard says", asyn
 	writeResults(rows, unaudited, routes);
 	await cleanFixtures(admin, fixtures);
 
-	const failures = rows.filter((row) => !["OK", "INCONCLUSIVE"].includes(row.verdict));
+	const failures = rows.filter((row) => !["OK", "INCONCLUSIVE", "NOT_TESTED"].includes(row.verdict));
 	expect.soft(unaudited.map((row) => `${row.role} ${row.method} ${row.url}`), "403s without a DENIED audit row").toEqual([]);
 	expect(failures.map((row) => `${row.verdict} ${row.role} ${row.method} ${row.route} [${row.variant}] expected ${row.expected} got ${row.status}`)).toEqual([]);
 });
@@ -161,7 +166,7 @@ function roleGrants(seed: Seed): Record<Role, Grants> {
 function variantsFor(route: RouteDefinition): Variant[] {
 	const params = route.path.match(/\{(\w+)\}/g) ?? [];
 	const variants: Variant[] = ["operations"];
-	const departmentBound = params.some((param) => ["{departmentId}", "{membershipId}", "{leaveRequestId}", "{scheduleId}", "{memberId}"].includes(param));
+	const departmentBound = needsDepartmentInQuery(route) || params.some((param) => ["{departmentId}", "{membershipId}", "{leaveRequestId}", "{scheduleId}", "{memberId}"].includes(param));
 	if (departmentBound) variants.push("support");
 	const hasChildOfDepartment = route.path.includes("{departmentId}/") && /\{(scheduleId|shiftId|constraintId|jobTitleId|memberId)\}/.test(route.path);
 	if (hasChildOfDepartment) variants.push("mismatch");
@@ -178,18 +183,21 @@ function mismatchExpectation(route: RouteDefinition): Expectation {
 	return "HIDE";
 }
 
-/** Ids a route may name: one per department where the record belongs to a department, otherwise one for both. */
-type Fixtures = { perDepartment: Record<string, Record<"operations" | "support", string>>; single: Record<string, string> };
+/**
+ * Ids a route may name: one per department where the record belongs to a department, otherwise one for both.
+ * `neverMade` names the path parameters given a random id because the matrix makes no such record.
+ */
+type Fixtures = { perDepartment: Record<string, Record<"operations" | "support", string>>; single: Record<string, string>; neverMade: Set<string> };
 
 /** Real records per department that the read routes name; created here when the seed does not have them. */
 async function prepareFixtures(admin: ApiClient, seed: Seed): Promise<Fixtures> {
 	const memberIn = (key: string) => seed.members.find((member) => member.key === key)!.membershipId;
-	const operationsMember = memberIn("p5");
+	const operationsMember = memberIn("p7");
 	const supportMember = memberIn("p10");
 	const supportSchedule = expectStatus(
 		await admin.post(`~/branches/${seed.branchId}/departments/${seed.departments.support}/schedules`, {
 			name: "Support matrix week",
-			periodStart: "2027-01-04",
+			periodStart: "2029-01-22",
 			includeLeave: true,
 			allowOpenShifts: false,
 			includedShiftIds: [seed.shifts.day],
@@ -229,7 +237,36 @@ async function prepareFixtures(admin: ApiClient, seed: Seed): Promise<Fixtures> 
 	const notifications = rowsOf((await admin.get("~/me/notifications?page=0&size=5")).data);
 	const leaveTypes = rowsOf((await admin.get("~/leave-types")).data);
 	const termsEntries = (await admin.get(`~/member-profiles/${memberIn("p7")}/employment-terms`)).data;
+	// A week of its own for each member, so the read of one week's availability has a record to find. Only part-timers
+	// have one: the Operations member is the seed's, the Support member becomes one here (409 = an earlier run did it).
+	const partTime = await admin.post(`~/member-profiles/${supportMember}/employment-terms`, { employmentTermsId: seed.termsIds.partTime, effectiveFrom: "2026-11-02", contractedWeekMinutes: null, contractedDayMinutes: null });
+	if (partTime.status !== 409) expectStatus(partTime, 201, "part-time terms");
+	for (const membershipId of [operationsMember, supportMember]) {
+		const windows = [{ day: "MON", startTime: "07:00", endTime: "17:00" }];
+		expectStatus(await admin.put(`~/member-profiles/${membershipId}/availability/weeks/${WEEKS.published}`, { windows }), 200, "availability week");
+	}
+	const annual = leaveTypes.find((type: any) => type.code === "ANNUAL");
+	const limit = expectStatus(await admin.post("~/leave-headcount-limits", { maxPeopleOnLeave: 5, countedLeaveTypeIds: [annual?.leaveTypeId], actionWhenLimitReached: "ALLOW_WITH_WARNING" }), 201, "leave headcount limit");
+	// Support's week is generated so its export has a roster. History keeps a deleted week only once it was generated.
+	const generated = async (departmentId: string, scheduleId: string): Promise<string> => {
+		const { status } = await generateAndWait(admin, seed, departmentId, scheduleId);
+		if (status !== "GENERATED") throw new Error(`matrix week generation ended ${status}`);
+		return scheduleId;
+	};
+	await generated(seed.departments.support, supportSchedule);
+	const deletedSchedule = async (departmentId: string, shiftId: string, constraintId: string): Promise<string> => {
+		const { scheduleId } = await createSchedule(admin, seed, departmentId, { name: "Matrix deleted week", periodStart: "2029-02-05", shiftIds: [shiftId], constraintIds: [constraintId] });
+		await generated(departmentId, scheduleId);
+		expectStatus(await admin.delete(schedulePath(seed, departmentId, scheduleId)), 204, "delete schedule");
+		return scheduleId;
+	};
+	const neverMade = new Set(["runId", "instanceId", "offerId", "changeId"]);
+	const madeOrRandom = (name: string, id: string | undefined) => {
+		if (!id) neverMade.add(name);
+		return id ?? randomUUID();
+	};
 	return {
+		neverMade,
 		perDepartment: {
 		membershipId: { operations: operationsMember, support: supportMember },
 		memberId: { operations: operationsMember, support: supportMember },
@@ -239,30 +276,40 @@ async function prepareFixtures(admin: ApiClient, seed: Seed): Promise<Fixtures> 
 		jobTitleId: { operations: seed.jobTitles.officer, support: seed.jobTitles.agent },
 		shiftId: { operations: seed.shifts.morning, support: seed.shifts.day },
 		constraintId: { operations: seed.constraints.morning, support: seed.constraints.day },
+		deletedScheduleId: {
+			operations: await deletedSchedule(seed.departments.operations, seed.shifts.morning, seed.constraints.morning),
+			support: await deletedSchedule(seed.departments.support, seed.shifts.day, seed.constraints.day),
+		},
 		},
 		single: {
 			skillId: skill.skillId ?? skill.id,
 			flowId: flow.approvalFlowId ?? flow.flowId ?? flow.id,
 			createdFlow: existingFlow ? "" : "yes",
 			accessRoleId: seed.accessRoles.editor,
-			accessRoleAssignmentId: assignments[0]?.accessRoleAssignmentId ?? assignments[0]?.assignmentId ?? randomUUID(),
-			importId: imports[0]?.importId ?? randomUUID(),
-			notificationId: notifications[0]?.notificationId ?? notifications[0]?.id ?? randomUUID(),
-			leaveTypeId: leaveTypes.find((type: any) => type.name === "Study leave")?.leaveTypeId ?? randomUUID(),
-			id: seed.termsIds.partTime,
-			entryId: firstValue(termsEntries, "entryId") ?? randomUUID(),
+			accessRoleAssignmentId: madeOrRandom("accessRoleAssignmentId", assignments[0]?.accessRoleAssignmentId ?? assignments[0]?.assignmentId),
+			importId: madeOrRandom("importId", imports[0]?.importId),
+			notificationId: madeOrRandom("notificationId", notifications[0]?.notificationId ?? notifications[0]?.id),
+			leaveTypeId: madeOrRandom("leaveTypeId", leaveTypes.find((type: any) => type.name === "Study leave")?.leaveTypeId),
+			employmentTermsId: seed.termsIds.partTime,
+			leaveHeadcountLimitId: limit.leaveHeadcountLimitId,
+			workerLeaveRequestId: await leave(seed.membershipIds.worker),
+			month: WEEKS.published.slice(0, 7),
+			date: WEEKS.published,
+			entryId: madeOrRandom("entryId", firstValue(termsEntries, "entryId")),
 			policyConstraintId: seed.policyConstraintId,
 			weekStartMonday: WEEKS.published,
 			day: leaveDay,
 			instanceId: randomUUID(),
 			offerId: randomUUID(),
 			changeId: randomUUID(),
+			runId: randomUUID(),
 		},
 	};
 }
 
 async function cleanFixtures(admin: ApiClient, fixtures: Fixtures): Promise<void> {
 	await admin.delete(`~/approval-flows/${fixtures.single["flowId"]}`);
+	await admin.delete(`~/leave-headcount-limits/${fixtures.single["leaveHeadcountLimitId"]}`);
 }
 
 function firstValue(value: any, key: string): string | undefined {
@@ -281,15 +328,50 @@ const COLLECTION_CREATE = /\/(leave-requests(\/approved)?|notes|skills|employmen
 const QUERY_DEFAULTS: Record<string, string> = {
 	periodStart: WEEKS.published,
 	startDate: WEEKS.published,
-	endDate: "2026-11-22",
+	endDate: addDays(WEEKS.published, 6),
+	firstDay: WEEKS.published,
+	lastDay: addDays(WEEKS.published, 6),
+	leaveType: "ANNUAL",
 	subjectType: "SCHEDULE_PUBLICATION",
 	page: "0",
 	size: "5",
 	audience: "PERSONAL",
 };
 
-/** Ids for one call. Writes act on a random id where they take no body, so nothing changes when admitted. */
-type Binding = { url: string; target: CallTarget; foreignIds: boolean; notFoundAccepted: boolean; department: "operations" | "support" };
+/** Routes whose `from` and `to` are months (yyyy-MM); every other range is in days. */
+const MONTH_RANGE = /\/(schedule-months|reports\/overtime)$/;
+
+function needsDepartmentInQuery(route: RouteDefinition): boolean {
+	return route.query.some((parameter) => parameter.required && parameter.name === "departmentId");
+}
+
+/** The route's required query, filled from the path's ids and the defaults. */
+function requiredQuery(route: RouteDefinition, values: Record<string, string>): string {
+	const [from, to] = MONTH_RANGE.test(route.path) ? [WEEKS.published.slice(0, 7), WEEKS.published.slice(0, 7)] : [WEEKS.published, addDays(WEEKS.published, 6)];
+	const queryValues: Record<string, string | undefined> = {
+		...QUERY_DEFAULTS,
+		from,
+		to,
+		subjectId: values["scheduleId"],
+		companyMembershipId: values["membershipId"],
+		departmentId: values["departmentId"],
+		weekStartMonday: WEEKS.published,
+	};
+	const names = route.query.filter((parameter) => parameter.required).map((parameter) => parameter.name);
+	return names.length ? `?${names.map((name) => `${name}=${queryValues[name]}`).join("&")}` : "";
+}
+
+/** A path id or query value the matrix has nothing for: the route is not called and is listed as not tested. */
+function hasUnfilledValue(url: string): boolean {
+	return url.includes("{") || url.includes("undefined");
+}
+
+/**
+ * Ids for one call. `realRecordUrl` names the record itself, for reads and for callers who must be refused. `url` is
+ * the same for a read; for a write it names a random record, so nothing changes when admitted. Where the matrix made
+ * no such record (`recordExists` false) both name the random one.
+ */
+type Binding = { url: string; realRecordUrl: string; recordExists: boolean; target: CallTarget; foreignIds: boolean; department: "operations" | "support" };
 
 function bindingFor(route: RouteDefinition, variant: Variant, seed: Seed, fixtures: Fixtures): Binding | null {
 	if (route.method === "DELETE" && route.body === "json") return null;
@@ -302,43 +384,54 @@ function bindingFor(route: RouteDefinition, variant: Variant, seed: Seed, fixtur
 	};
 	for (const [name, perDepartment] of Object.entries(fixtures.perDepartment)) values[name] = perDepartment[department];
 	if (route.path.includes("scheduling-policy/constraints/{constraintId}")) values["constraintId"] = fixtures.single["policyConstraintId"] ?? "";
+	if (route.path.includes("/deleted-schedules/")) values["scheduleId"] = values["deletedScheduleId"] ?? "";
+	if (route.path.includes("/me/leave-requests/")) values["leaveRequestId"] = fixtures.single["workerLeaveRequestId"] ?? "";
+	values["companyMembershipId"] = values["membershipId"] ?? "";
 	values["subjectId"] = values["scheduleId"] ?? "";
 
 	const params = [...route.path.matchAll(/\{(\w+)\}/g)].map((match) => match[1] ?? "");
 	const leaf = params[params.length - 1] ?? "";
+	const query = requiredQuery(route, values);
+	const realRecordUrl = bindPath(route.path, values) + query;
 	// A write on a record acts on a random id of that record (admitted → 404, nothing changes); only a create on a
-	// collection keeps the real parent ids and sends an empty body, which validation refuses (admitted → 400).
+	// collection keeps the real parent ids and sends an empty body, which validation refuses (admitted → 400). A day,
+	// week or month is no record id: with a body it is refused by validation, without one it names a week nobody set.
 	const isWrite = route.method !== "GET";
 	const createsInCollection = isWrite && route.method === "POST" && route.body !== null && COLLECTION_CREATE.test(route.path);
-	if (isWrite && !createsInCollection && leaf && !["companyId", "branchId", "departmentId"].includes(leaf)) {
-		values[leaf] = randomUUID();
-	}
-	const query = route.query.filter((parameter) => parameter.required).map((parameter) => parameter.name);
-	const queryValues: Record<string, string> = { ...QUERY_DEFAULTS, subjectId: values["scheduleId"] ?? "", companyMembershipId: values["membershipId"] ?? "", weekStartMonday: WEEKS.published };
-	const url = bindPath(route.path, values) + (query.length ? `?${query.map((name) => `${name}=${queryValues[name]}`).join("&")}` : "");
+	const isPeriod = ["day", "date", "month", "weekStartMonday"].includes(leaf);
+	if (isWrite && isPeriod && route.body === null) values[leaf] = WEEKS.draft;
+	const record = isPeriod ? params.filter((param) => param.endsWith("Id")).pop() : leaf;
+	const isUnit = ["companyId", "branchId", "departmentId"].includes(record ?? "") || (isPeriod && record === "membershipId");
+	if (isWrite && !createsInCollection && record && !isUnit) values[record] = randomUUID();
+	const url = bindPath(route.path, values) + query;
+	const hasRealRecord = !hasUnfilledValue(realRecordUrl);
 	const recordParams = params.filter((param) => !["companyId", "branchId", "departmentId"].includes(param));
 	const target: CallTarget = {
-		pathDepartmentId: route.path.includes("{departmentId}") ? (values["departmentId"] ?? null) : null,
+		// A department named in a required query (`?departmentId=`) is the guard's target as one in the path is.
+		pathDepartmentId: route.path.includes("{departmentId}") || needsDepartmentInQuery(route) ? (values["departmentId"] ?? null) : null,
 		pathBranchOnly: route.path.includes("{branchId}") && !route.path.includes("{departmentId}"),
 		recordDepartmentId: recordParams.some((param) => ["membershipId", "leaveRequestId", "scheduleId", "memberId", "noteId"].includes(param)) ? seed.departments[department] : null,
 		namesRecord: recordParams.length > 0,
 	};
-	// A GET of a record that cannot exist (a random id, a week with no override) may answer 404 to anyone.
-	const notFoundAccepted = route.method === "GET" && ["instanceId", "offerId", "changeId", "weekStartMonday", "importId"].includes(leaf);
-	return { url, target, foreignIds: variant === "company-b" && params.length > 1, notFoundAccepted, department };
+	// The member import's id names no organisation import, and no signed-in user type is a part-timer with a week set.
+	const isNeverMade = /\/(organisation-imports\/\{importId\}|me\/availability\/weeks\/)/.test(route.path) || params.some((param) => fixtures.neverMade.has(param));
+	const recordExists = hasRealRecord && !isNeverMade;
+	const foreignIds = variant === "company-b" && (params.length > 1 || needsDepartmentInQuery(route));
+	return { url, realRecordUrl: hasRealRecord ? realRecordUrl : url, recordExists, target, foreignIds, department };
 }
 
 /**
- * /me routes that name a record: only its owner may read it. The leave requests and notes were created for other
- * people, a notification belongs to the admin, and the published roster lists Operations' staff only.
+ * /me routes that name a record: only its owner may read it. The leave request is the worker's, the notification the
+ * admin's, and the published roster lists Operations' staff only.
  */
 function meRecordExpectation(route: RouteDefinition, role: Role, department: "operations" | "support"): Expectation | null {
 	if (!route.path.includes("/me/") || !/\{(leaveRequestId|notificationId|scheduleId|instanceId|offerId)\}/.test(route.path)) return null;
-	if (route.path.includes("{notificationId}")) return role === "admin" ? "EITHER" : "HIDE";
+	if (route.path.includes("{notificationId}")) return role === "admin" ? "PASS" : "HIDE";
 	if (route.path.includes("{scheduleId}")) {
 		const operationsStaff: Role[] = ["manager", "editor", "approver", "worker"];
 		return department === "operations" && operationsStaff.includes(role) ? "PASS" : "HIDE";
 	}
+	if (route.path.includes("{leaveRequestId}")) return role === "worker" ? "PASS" : "HIDE";
 	return "HIDE";
 }
 
@@ -365,9 +458,8 @@ async function call(client: ApiClient, route: RouteDefinition, url: string): Pro
 
 /** Writes the matrix as JSON and as a route × role markdown table for the report. */
 function writeResults(rows: MatrixRow[], unaudited: MatrixRow[], routes: RouteDefinition[]): void {
-	writeFileSync(`${RUN_DIRECTORY}/run/matrix-results.json`, JSON.stringify({ rows, unaudited }, null, 1));
 	const roles = [...COMPANY_A_ROLES, "ownerB"];
-	const cell = (row?: MatrixRow) => (row ? `${short(row.expected)}/${row.status}${row.verdict === "OK" ? "" : row.verdict === "INCONCLUSIVE" ? " ?" : ` **${row.verdict}**`}` : "");
+	const cell = (row?: MatrixRow) => (row ? `${short(row.expected)}/${row.status}${row.verdict === "OK" ? "" : row.verdict === "INCONCLUSIVE" ? " ?" : row.verdict === "NOT_TESTED" ? " –" : ` **${row.verdict}**`}` : "");
 	const groups = new Map<string, MatrixRow[]>();
 	for (const row of rows) {
 		const id = `${row.method} ${row.route} [${row.variant}]`;
@@ -378,15 +470,24 @@ function writeResults(rows: MatrixRow[], unaudited: MatrixRow[], routes: RouteDe
 		`|---|---|${roles.map(() => "---").join("|")}|`,
 		...[...groups.entries()].map(([id, group]) => `| ${id} | ${group[0]?.key} (${group[0]?.mode}) | ${roles.map((role) => cell(group.find((row) => row.role === role))).join(" | ")} |`),
 	];
-	const tested = new Set(rows.map((row) => `${row.method} ${row.route}`));
 	const companyRoutes = routes.filter((route) => route.path.includes("{companyId}") || route.path.startsWith("/api/v1/me"));
+	const nameOf = (route: RouteDefinition) => `${route.method} ${route.path.replace("/api/v1/companies/{companyId}", "~")}`;
+	const tested = new Set(rows.filter(showsAdmission).map((row) => `${row.method} ${row.route}`));
+	const notTested = [...new Set(companyRoutes.map(nameOf))].filter((name) => !tested.has(name));
 	const summary = [
 		`Routes in the backend: ${routes.length}; company and /me routes: ${companyRoutes.length}; tested: ${tested.size}; calls: ${rows.length}.`,
 		`Verdicts: ${JSON.stringify(rows.reduce((counts: Record<string, number>, row) => ({ ...counts, [row.verdict]: (counts[row.verdict] ?? 0) + 1 }), {}))}.`,
 		`403s without a DENIED audit row: ${unaudited.length}.`,
-		"Cell = expected/actual status. P = pass, R = refuse (403/404), H = hide (404 or 403, no data), E = either. ? = admitted past the guard but stopped by validation before the record-level scope check (inconclusive, not a leak).",
+		`Not tested (no caller who should be admitted got a real answer): ${notTested.join("; ") || "none"}.`,
+		"Cell = expected/actual status. P = pass, R = refuse (403/404), H = hide (404 or 403, no data), E = either. ? = admitted past the guard but stopped by validation before the record-level scope check (inconclusive, not a leak). – = not tested: the record does not exist, or the values were refused.",
 	];
+	writeFileSync(`${RUN_DIRECTORY}/run/matrix-results.json`, JSON.stringify({ rows, unaudited, notTested }, null, 1));
 	writeFileSync(`${RUN_DIRECTORY}/run/matrix.md`, [...summary, "", ...lines].join("\n"));
+}
+
+/** Whether the row proves the route lets someone in: a read that answered, or a write that got past the guard. */
+function showsAdmission(row: MatrixRow): boolean {
+	return row.expected === "PASS" && row.verdict === "OK" && (row.method !== "GET" || row.status < 300);
 }
 
 function short(expected: Expectation): string {
@@ -395,7 +496,7 @@ function short(expected: Expectation): string {
 
 /**
  * E2E-PM-002: lists are filtered to the caller's scope. Every company-level list route (no record or unit in the
- * path) is read as each department-scoped user type, and every departmentId anywhere in the answer must be a
+ * path, date ranges included) is read as each department-scoped user type, and every departmentId in the answer must be a
  * department where that user holds the route's key.
  */
 test("E2E-PM-002 company-level lists only return the caller's departments", async () => {
@@ -407,8 +508,8 @@ test("E2E-PM-002 company-level lists only return the caller's departments", asyn
 		(route) =>
 			route.method === "GET" &&
 			typeof route.guard === "object" &&
-			/^\/api\/v1\/companies\/\{companyId\}\/[\w-]+$/.test(route.path) &&
-			route.query.every((parameter) => !parameter.required || ["companyMembershipId", "weekStartMonday"].includes(parameter.name))
+			/^\/api\/v1\/companies\/\{companyId\}(\/[\w-]+){1,2}$/.test(route.path) &&
+			!route.query.some((parameter) => parameter.required && ["departmentId", "subjectId"].includes(parameter.name))
 	);
 	const findings: string[] = [];
 	const checked: string[] = [];
@@ -419,9 +520,9 @@ test("E2E-PM-002 company-level lists only return the caller's departments", asyn
 			const scopes = grants[role][key] ?? [];
 			if (scopes.some((scope) => scope.kind === "company")) continue;
 			const allowed = new Set(scopes.map((scope) => (scope.kind === "department" ? scope.departmentId : "")));
-			const query = route.query.filter((parameter) => parameter.required).map((parameter) => `${parameter.name}=${parameter.name === "weekStartMonday" ? WEEKS.published : seed.membershipIds.manager}`);
-			const result = await client.get(route.path.replace("/api/v1/companies/{companyId}", "~") + (query.length ? `?${query.join("&")}` : ""));
-			if (result.status !== 200) continue;
+			const result = await client.get(route.path.replace("/api/v1/companies/{companyId}", "~") + requiredQuery(route, { membershipId: seed.membershipIds.manager }));
+			// A file (an export, a template) has no JSON to look through.
+			if (result.status !== 200 || !result.body) continue;
 			checked.push(`${role} ${route.path}`);
 			const foreign = [...collectValues(result.body, "departmentId")].filter((id) => [seed.departments.operations, seed.departments.support].includes(id) && !allowed.has(id));
 			if (foreign.length) findings.push(`${role} GET ${route.path} returned rows of department(s) ${[...new Set(foreign)].join(", ")}`);
