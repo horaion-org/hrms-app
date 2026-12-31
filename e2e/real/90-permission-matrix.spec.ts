@@ -563,15 +563,16 @@ test("E2E-PM-003 a write key cannot be granted without its read key (ADR-0048), 
 	const failures: string[] = [];
 	for (const [write, read] of WRITE_WITHOUT_READ) {
 		const name = `Prereq ${randomUUID().slice(0, 8)}`;
-		const refused = await admin.post("~/access-roles", { name, permissions: [write] });
+		// A company role, so only the missing read key can refuse (every role names its kind, ADR-0049).
+		const refused = await admin.post("~/access-roles", { name, kind: "COMPANY", permissions: [write] });
 		lines.push(`${write} alone → ${refused.status} ${refused.errorCode ?? ""}`);
 		if (refused.status !== 400 || refused.errorCode !== PREREQUISITE_MISSING) failures.push(`${write} without ${read} → ${refused.status} ${refused.errorCode ?? ""}`);
 		if (refused.status === 201) await admin.delete(`~/access-roles/${refused.data?.accessRoleId}`);
 	}
 	// Control: the same key with its read key is accepted; then an update that drops the read key is refused.
-	const control = await admin.post("~/access-roles", { name: `Prereq ${randomUUID().slice(0, 8)}`, permissions: ["schedule:read", "schedule:update"] });
+	const control = await admin.post("~/access-roles", { name: `Prereq ${randomUUID().slice(0, 8)}`, kind: "COMPANY", permissions: ["schedule:read", "schedule:update"] });
 	const roleId = control.data?.accessRoleId;
-	const dropped = await admin.put(`~/access-roles/${roleId}`, { name: control.data?.name, permissions: ["schedule:update"], status: "ACTIVE" });
+	const dropped = await admin.put(`~/access-roles/${roleId}`, { name: control.data?.name, kind: "COMPANY", permissions: ["schedule:update"], status: "ACTIVE" });
 	await admin.delete(`~/access-roles/${roleId}`);
 	lines.push(`with read → ${control.status}; update dropping read → ${dropped.status} ${dropped.errorCode ?? ""}`);
 	actual(testInfo, lines.join("; "));
