@@ -3,6 +3,10 @@ import type {
 	LeaveDurationOption,
 	LeaveRequest,
 } from "@/features/leave/api";
+import type {
+	DayOverHeadcountLimit,
+	RequestHeadcountLimitDay,
+} from "@/features/leave/leaveHeadcountLimitDays";
 
 /** One request as the API answers it, for stories and tests; never sent anywhere. */
 export const leaveFixture = (
@@ -252,3 +256,26 @@ export const LEAVE_DURATION_OPTION_FIXTURES: Array<LeaveDurationOption> = [
 		allowsShiftSameDay: false,
 	},
 ];
+
+/** A day already full for bell attendants, two of two away, that cannot be applied for. */
+export const dayOverHeadcountLimitFixture = (
+	overrides: Partial<DayOverHeadcountLimit> &
+		Pick<DayOverHeadcountLimit, "date">
+): DayOverHeadcountLimit => ({
+	action: "BLOCK_REQUEST",
+	peopleOnLeave: 2,
+	maxPeopleOnLeave: 2,
+	appliesTo: { kind: "JOB_TITLES", names: ["Bell Attendant"] },
+	...overrides,
+});
+
+/** One day of a pending request that approving takes over its limit. */
+export const requestHeadcountLimitDayFixture = (
+	overrides: Partial<RequestHeadcountLimitDay> &
+		Pick<RequestHeadcountLimitDay, "date">
+): RequestHeadcountLimitDay => ({
+	...dayOverHeadcountLimitFixture({ date: overrides.date }),
+	action: "ALLOW_WITH_WARNING",
+	over: true,
+	...overrides,
+});
