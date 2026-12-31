@@ -301,7 +301,16 @@
 		"partDayOwn": "You’re rostered {{shift}} on {{day}}. If your leave is approved, you’ll work {{time}}.",
 		"partDayOwnNoTimes": "You’re rostered on {{day}}. If your leave is approved, you’ll work {{time}}.",
 		"partDayOther": "If approved, {{name}} works {{time}} and {{gap}} needs cover.",
-		"partDayConfirm": "Shorten {{name}}’s shift on {{day}} to {{time}} ({{gap}} will need cover)"
+		"partDayConfirm": "Shorten {{name}}’s shift on {{day}} to {{time}} ({{gap}} will need cover)",
+		"headcountLimit": {
+			"sentence": {
+				"people_one": "At most {{count}} person on leave on the same day.",
+				"people_other": "At most {{count}} people on leave on the same day.",
+				"noPeople": "No leave.",
+				"jobTitles": "{{names}}: at most {{count}} on leave on the same day.",
+				"noJobTitles": "{{names}}: no leave."
+			}
+		}
 	},
 	"approvals": {
 		"panel": {

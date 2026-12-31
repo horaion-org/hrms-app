@@ -301,7 +301,16 @@
 		"partDayOwn": "Tienes turno {{shift}} el {{day}}. Si se aprueba tu permiso, trabajarás {{time}}.",
 		"partDayOwnNoTimes": "Tienes turno el {{day}}. Si se aprueba tu permiso, trabajarás {{time}}.",
 		"partDayOther": "Si se aprueba, {{name}} trabaja {{time}} y {{gap}} necesita cobertura.",
-		"partDayConfirm": "Acortar el turno de {{name}} el {{day}} a {{time}} ({{gap}} necesitará cobertura)"
+		"partDayConfirm": "Acortar el turno de {{name}} el {{day}} a {{time}} ({{gap}} necesitará cobertura)",
+		"headcountLimit": {
+			"sentence": {
+				"people_one": "Como máximo {{count}} persona de permiso el mismo día.",
+				"people_other": "Como máximo {{count}} personas de permiso el mismo día.",
+				"noPeople": "Sin permisos.",
+				"jobTitles": "{{names}}: como máximo {{count}} de permiso el mismo día.",
+				"noJobTitles": "{{names}}: sin permisos."
+			}
+		}
 	},
 	"approvals": {
 		"panel": {
