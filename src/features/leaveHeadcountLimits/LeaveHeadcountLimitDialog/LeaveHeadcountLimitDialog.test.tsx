@@ -29,11 +29,15 @@ const problem = (status: number, errorCode: string): ApiProblemError =>
 
 const add = (): HTMLElement =>
 	screen.getByRole("button", { name: "Add limit" });
+const tickAnnualLeave = (
+	user: ReturnType<typeof userEvent.setup>
+): Promise<void> =>
+	user.click(screen.getByRole("checkbox", { name: "Annual leave" }));
 const appliesTo = (): HTMLElement =>
 	screen.getByRole("radiogroup", { name: /Applies to/ });
 
 describe("LeaveHeadcountLimitDialog", () => {
-	it("starts a new limit for the whole company, always, with every leave type, blocking", async () => {
+	it("starts a new limit for the whole company, always, blocking, with no leave type ticked until one is chosen", async () => {
 		const user = userEvent.setup();
 		const onSave = saving();
 		render(<CompanyAdminAdds onSave={onSave} />);
@@ -44,6 +48,17 @@ describe("LeaveHeadcountLimitDialog", () => {
 		await user.click(
 			screen.getByRole("button", { name: "More How many can be on leave" })
 		);
+		const counted = screen.getByRole("group", { name: "Leave that counts" });
+		expect(within(counted).getAllByRole("checkbox")).toHaveLength(3);
+		for (const box of within(counted).getAllByRole("checkbox"))
+			expect(box).not.toBeChecked();
+		await user.click(add());
+		expect(
+			await screen.findByText("Choose at least one leave type.")
+		).toBeVisible();
+		expect(onSave).not.toHaveBeenCalled();
+
+		await tickAnnualLeave(user);
 		await user.click(add());
 
 		await waitFor(() => {
@@ -55,7 +70,7 @@ describe("LeaveHeadcountLimitDialog", () => {
 				periodStartDate: null,
 				periodEndDate: null,
 				repeatsEveryYear: false,
-				countedLeaveTypeIds: ["lt-annual", "lt-unpaid", "lt-sick"],
+				countedLeaveTypeIds: ["lt-annual"],
 				actionWhenLimitReached: "BLOCK_REQUEST",
 			});
 		});
@@ -65,6 +80,7 @@ describe("LeaveHeadcountLimitDialog", () => {
 		const user = userEvent.setup();
 		const onSave = saving();
 		render(<CompanyAdminAdds onSave={onSave} />);
+		await tickAnnualLeave(user);
 		const preview = screen.getByRole("note");
 
 		await user.click(screen.getByRole("radio", { name: "Chosen job titles" }));
@@ -119,7 +135,7 @@ describe("LeaveHeadcountLimitDialog", () => {
 		});
 	});
 
-	it("asks for both dates between dates, and for at least one leave type", async () => {
+	it("asks for both dates between dates", async () => {
 		const user = userEvent.setup();
 		const onSave = saving();
 		render(<CompanyAdminAdds onSave={onSave} />);
@@ -130,16 +146,6 @@ describe("LeaveHeadcountLimitDialog", () => {
 		);
 		await user.click(add());
 		expect(await screen.findAllByText("Choose a date.")).toHaveLength(2);
-
-		await user.click(screen.getByRole("radio", { name: "Always" }));
-		const counted = screen.getByRole("group", { name: "Leave that counts" });
-		for (const box of within(counted).getAllByRole("checkbox"))
-			// eslint-disable-next-line no-await-in-loop
-			await user.click(box);
-		await user.click(add());
-		expect(
-			await screen.findByText("Choose at least one leave type.")
-		).toBeVisible();
 		expect(onSave).not.toHaveBeenCalled();
 	});
 

@@ -19,11 +19,10 @@ const REACH: ManageableReach = {
 	reaches: ["COMPANY", "BRANCHES", "DEPARTMENTS"],
 	choices: { branches: [], departments: [] },
 };
-const NEW_LIMIT = initialLeaveHeadcountLimitValues(
-	undefined,
-	REACH,
-	LEAVE_TYPE_CHOICE_FIXTURES
-);
+const NEW_LIMIT: LeaveHeadcountLimitValues = {
+	...initialLeaveHeadcountLimitValues(undefined, REACH),
+	countedLeaveTypeIds: ["lt-annual"],
+};
 const CHRISTMAS = {
 	period: "BETWEEN_DATES",
 	periodStartDate: "2026-12-24",
@@ -104,6 +103,12 @@ describe("the limit form's rules", () => {
 	);
 });
 
+it("starts a new limit with no leave type chosen", () => {
+	expect(
+		initialLeaveHeadcountLimitValues(undefined, REACH).countedLeaveTypeIds
+	).toEqual([]);
+});
+
 describe("what the form sends", () => {
 	it("sends no unit, title or date for a new whole-company limit", () => {
 		expect(leaveHeadcountLimitBodyOf(NEW_LIMIT)).toEqual({
@@ -114,7 +119,7 @@ describe("what the form sends", () => {
 			periodStartDate: null,
 			periodEndDate: null,
 			repeatsEveryYear: false,
-			countedLeaveTypeIds: ["lt-annual", "lt-unpaid", "lt-sick"],
+			countedLeaveTypeIds: ["lt-annual"],
 			actionWhenLimitReached: "BLOCK_REQUEST",
 		});
 	});
@@ -149,11 +154,7 @@ describe("what the form sends", () => {
 		});
 		expect(
 			leaveHeadcountLimitBodyOf(
-				initialLeaveHeadcountLimitValues(
-					editing,
-					REACH,
-					LEAVE_TYPE_CHOICE_FIXTURES
-				)
+				initialLeaveHeadcountLimitValues(editing, REACH)
 			)
 		).toEqual({
 			maxPeopleOnLeave: 0,

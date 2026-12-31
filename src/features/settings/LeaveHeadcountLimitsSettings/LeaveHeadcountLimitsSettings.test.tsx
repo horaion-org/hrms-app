@@ -123,6 +123,9 @@ describe("LeaveHeadcountLimitsSettings", () => {
 
 		await user.click(within(panel).getByRole("button", { name: "Add limit" }));
 		const dialog = await screen.findByRole("dialog", { name: "Add limit" });
+		await user.click(
+			within(dialog).getByRole("checkbox", { name: "Annual leave" })
+		);
 		await user.click(within(dialog).getByRole("button", { name: "Add limit" }));
 
 		expect(await screen.findByText("Limit added")).toBeVisible();
@@ -130,7 +133,7 @@ describe("LeaveHeadcountLimitsSettings", () => {
 			calls.find((call) => call.path === LIMITS && call.method === "POST")?.body
 		).toMatchObject({
 			maxPeopleOnLeave: 2,
-			countedLeaveTypeIds: ["lt-annual", "lt-unpaid", "lt-sick"],
+			countedLeaveTypeIds: ["lt-annual"],
 		});
 	});
 

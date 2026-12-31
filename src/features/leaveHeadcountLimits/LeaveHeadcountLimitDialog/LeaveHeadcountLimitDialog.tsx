@@ -106,11 +106,7 @@ export const LeaveHeadcountLimitDialog = ({
 	const schema = useMemo(() => leaveHeadcountLimitSchema(t), [t]);
 	const form = useForm<LeaveHeadcountLimitValues>({
 		resolver: zodResolver(schema),
-		defaultValues: initialLeaveHeadcountLimitValues(
-			editing,
-			reach,
-			leaveTypeOptions
-		),
+		defaultValues: initialLeaveHeadcountLimitValues(editing, reach),
 		mode: "onSubmit",
 		reValidateMode: "onChange",
 	});

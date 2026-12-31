@@ -7,7 +7,6 @@ import type { ManageableReach } from "@/features/leaveDurations/manageableReach"
 import type {
 	LeaveHeadcountLimit,
 	LeaveHeadcountLimitBody,
-	LeaveTypeChoice,
 } from "@/features/leaveHeadcountLimits/api";
 import {
 	reachValueOf,
@@ -84,13 +83,13 @@ export const leaveHeadcountLimitSchema = (
 
 /**
  * Where the form starts: the limit being edited, or a new one that blocks,
- * always, counting every leave type, on the first reach the person may save,
- * with their only Department picked when they hold just one.
+ * always, on the first reach the person may save, with their only Department
+ * picked when they hold just one. A new limit counts no leave type until the
+ * person chooses.
  */
 export const initialLeaveHeadcountLimitValues = (
 	editing: LeaveHeadcountLimit | undefined,
-	reach: ManageableReach,
-	leaveTypes: ReadonlyArray<LeaveTypeChoice>
+	reach: ManageableReach
 ): LeaveHeadcountLimitValues => {
 	if (editing)
 		return {
@@ -125,7 +124,7 @@ export const initialLeaveHeadcountLimitValues = (
 		periodStartDate: "",
 		periodEndDate: "",
 		repeatsEveryYear: false,
-		countedLeaveTypeIds: leaveTypes.map((type) => type.leaveTypeId),
+		countedLeaveTypeIds: [],
 		actionWhenLimitReached: "BLOCK_REQUEST",
 	};
 };

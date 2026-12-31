@@ -76,7 +76,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A company admin's new limit: the whole company, always, every leave type, blocking. */
+/** A company admin's new limit: the whole company, always, blocking, no leave type ticked yet. */
 export const CompanyAdminAdds: Story = {};
 
 /** A Kitchen admin's new limit: their department or its job titles, Kitchen picked. */
