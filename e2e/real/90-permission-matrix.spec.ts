@@ -5,9 +5,10 @@ import { expect, test } from "@playwright/test";
 
 import { ApiClient, expectStatus, rowsOf } from "./support/api";
 import { COMPANY_A_ROLES, readAccounts, type Role, RUN_DIRECTORY } from "./support/environment";
-import { callEveryRoute, failuresOf, type MatrixRow, requiredQuery, roleGrants, ROUTES_FILE, variantsFor, withoutDeniedAudit, writeResults } from "./support/matrix-calls";
+import { callEveryRoute, failuresOf, type MatrixRow, roleGrants, ROUTES_FILE, variantsFor, withoutDeniedAudit, writeResults } from "./support/matrix-calls";
 import { cleanFixtures, type Fixtures, prepareFixtures } from "./support/matrix-fixtures";
-import { judge, type RouteDefinition } from "./support/permission-matrix";
+import { checkLists, type ListCheck } from "./support/matrix-lists";
+import { type Grants, judge, type RouteDefinition } from "./support/permission-matrix";
 import { addDays, readSeed, WEEKS } from "./support/seed-data";
 import { actual } from "./support/ui";
 
@@ -74,52 +75,31 @@ test("E2E-PM-001 every route × every user type answers as its guard says", asyn
 });
 
 /**
- * E2E-PM-002: lists are filtered to the caller's scope. Every company-level list route (no record or unit in the
- * path, date ranges included) is read as each department-scoped user type, and every departmentId in the answer must be a
- * department where that user holds the route's key.
+ * E2E-PM-002: lists are filtered to the caller's scope. Every list, report and export is read as each holder of its key
+ * below the company, also filtered to a department the key does not reach; nothing of that department may be in the
+ * answer. A list in which that department has no rows, so nothing could leak, is recorded as not tested.
  */
-test("E2E-PM-002 company-level lists only return the caller's departments", async () => {
-	const seed = readSeed();
-	const accounts = readAccounts();
-	const routes = JSON.parse(readFileSync(ROUTES_FILE, "utf8")) as RouteDefinition[];
-	const grants = roleGrants(seed);
-	const lists = routes.filter(
-		(route) =>
-			route.method === "GET" &&
-			typeof route.guard === "object" &&
-			/^\/api\/v1\/companies\/\{companyId\}(\/[\w-]+){1,2}$/.test(route.path) &&
-			!route.query.some((parameter) => parameter.required && ["departmentId", "subjectId"].includes(parameter.name))
-	);
-	const findings: string[] = [];
-	const checked: string[] = [];
-	for (const role of ["manager", "manager2", "editor", "approver", "hr", "worker"] as Role[]) {
-		const client = (await ApiClient.signIn(accounts.emails[role], accounts.password)).withCompany(seed.companyId);
-		for (const route of lists) {
-			const key = (route.guard as { key: string }).key;
-			const scopes = grants[role][key] ?? [];
-			if (scopes.some((scope) => scope.kind === "company")) continue;
-			const allowed = new Set(scopes.map((scope) => (scope.kind === "department" ? scope.departmentId : "")));
-			const result = await client.get(route.path.replace("/api/v1/companies/{companyId}", "~") + requiredQuery(route, { membershipId: seed.membershipIds.manager }));
-			// A file (an export, a template) has no JSON to look through.
-			if (result.status !== 200 || !result.body) continue;
-			checked.push(`${role} ${route.path}`);
-			const foreign = [...collectValues(result.body, "departmentId")].filter((id) => [seed.departments.operations, seed.departments.support].includes(id) && !allowed.has(id));
-			if (foreign.length) findings.push(`${role} GET ${route.path} returned rows of department(s) ${[...new Set(foreign)].join(", ")}`);
-		}
-	}
-	writeFileSync(`${RUN_DIRECTORY}/run/list-scope.json`, JSON.stringify({ checked, findings }, null, 1));
-	expect(findings).toEqual([]);
+test("E2E-PM-002 lists only return the caller's departments", async ({}, testInfo) => {
+	const grants = roleGrants(readSeed());
+	const checks = await readListsAs(["manager", "manager2", "editor", "approver"], grants);
+	reportLists("list-scope", checks, testInfo);
 });
 
-function collectValues(value: any, key: string, found: Set<string> = new Set()): Set<string> {
-	if (Array.isArray(value)) value.forEach((item) => collectValues(item, key, found));
-	else if (value && typeof value === "object") {
-		for (const [name, child] of Object.entries(value)) {
-			if (name === key && typeof child === "string") found.add(child);
-			else collectValues(child, key, found);
-		}
-	}
-	return found;
+async function readListsAs(roles: Role[], grants: Record<Role, Grants>): Promise<ListCheck[]> {
+	const holders = await Promise.all(roles.map(async (role) => ({ role, client: await signIn(role), grants: grants[role] })));
+	return checkLists({ seed: readSeed(), fixtures, routes: readRoutes(), admin: await signIn("admin"), holders });
+}
+
+function reportLists(name: string, checks: ListCheck[], testInfo: Parameters<typeof actual>[0]): void {
+	writeFileSync(`${RUN_DIRECTORY}/run/${name}.json`, JSON.stringify(checks, null, 1));
+	const lineOf = (check: ListCheck) => `${check.role} GET ${check.route} (${check.otherDepartment})`;
+	const tested = checks.filter((check) => check.otherHasRows);
+	actual(testInfo, `${tested.length} of ${checks.length} list reads had rows of another department to leak; without any: ${checks.filter((check) => !check.otherHasRows).map(lineOf).join("; ") || "none"}`);
+	const leaks = checks.flatMap((check) => check.requests.filter((request) => request.leaked).map((request) => `${lineOf(check)} ?${request.query} names ${request.leaked}`));
+	const errors = checks.flatMap((check) => check.requests.filter((request) => request.status >= 400 && ![403, 404].includes(request.status)).map((request) => `${lineOf(check)} ?${request.query} answered ${request.status}`));
+	expect.soft(leaks, "rows of a department the caller's key does not reach").toEqual([]);
+	expect.soft(errors, "lists that answered neither rows nor a refusal").toEqual([]);
+	expect(checks.filter((check) => check.ownRowsShown === false).map(lineOf), "lists that hide the caller's own rows").toEqual([]);
 }
 
 /** The role API's refusal when a write key comes without its read key. */

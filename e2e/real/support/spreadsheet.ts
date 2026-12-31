@@ -53,3 +53,11 @@ export function readDefinedNames(xlsx: Buffer): Record<string, string[]> {
 	writeFileSync(file, xlsx);
 	return JSON.parse(execFileSync("python3", ["-I", "-c", READ_DEFINED_NAMES, file], { encoding: "utf8" })) as Record<string, string[]>;
 }
+
+/** Every text in the workbook, one per line: enough to look for a name or an id. */
+export function readWorkbookText(xlsx: Buffer): string {
+	const file = join(mkdtempSync(join(tmpdir(), "e2e-xlsx-")), "book.xlsx");
+	writeFileSync(file, xlsx);
+	const read = 'import re, sys, zipfile; book = zipfile.ZipFile(sys.argv[1]); print("\\n".join(re.sub(r"<[^>]+>", "\\n", book.read(name).decode()) for name in book.namelist() if name.endswith(".xml")))';
+	return execFileSync("python3", ["-I", "-c", read, file], { encoding: "utf8", maxBuffer: 50 * 1024 * 1024 });
+}
