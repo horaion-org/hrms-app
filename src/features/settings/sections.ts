@@ -13,7 +13,12 @@ export const SETTINGS_GROUPS = [
 	},
 	{
 		group: "leave",
-		sections: ["leave-types", "leave-durations", "leave-approvals"],
+		sections: [
+			"leave-types",
+			"leave-durations",
+			"leave-approvals",
+			"leave-headcount-limits",
+		],
 	},
 	{ group: "accessAndData", sections: ["access", "data"] },
 	{ group: "account", sections: ["plan"] },

@@ -69,6 +69,7 @@ describe("visibleGroups and selectedSection", () => {
 		"leave-types": false,
 		"leave-durations": false,
 		"leave-approvals": false,
+		"leave-headcount-limits": false,
 		access: false,
 		data: false,
 	};
@@ -80,6 +81,7 @@ describe("visibleGroups and selectedSection", () => {
 		"leave-types": true,
 		"leave-durations": true,
 		"leave-approvals": true,
+		"leave-headcount-limits": true,
 		access: true,
 		data: true,
 	};
@@ -93,7 +95,12 @@ describe("visibleGroups and selectedSection", () => {
 			},
 			{
 				group: "leave",
-				sections: ["leave-types", "leave-durations", "leave-approvals"],
+				sections: [
+					"leave-types",
+					"leave-durations",
+					"leave-approvals",
+					"leave-headcount-limits",
+				],
 			},
 			{ group: "accessAndData", sections: ["access", "data"] },
 			{ group: "account", sections: ["plan"] },

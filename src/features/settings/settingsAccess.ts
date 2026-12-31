@@ -26,9 +26,9 @@ type AccessChecks = Pick<Access, "can" | "canAnywhere">;
  * terms, Work policy, both approvals and Leave types are offered with their
  * read key company-wide, and also when the link names them
  * (`?section=leave-types`), so the section opens to say the person may not
- * see it. Leave durations is
- * offered with its read key anywhere, since department admins manage their
- * own durations, or when the link names it. Access roles are offered when
+ * see it. Leave durations and Leave headcount limits are offered with their
+ * read key anywhere, since department admins manage their own, or when the
+ * link names them. Access roles are offered when
  * the key is held anywhere (the list shows the roles where it is), Import
  * and export when it has an item.
  */
@@ -48,6 +48,9 @@ export const offeredSections = (
 			access.canAnywhere("leave_duration:read") ||
 			search.section === "leave-durations",
 		"leave-approvals": offered("leave-approvals"),
+		"leave-headcount-limits":
+			access.canAnywhere("leave_headcount_limit:read") ||
+			search.section === "leave-headcount-limits",
 		access: access.canAnywhere("access_role:read"),
 		data: offersData(dataItemsFor(access)),
 	};

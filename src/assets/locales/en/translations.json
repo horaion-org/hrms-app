@@ -1597,6 +1597,10 @@
 				"title": "Leave approvals",
 				"description": "Who approves leave requests, step by step."
 			},
+			"leave-headcount-limits": {
+				"title": "Leave headcount limits",
+				"description": "How many people can be on leave on the same day."
+			},
 			"access": {
 				"title": "Access roles",
 				"description": "What people can manage, and where."
@@ -1777,7 +1781,25 @@
 					"everyYear": "{{start}} to {{end}}, every year",
 					"blocks": "Blocks",
 					"warns": "Warns"
-				}
+				},
+				"title": "Leave headcount limits",
+				"subtitle": "How many people can be on leave on the same day. Staff see full days when they apply.",
+				"add": "Add limit",
+				"limit": "Limit",
+				"when": "When",
+				"whenFull": "When full",
+				"lock": "Covers people you don’t manage",
+				"empty": "No limits yet.",
+				"loading": "Loading limits…",
+				"failed": "We couldn’t load the limits. Try again.",
+				"hidden": "You don’t have permission to see these limits.",
+				"added": "Limit added",
+				"saved": "Limit saved",
+				"deleted": "Limit deleted",
+				"deleteTitle": "Delete this limit?",
+				"deleteDescription": "{{limit}} Leave already approved stays.",
+				"deleteConfirm": "Delete",
+				"cancel": "Cancel"
 			},
 			"headcountLimitDialog": {
 				"title": "Add limit",

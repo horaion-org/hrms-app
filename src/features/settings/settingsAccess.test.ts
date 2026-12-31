@@ -29,6 +29,7 @@ const NOTHING: OptionalSections = {
 	"leave-types": false,
 	"leave-durations": false,
 	"leave-approvals": false,
+	"leave-headcount-limits": false,
 	access: false,
 	data: false,
 };
@@ -69,6 +70,7 @@ describe("offeredSections", () => {
 		"leave-types",
 		"leave-durations",
 		"leave-approvals",
+		"leave-headcount-limits",
 	] as const)(
 		"opens %s from a link without its key, to say it is not theirs to see",
 		(section: SettingsSection) => {
@@ -83,6 +85,12 @@ describe("offeredSections", () => {
 		expect(
 			offeredSections(accessWith([], ["leave_duration:read"]), {})
 		).toEqual({ ...NOTHING, "leave-durations": true });
+	});
+
+	it("offers only Leave headcount limits to a department admin with the limits read key", () => {
+		expect(
+			offeredSections(accessWith([], ["leave_headcount_limit:read"]), {})
+		).toEqual({ ...NOTHING, "leave-headcount-limits": true });
 	});
 
 	it("offers Access roles with the read key anywhere, and not from a link alone", () => {

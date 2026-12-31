@@ -745,6 +745,10 @@
 				"title": "Aprobaciones de permisos",
 				"description": "Quién aprueba las solicitudes de permiso, paso a paso."
 			},
+			"leave-headcount-limits": {
+				"title": "Límites de personas de permiso",
+				"description": "Cuántas personas pueden estar de permiso el mismo día."
+			},
 			"access": {
 				"title": "Roles de acceso",
 				"description": "Qué puede gestionar cada persona y dónde."
@@ -965,7 +969,25 @@
 					"everyYear": "Del {{start}} al {{end}}, cada año",
 					"blocks": "Bloquea",
 					"warns": "Avisa"
-				}
+				},
+				"title": "Límites de personas de permiso",
+				"subtitle": "Cuántas personas pueden estar de permiso el mismo día. El personal ve los días completos al solicitar.",
+				"add": "Añadir límite",
+				"limit": "Límite",
+				"when": "Cuándo",
+				"whenFull": "Al completarse",
+				"lock": "Cubre a personas que no gestionas",
+				"empty": "Todavía no hay límites.",
+				"loading": "Cargando límites…",
+				"failed": "No pudimos cargar los límites. Inténtalo de nuevo.",
+				"hidden": "No tienes permiso para ver estos límites.",
+				"added": "Límite añadido",
+				"saved": "Límite guardado",
+				"deleted": "Límite eliminado",
+				"deleteTitle": "¿Eliminar este límite?",
+				"deleteDescription": "{{limit}} El permiso ya aprobado se mantiene.",
+				"deleteConfirm": "Eliminar",
+				"cancel": "Cancelar"
 			},
 			"headcountLimitDialog": {
 				"title": "Añadir límite",

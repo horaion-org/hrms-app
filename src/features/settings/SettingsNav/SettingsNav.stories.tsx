@@ -13,6 +13,7 @@ const EVERYTHING = visibleGroups({
 	"leave-types": true,
 	"leave-durations": true,
 	"leave-approvals": true,
+	"leave-headcount-limits": true,
 	access: true,
 	data: true,
 });
@@ -49,6 +50,7 @@ export const DurationsOnly: Story = {
 			"leave-types": false,
 			"leave-durations": true,
 			"leave-approvals": false,
+			"leave-headcount-limits": false,
 			access: false,
 			data: false,
 		}),
