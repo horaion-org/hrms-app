@@ -6,10 +6,10 @@ import type { RequestHeadcountLimitDay } from "@/features/leave/leaveHeadcountLi
 
 const key = "leave.headcountLimit.requestDays";
 
-/** Each day, how many others are already off, and the count with this person against the most allowed. */
+/** Each day, and how many would be on leave if the request is approved, against the most allowed. */
 export const headcountLimitDayColumns = (
 	t: TFunction,
-	{ name, language }: { name: string; language: string }
+	language: string
 ): Array<DataTableColumn<RequestHeadcountLimitDay>> => [
 	{
 		id: "day",
@@ -17,13 +17,8 @@ export const headcountLimitDayColumns = (
 		cell: ({ date }) => <time dateTime={date}>{shortDay(date, language)}</time>,
 	},
 	{
-		id: "alreadyOff",
-		header: t(`${key}.alreadyOff`),
-		cell: ({ peopleOnLeave }) => peopleOnLeave,
-	},
-	{
-		id: "withPerson",
-		header: t(`${key}.withPerson`, { name }),
+		id: "ifApproved",
+		header: t(`${key}.ifApproved`),
 		cell: ({ peopleOnLeave, maxPeopleOnLeave, over }) => (
 			<Badge tone={over ? "error" : "success"}>
 				{t(over ? `${key}.overBadge` : `${key}.fitsBadge`, {

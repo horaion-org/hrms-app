@@ -315,8 +315,7 @@
 				"over_one": "Por encima del límite en {{over}} de {{count}} día",
 				"over_other": "Por encima del límite en {{over}} de {{count}} días",
 				"day": "Día",
-				"alreadyOff": "Ya de permiso",
-				"withPerson": "Con {{name}}",
+				"ifApproved": "Si se aprueba",
 				"overBadge": "{{people}} de {{max}} · excede",
 				"fitsBadge": "{{people}} de {{max}} · cabe"
 			},

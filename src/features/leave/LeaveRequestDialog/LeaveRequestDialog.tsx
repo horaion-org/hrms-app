@@ -384,7 +384,6 @@ export const LeaveRequestDialog = ({
 				<div className="mt-8 empty:hidden">
 					<LeaveHeadcountLimitDays
 						days={headcountLimitDays}
-						name={request.displayName}
 						requestDayCount={
 							rangeDays({ start: request.startDate, end: request.endDate })
 								.length

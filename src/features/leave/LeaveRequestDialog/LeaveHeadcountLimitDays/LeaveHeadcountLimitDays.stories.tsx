@@ -28,7 +28,6 @@ const meta = {
 	args: {
 		days: [fits, saturday, sunday],
 		requestDayCount: 3,
-		name: "Alex Tan",
 	},
 } satisfies Meta<typeof LeaveHeadcountLimitDays>;
 
@@ -51,6 +50,14 @@ export const TwoLimits: Story = {
 			},
 		],
 		requestDayCount: 2,
+	},
+};
+
+/** Nobody may be off that day, and four already are. */
+export const NoLeaveAllowed: Story = {
+	args: {
+		days: [{ ...saturday, peopleOnLeave: 4, maxPeopleOnLeave: 0 }],
+		requestDayCount: 1,
 	},
 };
 

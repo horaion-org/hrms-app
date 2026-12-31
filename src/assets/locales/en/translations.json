@@ -315,8 +315,7 @@
 				"over_one": "Over the limit on {{over}} of {{count}} day",
 				"over_other": "Over the limit on {{over}} of {{count}} days",
 				"day": "Day",
-				"alreadyOff": "Already off",
-				"withPerson": "With {{name}}",
+				"ifApproved": "If approved",
 				"overBadge": "{{people}} of {{max}} · over",
 				"fitsBadge": "{{people}} of {{max}} · fits"
 			},

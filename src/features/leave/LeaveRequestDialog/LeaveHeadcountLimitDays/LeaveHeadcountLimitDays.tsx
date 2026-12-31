@@ -12,8 +12,6 @@ export type LeaveHeadcountLimitDaysProps = {
 	days: ReadonlyArray<RequestHeadcountLimitDay>;
 	/** How many days the request holds, covered by a limit or not. */
 	requestDayCount: number;
-	/** Who the request is for. */
-	name: string;
 };
 
 /**
@@ -24,7 +22,6 @@ export type LeaveHeadcountLimitDaysProps = {
 export const LeaveHeadcountLimitDays = ({
 	days,
 	requestDayCount,
-	name,
 }: LeaveHeadcountLimitDaysProps): FunctionComponent => {
 	const { t, i18n } = useTranslation();
 	const daysOver = days.filter((day) => day.over);
@@ -42,14 +39,12 @@ export const LeaveHeadcountLimitDays = ({
 				))}
 			</Callout>
 			<DataTable
-				className="mt-4"
+				// Drops the table's own least width, which is wider than the dialog.
+				className="mt-4 [&>table]:min-w-0"
+				columns={headcountLimitDayColumns(t, formattingLocale(i18n))}
 				data={[...days]}
 				getRowId={(day) => day.date}
 				label={t(`${key}.label`)}
-				columns={headcountLimitDayColumns(t, {
-					name,
-					language: formattingLocale(i18n),
-				})}
 			/>
 		</>
 	);
