@@ -17,6 +17,7 @@ import { authTestI18n } from "@/features/auth/testingI18n";
 import { rosteredDaysQuery } from "@/features/leave/api";
 import { timeOffBalanceFixture } from "@/features/employmentTerms/fixtures";
 import {
+	dayOverHeadcountLimitFixture,
 	LEAVE_DURATION_OPTION_FIXTURES,
 	LEAVE_TYPE_FIXTURES,
 	leaveTypeFixture,
@@ -44,6 +45,8 @@ const OWN_ROSTERED_DAYS =
 	"GET /api/v1/companies/c-1/me/leave-requests/rostered-days";
 const OWN_LEAVE_OPTIONS =
 	"GET /api/v1/companies/c-1/me/leave-requests/leave-options";
+const OWN_FULL_DAYS =
+	"GET /api/v1/companies/c-1/me/leave-requests/days-over-headcount-limits";
 const optionsReply = (
 	leaveTypes = LEAVE_TYPE_FIXTURES,
 	durations = LEAVE_DURATION_OPTION_FIXTURES
@@ -617,4 +620,129 @@ it("given_recording_when_submittedWithoutARemark_then_saysToEnterOneUnderTheFiel
 	expect(remark).toHaveAccessibleDescription(
 		"Enter a remark that says why this leave is recorded. The employee will see it."
 	);
+});
+
+const TODAY = dayjs().format("YYYY-MM-DD");
+/** A date's cell in the calendar, by the start of its accessible name. */
+const dayCell = (date: dayjs.Dayjs): HTMLElement =>
+	screen.getByRole("gridcell", {
+		name: new RegExp(`^\\w+, ${date.format("D MMMM YYYY")}`),
+	});
+/** Two days of this month other than today, the first at least two before the second, so a range spans what is between. */
+const earlier = dayjs().date(dayjs().date() > 15 ? 3 : 20);
+const between = earlier.add(1, "day");
+const later = earlier.add(2, "day");
+
+/** The own form, its roster clear, with `fullDays` as the API answers them. */
+const openOwnForm = async (
+	fullDays: ReturnType<typeof envelope> | null,
+	onCreate = vi.fn()
+): Promise<ReturnType<typeof stubApi>> => {
+	const calls = stubApi({
+		[OWN_ROSTERED_DAYS]: { status: 200, body: envelope([]) },
+		[OWN_LEAVE_OPTIONS]: optionsReply(),
+		[OWN_FULL_DAYS]:
+			fullDays === null
+				? problemReply(400, "BROKEN")
+				: { status: 200, body: fullDays },
+	});
+	render(
+		<I18nextProvider i18n={authTestI18n}>
+			<LeaveApplyForm
+				busy={false}
+				companyId="c-1"
+				onClose={vi.fn()}
+				onCreate={onCreate}
+			/>
+		</I18nextProvider>
+	);
+	await waitFor(() => {
+		expect(
+			calls.filter((call) => call.path.endsWith("/days-over-headcount-limits"))
+		).not.toHaveLength(0);
+	});
+	return calls;
+};
+const pickDates = async (
+	user: ReturnType<typeof userEvent.setup>,
+	...dates: Array<dayjs.Dayjs>
+): Promise<void> => {
+	await user.click(screen.getByRole("button", { name: /^Leave dates:/ }));
+	for (const date of dates) await user.click(dayCell(date));
+};
+const submitButton = (): HTMLElement =>
+	screen.getByRole("button", { name: "Submit request" });
+
+it("given_aBlockedDay_when_theCalendarOpens_then_itReadsFullAndCannotBePicked", async () => {
+	const user = userEvent.setup();
+	await openOwnForm(
+		envelope({
+			days: [
+				dayOverHeadcountLimitFixture({ date: between.format("YYYY-MM-DD") }),
+			],
+		})
+	);
+
+	await user.click(screen.getByRole("button", { name: /^Leave dates:/ }));
+
+	await waitFor(() => {
+		expect(dayCell(between)).toHaveAccessibleName(/, Full$/);
+	});
+	expect(dayCell(between)).toHaveAttribute("aria-disabled", "true");
+	expect(dayCell(earlier)).not.toHaveAccessibleName(/Full/);
+});
+
+it("given_aRangeAcrossABlockedDay_when_chosen_then_saysWhichAndHoldsSubmit", async () => {
+	const user = userEvent.setup();
+	await openOwnForm(
+		envelope({
+			days: [
+				dayOverHeadcountLimitFixture({ date: between.format("YYYY-MM-DD") }),
+			],
+		})
+	);
+
+	await pickDates(user, earlier, later);
+
+	expect(await screen.findByRole("alert")).toHaveTextContent(
+		/^Full for Bell Attendant \(2 of 2\): .*\. Pick other days\.$/
+	);
+	expect(submitButton()).toBeDisabled();
+});
+
+it("given_todayIsBlocked_when_opened_then_saysSoUntilAnotherDayIsPicked", async () => {
+	const user = userEvent.setup();
+	await openOwnForm(
+		envelope({ days: [dayOverHeadcountLimitFixture({ date: TODAY })] })
+	);
+	expect(await screen.findByText(/Pick other days/)).toBeVisible();
+
+	await pickDates(user, earlier, earlier);
+
+	expect(screen.queryByText(/Pick other days/)).toBeNull();
+	expect(submitButton()).toBeEnabled();
+});
+
+it("given_theFullDaysCannotBeRead_when_opened_then_nothingIsHeldBack", async () => {
+	await openOwnForm(null);
+	await waitFor(() => {
+		expect(submitButton()).toBeEnabled();
+	});
+	expect(screen.queryByRole("alert")).toBeNull();
+});
+
+it("given_anotherLeaveType_when_chosen_then_itsFullDaysAreAskedFor", async () => {
+	const user = userEvent.setup();
+	const calls = await openOwnForm(envelope({ days: [] }));
+
+	await user.click(screen.getByRole("button", { name: "Type" }));
+	await user.click(await screen.findByRole("option", { name: /Sick/ }));
+
+	await waitFor(() => {
+		expect(
+			calls
+				.filter((call) => call.path.endsWith("/days-over-headcount-limits"))
+				.map((call) => new URLSearchParams(call.search).get("leaveType"))
+		).toEqual(["ANNUAL", "SICK"]);
+	});
 });

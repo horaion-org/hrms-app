@@ -310,6 +310,12 @@
 				"jobTitles": "{{names}}: at most {{count}} on leave on the same day.",
 				"noJobTitles": "{{names}}: no leave."
 			}
+		},
+		"fullDays": {
+			"tag": "Full",
+			"forSome": "Full for {{who}} ({{people}} of {{max}}): {{days}}.",
+			"forEveryone": "Full ({{people}} of {{max}}): {{days}}.",
+			"pickOthers": "Pick other days."
 		}
 	},
 	"approvals": {

@@ -28,6 +28,7 @@ import {
 } from "@/features/leave/dayPortion";
 import { durationText, minutesBetween } from "@/features/leave/leaveLength";
 import type { ApplyField } from "@/features/leave/leaveRefusal";
+import { daysWithin } from "@/features/leave/fullDays";
 import { leaveTypeOptions } from "@/features/leave/leaveTypeOptions";
 import { durationShort } from "@/features/employmentTerms/hours";
 import {
@@ -35,10 +36,12 @@ import {
 	myTimeOffBalanceQuery,
 } from "@/features/employmentTerms/timeOffBalance";
 import type { LeaveRequestBody } from "@/features/leave/types";
+import { useDaysOverHeadcountLimits } from "@/features/leave/useDaysOverHeadcountLimits";
 import {
 	ApplyEmployeePicker,
 	type ApplyEmployees,
 } from "./ApplyEmployeePicker";
+import { FullDaysNotice } from "../FullDaysNotice";
 import { RosteredDaysNotice } from "../RosteredDaysNotice";
 
 export type { ApplyEmployees } from "./ApplyEmployeePicker";
@@ -184,11 +187,25 @@ export const LeaveApplyForm = ({
 	// Recording on days not read yet is how a 409 comes back with nothing to confirm.
 	const rosterUnknown =
 		recording && rosterReadable && (rostered.isFetching || rostered.isError);
+	const fullDays = useDaysOverHeadcountLimits(
+		companyId,
+		typeCode,
+		chosen?.membershipId,
+		optionsReadable
+	);
+	// Only one's own application is ever refused for a full day.
+	const blockedDays = fullDays.filter(
+		(day) => own && day.action === "BLOCK_REQUEST"
+	);
+	const isBlocked = (date: string): boolean =>
+		blockedDays.some((day) => day.date === date);
+	const chosenBlockedDays = daysWithin(blockedDays, dates);
 	const incomplete =
 		(!own && !chosen) ||
 		typeCode === "" ||
 		customIncomplete ||
 		rosterUnknown ||
+		chosenBlockedDays.length > 0 ||
 		(recording && rosteredDays.length > 0 && !takeOffConfirmed);
 	return (
 		<Dialog
@@ -311,16 +328,24 @@ export const LeaveApplyForm = ({
 				<div className="space-y-2">
 					<p className="text-sm font-medium">{t("leave.applyPeriod")}</p>
 					<DatePicker
+						isDateDisabled={isBlocked}
 						label={t("leave.applyPeriod")}
 						value={dates}
+						dayTag={(date) =>
+							isBlocked(date)
+								? { text: t("leave.fullDays.tag"), tone: "neutral" }
+								: undefined
+						}
 						onChange={setDates}
 					/>
+					<FullDaysNotice days={chosenBlockedDays} />
 					{!oneDate && typeAllowsPartDays && (
 						<p className="text-sm text-neutral-700">
 							{t("leave.portion.severalDays")}
 						</p>
 					)}
-					{fields.endDate && (
+					{/* A blocked day holds Submit back, so an earlier refusal no longer says why. */}
+					{fields.endDate && chosenBlockedDays.length === 0 && (
 						<p className="text-sm text-error-700" role="alert">
 							{fields.endDate}
 						</p>

@@ -25,6 +25,14 @@ export const formatPeriod = (
 		year: "numeric",
 	}).formatRange(new Date(`${start}T12:00:00`), new Date(`${end}T12:00:00`));
 
+/** A day as leave notices list it, e.g. "Sat, 13 Feb". */
+export const shortDay = (day: string, language: string): string =>
+	new Intl.DateTimeFormat(language, {
+		weekday: "short",
+		day: "numeric",
+		month: "short",
+	}).format(new Date(`${day}T12:00:00`));
+
 /** Inclusive calendar dates, using local calendar arithmetic rather than UTC offsets. */
 export const rangeDays = (range: DateRange): Array<string> =>
 	Array.from(

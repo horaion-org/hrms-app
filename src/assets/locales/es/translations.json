@@ -310,6 +310,12 @@
 				"jobTitles": "{{names}}: como máximo {{count}} de permiso el mismo día.",
 				"noJobTitles": "{{names}}: sin permisos."
 			}
+		},
+		"fullDays": {
+			"tag": "Lleno",
+			"forSome": "Completo para {{who}} ({{people}} de {{max}}): {{days}}.",
+			"forEveryone": "Completo ({{people}} de {{max}}): {{days}}.",
+			"pickOthers": "Elige otros días."
 		}
 	},
 	"approvals": {
