@@ -10,6 +10,8 @@ describe("permissions new to a role since it was last saved", () => {
 			"shift_preference:update",
 			"member_event:read",
 			"leave_request:read_remarks",
+			"leave_headcount_limit:read",
+			"leave_headcount_limit:update",
 			"report:read",
 		]);
 		expect(
@@ -22,12 +24,14 @@ describe("permissions new to a role since it was last saved", () => {
 			"shift_preference:update",
 			"member_event:read",
 			"leave_request:read_remarks",
+			"leave_headcount_limit:read",
+			"leave_headcount_limit:update",
 		]);
 	});
 
 	it("leave out a key that arrived on the day of the save", () => {
-		// 2026-12-17 is the newest day in the catalogue (advisory:read and advisory:run).
-		expect(newSinceReview([], "2026-12-17T00:30:00Z", "COMPANY")).toEqual([]);
+		// 2026-12-31 is the newest day in the catalogue (leave_headcount_limit:read and :update).
+		expect(newSinceReview([], "2026-12-31T00:30:00Z", "COMPANY")).toEqual([]);
 	});
 
 	it("leave out keys a local role may not hold", () => {

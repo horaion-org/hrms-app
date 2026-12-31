@@ -41,7 +41,10 @@ export const PERMISSION_AREAS = [
 	{ area: "settingsCompany", resources: ["company"] },
 	{ area: "settingsEmployment", resources: ["employment_terms"] },
 	{ area: "settingsWorkPolicy", resources: ["scheduling_policy"] },
-	{ area: "settingsLeave", resources: ["leave_type", "leave_duration"] },
+	{
+		area: "settingsLeave",
+		resources: ["leave_type", "leave_duration", "leave_headcount_limit"],
+	},
 	{ area: "settingsApprovals", resources: ["approval_flow"] },
 	{ area: "settingsAccess", resources: ["access_role"] },
 ] as const satisfies ReadonlyArray<{

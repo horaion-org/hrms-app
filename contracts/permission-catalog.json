@@ -878,6 +878,42 @@
         "BRANCH",
         "DEPARTMENT"
       ],
+      "key": "leave_headcount_limit:read",
+      "module": "company_settings",
+      "prerequisites": [],
+      "resource": "leave_headcount_limit",
+      "resourceName": "Leave Headcount Limit",
+      "since": "2026-12-31",
+      "systemRolesOnly": false,
+      "worksWith": []
+    },
+    {
+      "action": "update",
+      "actionName": "Update",
+      "assignableScopes": [
+        "COMPANY",
+        "BRANCH",
+        "DEPARTMENT"
+      ],
+      "key": "leave_headcount_limit:update",
+      "module": "company_settings",
+      "prerequisites": [
+        "leave_headcount_limit:read"
+      ],
+      "resource": "leave_headcount_limit",
+      "resourceName": "Leave Headcount Limit",
+      "since": "2026-12-31",
+      "systemRolesOnly": false,
+      "worksWith": []
+    },
+    {
+      "action": "read",
+      "actionName": "Read",
+      "assignableScopes": [
+        "COMPANY",
+        "BRANCH",
+        "DEPARTMENT"
+      ],
       "key": "schedule:read",
       "module": "scheduling",
       "prerequisites": [],
@@ -1502,6 +1538,8 @@
         "leave_type:update",
         "leave_duration:read",
         "leave_duration:update",
+        "leave_headcount_limit:read",
+        "leave_headcount_limit:update",
         "schedule:read",
         "schedule:create",
         "schedule:update",
@@ -1563,6 +1601,8 @@
         "leave_request:review",
         "leave_duration:read",
         "leave_duration:update",
+        "leave_headcount_limit:read",
+        "leave_headcount_limit:update",
         "approval:read",
         "approval:decide"
       ]
@@ -1628,6 +1668,8 @@
         "leave_request:review",
         "leave_duration:read",
         "leave_duration:update",
+        "leave_headcount_limit:read",
+        "leave_headcount_limit:update",
         "schedule:read",
         "schedule:create",
         "schedule:update",
@@ -1700,6 +1742,7 @@
         "member_event:read",
         "member_employment_terms:read",
         "leave_duration:read",
+        "leave_headcount_limit:read",
         "schedule:read",
         "shift:read",
         "constraint:read",

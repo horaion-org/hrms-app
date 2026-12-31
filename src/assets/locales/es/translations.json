@@ -1563,6 +1563,18 @@
 					"update": "Añadirlos, renombrarlos, ordenarlos, desactivarlos y reactivarlos"
 				}
 			},
+			"leave_headcount_limit": {
+				"name": "Límites de personas de permiso",
+				"description": "Cuántas personas pueden estar de permiso el mismo día.",
+				"actions": {
+					"read": "Ver los límites de personas de permiso",
+					"update": "Gestionar los límites de personas de permiso"
+				},
+				"actionHints": {
+					"read": "Los de los lugares donde se da este rol y los de toda la empresa",
+					"update": "Añadir, cambiar y eliminar aquellos cuyos departamentos cubre por completo este rol"
+				}
+			},
 			"none": "Todavía no hay permisos.",
 			"company": {
 				"name": "Empresa",

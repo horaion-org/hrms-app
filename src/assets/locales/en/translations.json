@@ -2731,6 +2731,18 @@
 					"update": "Add, rename, reorder, deactivate and reactivate them"
 				}
 			},
+			"leave_headcount_limit": {
+				"name": "Leave headcount limits",
+				"description": "How many people can be on leave on the same day.",
+				"actions": {
+					"read": "See leave headcount limits",
+					"update": "Manage leave headcount limits"
+				},
+				"actionHints": {
+					"read": "Those for the places this role is given, and the whole company’s",
+					"update": "Add, change and delete those whose every department this role covers"
+				}
+			},
 			"none": "No permissions yet.",
 			"company": {
 				"name": "Company",
