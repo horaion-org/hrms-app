@@ -1759,6 +1759,19 @@
 				"failed": "We couldn’t add the leave duration. Try again.",
 				"editFailed": "We couldn’t save the leave duration. Try again."
 			},
+			"headcountLimits": {
+				"refusal": {
+					"gone": "This limit no longer exists.",
+					"notCovered": "You can only set limits for your own branches or departments.",
+					"period": "Check the dates.",
+					"reach": "Choose who this applies to again.",
+					"unitGone": "A branch or department you chose no longer exists. Choose again.",
+					"leaveTypes": "Choose the leave types again.",
+					"forbidden": "You no longer have permission to change these limits.",
+					"saveFailed": "We couldn’t save the limit. Try again.",
+					"deleteFailed": "We couldn’t delete the limit. Try again."
+				}
+			},
 			"types": {
 				"title": "Leave types",
 				"subtitle": "The kinds of leave people choose from when they apply, grouped by how they are counted. A leave type is never deleted: deactivate it to stop offering it.",

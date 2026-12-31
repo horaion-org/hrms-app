@@ -947,6 +947,19 @@
 				"failed": "No pudimos añadir la duración de permiso. Inténtalo de nuevo.",
 				"editFailed": "No pudimos guardar la duración de permiso. Inténtalo de nuevo."
 			},
+			"headcountLimits": {
+				"refusal": {
+					"gone": "Este límite ya no existe.",
+					"notCovered": "Solo puedes fijar límites para tus sucursales o departamentos.",
+					"period": "Revisa las fechas.",
+					"reach": "Vuelve a elegir a quién se aplica.",
+					"unitGone": "Una sucursal o un departamento que elegiste ya no existe. Vuelve a elegir.",
+					"leaveTypes": "Vuelve a elegir los tipos de permiso.",
+					"forbidden": "Ya no tienes permiso para cambiar estos límites.",
+					"saveFailed": "No pudimos guardar el límite. Inténtalo de nuevo.",
+					"deleteFailed": "No pudimos eliminar el límite. Inténtalo de nuevo."
+				}
+			},
 			"types": {
 				"title": "Tipos de permiso",
 				"subtitle": "Los tipos de permiso que se eligen al solicitar, agrupados según cómo se cuentan. Un tipo de permiso nunca se elimina: desactívalo para dejar de ofrecerlo.",
