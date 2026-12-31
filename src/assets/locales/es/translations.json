@@ -319,7 +319,10 @@
 				"withPerson": "Con {{name}}",
 				"overBadge": "{{people}} de {{max}} · excede",
 				"fitsBadge": "{{people}} de {{max}} · cabe"
-			}
+			},
+			"approveAnyway": "Aprobar de todos modos",
+			"commentHint": "Necesario para aprobar por encima del límite.",
+			"commentMissing": "Añade un comentario para aprobar por encima del límite."
 		},
 		"fullDays": {
 			"tag": "Lleno",

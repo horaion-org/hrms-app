@@ -20,8 +20,12 @@ import {
 	type LeaveRequestBody,
 	type RecordLeaveBody,
 } from "@/features/leave/api";
-import { daysOverHeadcountLimitsKey } from "@/features/leave/leaveHeadcountLimitDays";
 import {
+	daysOverHeadcountLimitsKey,
+	requestHeadcountLimitDaysKey,
+} from "@/features/leave/leaveHeadcountLimitDays";
+import {
+	isHeadcountLimitCommentMissing,
 	isHeadcountLimitReached,
 	isRosterClash,
 	isStaleDecision,
@@ -100,6 +104,11 @@ export const useLeaveDecisionActions = (
 	// A request that moved on (a flow started, another approver decided) is read again, so the screen shows where it stands.
 	const refreshDecided = (error: Error): void => {
 		refreshRosteredDaysOn(client, companyId, error);
+		// The request goes over a limit the screen did not know of: read its days again, so they show.
+		if (isHeadcountLimitCommentMissing(error))
+			void client.invalidateQueries({
+				queryKey: requestHeadcountLimitDaysKey(companyId),
+			});
 		if (isStaleDecision(error)) void reload();
 	};
 	const meta = {

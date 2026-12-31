@@ -38,3 +38,8 @@ export const RejectMissingReason: Story = {
 
 /** Approving takes an optional comment. */
 export const Approve: Story = { args: { decision: "approve" } };
+
+/** Approving over a leave headcount limit needs a comment. */
+export const ApproveOverHeadcountLimit: Story = {
+	args: { decision: "approve", commentReason: "overHeadcountLimit" },
+};

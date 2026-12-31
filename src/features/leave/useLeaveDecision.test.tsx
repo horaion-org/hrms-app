@@ -14,6 +14,7 @@ import {
 	leaveAtStepFixture,
 	leaveFixture,
 } from "@/features/leave/fixtures";
+import { requestHeadcountLimitDaysQuery } from "@/features/leave/leaveHeadcountLimitDays";
 import { useLeaveDecision } from "@/features/leave/useLeaveDecision";
 import { workspaceQuery } from "@/features/workspace/api";
 
@@ -42,6 +43,7 @@ afterEach(() => {
 
 /** The hook for a reviewer holding `leave_request:review` company-wide, and what it told them. */
 const setUp = (): {
+	client: QueryClient;
 	decision: () => ReturnType<typeof useLeaveDecision>;
 	onDecided: ReturnType<typeof vi.fn<(message: string) => void>>;
 } => {
@@ -65,7 +67,7 @@ const setUp = (): {
 	const { result } = renderHook(() => useLeaveDecision("c-1", { onDecided }), {
 		wrapper,
 	});
-	return { decision: () => result.current, onDecided };
+	return { client, decision: () => result.current, onDecided };
 };
 
 it("approves a request without a flow in one review and says so", async () => {
@@ -148,3 +150,38 @@ it("offers no decision on the reviewer's own request", () => {
 	expect(decision().canDecide(own)).toBe(false);
 	expect(decision().reviewOf(own).canReview).toBe(false);
 });
+
+it.each([
+	["review", cheryl, `POST ${CHERYL}/approval`],
+	[
+		"approvals step",
+		leaveAtStepFixture(2),
+		`POST ${COMPANY}/approval-instances/ai-leave/decisions`,
+	],
+])(
+	"puts a refusal for going over a headcount limit on the comment and reads the days again (%s)",
+	async (_, request, route) => {
+		stubApi({
+			[PENDING_APPROVALS]: { status: 200, body: envelope([]) },
+			[route]: problemReply(400, "LEAVE_COMMENT_REQUIRED_OVER_HEADCOUNT_LIMIT"),
+		});
+		const { client, decision } = setUp();
+		const { queryKey } = requestHeadcountLimitDaysQuery(
+			"c-1",
+			request.membershipId,
+			request.leaveRequestId
+		);
+		client.setQueryData(queryKey, []);
+
+		act(() => {
+			decision().reviewOf(request).onApprove(request, "", false);
+		});
+
+		await waitFor(() => {
+			expect(decision().reviewOf(request).refusal?.fields.comment).toBe(
+				"Add a comment to approve over the limit."
+			);
+		});
+		expect(client.getQueryState(queryKey)?.isInvalidated).toBe(true);
+	}
+);

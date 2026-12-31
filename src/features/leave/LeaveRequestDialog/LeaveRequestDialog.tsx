@@ -15,15 +15,21 @@ import {
 } from "@/features/approvals/api";
 import { ApprovalTrail } from "@/features/approvals/ApprovalTrail";
 import { rosteredDaysQuery } from "@/features/leave/api";
+import { rangeDays } from "@/features/leave/dates";
 import {
 	approvesLeave,
 	leaveApprovalLine,
 	leaveDecisionStage,
 } from "@/features/leave/leaveApproval";
+import { requestHeadcountLimitDaysQuery } from "@/features/leave/leaveHeadcountLimitDays";
 import type { DecisionField } from "@/features/leave/leaveRefusal";
 import type { LeaveRequest } from "@/features/leave/types";
 import { LeaveApplyForm, type LeaveApplyFormInput } from "./LeaveApplyForm";
-import { LeaveDecisionStep } from "./LeaveDecisionStep";
+import {
+	LeaveDecisionStep,
+	type ApprovalCommentReason,
+} from "./LeaveDecisionStep";
+import { LeaveHeadcountLimitDays } from "./LeaveHeadcountLimitDays";
 import { LeaveRequestDetails } from "./LeaveRequestDetails";
 import { LeaveRequestLifecycle } from "./LeaveRequestLifecycle";
 import { RosteredDaysNotice } from "./RosteredDaysNotice";
@@ -148,6 +154,23 @@ export const LeaveRequestDialog = ({
 	// Approving on days not read yet is how a 409 comes back with nothing to confirm.
 	const rosterUnknown =
 		checksRoster && (rostered.isFetching || rostered.isError);
+	// What approving does to the leave headcount limits, for whoever decides the request; never on their own.
+	const checksHeadcountLimits =
+		lifecycle !== undefined &&
+		!lifecycle.own &&
+		canReview &&
+		request?.status === "PENDING";
+	const limitDays = useQuery(
+		requestHeadcountLimitDaysQuery(
+			lifecycle?.companyId ?? "",
+			request?.membershipId ?? "",
+			request?.leaveRequestId ?? "",
+			checksHeadcountLimits
+		)
+	);
+	const headcountLimitDays = checksHeadcountLimits
+		? (limitDays.data ?? [])
+		: [];
 	const approval =
 		request?.status === "PENDING" ? (request.approval ?? null) : null;
 	// The steps and who decided them, for someone who reads approvals there; never on the member's own request.
@@ -180,15 +203,31 @@ export const LeaveRequestDialog = ({
 	const rejectionReasonError = missingRejectionReason
 		? t("leave.required")
 		: fields.reason;
-	// The API asks for a comment on leave before today; its own refusal lands on the field too.
-	const commentRequired = approvesLeave(request) && request.startDate < today;
+	const goesOverHeadcountLimit =
+		approvesLeave(request) && headcountLimitDays.some((day) => day.over);
+	// A failed read holds nothing back: the API still asks for the comment.
+	const headcountLimitsUnknown = approvesLeave(request) && limitDays.isFetching;
+	// The API asks for a comment on leave before today or over a limit; its own refusal lands on the field too.
+	const approvalCommentReason: ApprovalCommentReason | undefined =
+		approvesLeave(request) && request.startDate < today
+			? "pastDays"
+			: goesOverHeadcountLimit
+				? "overHeadcountLimit"
+				: undefined;
 	const approvalCommentError = missingApprovalComment
-		? t("leave.commentMissing")
+		? t(
+				approvalCommentReason === "overHeadcountLimit"
+					? "leave.headcountLimit.commentMissing"
+					: "leave.commentMissing"
+			)
 		: fields.comment;
+	const confirmApprovalLabel = goesOverHeadcountLimit
+		? "leave.headcountLimit.approveAnyway"
+		: "leave.confirmApproval";
 	const decide = (): void => {
 		if (!review) return;
 		if (!rejecting) {
-			if (commentRequired && !approvalComment.trim()) {
+			if (approvalCommentReason && !approvalComment.trim()) {
 				setMissingApprovalComment(true);
 				return;
 			}
@@ -254,12 +293,12 @@ export const LeaveRequestDialog = ({
 							type="submit"
 							variant={rejecting ? "danger" : "primary"}
 							disabled={
-								deciding || (!rejecting && (unconfirmedClash || rosterUnknown))
+								deciding ||
+								(!rejecting &&
+									(unconfirmedClash || rosterUnknown || headcountLimitsUnknown))
 							}
 						>
-							{t(
-								rejecting ? "leave.confirmRejection" : "leave.confirmApproval"
-							)}
+							{t(rejecting ? "leave.confirmRejection" : confirmApprovalLabel)}
 						</Button>
 					</div>
 				) : request.status === "PENDING" && canReview ? (
@@ -341,6 +380,18 @@ export const LeaveRequestDialog = ({
 					onDone={lifecycle.onDone}
 				/>
 			)}
+			{!rejecting && (
+				<div className="mt-8 empty:hidden">
+					<LeaveHeadcountLimitDays
+						days={headcountLimitDays}
+						name={request.displayName}
+						requestDayCount={
+							rangeDays({ start: request.startDate, end: request.endDate })
+								.length
+						}
+					/>
+				</div>
+			)}
 			{checksRoster && (rosteredDays.length > 0 || rostered.isError) && (
 				<div className="mt-8 border-t border-neutral-400 pt-6">
 					<RosteredDaysNotice
@@ -360,7 +411,7 @@ export const LeaveRequestDialog = ({
 			)}
 			{step !== "review" && (
 				<LeaveDecisionStep
-					commentRequired={commentRequired}
+					commentReason={approvalCommentReason}
 					decision={step}
 					error={rejecting ? rejectionReasonError : approvalCommentError}
 					id={id}

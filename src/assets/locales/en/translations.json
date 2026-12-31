@@ -319,7 +319,10 @@
 				"withPerson": "With {{name}}",
 				"overBadge": "{{people}} of {{max}} · over",
 				"fitsBadge": "{{people}} of {{max}} · fits"
-			}
+			},
+			"approveAnyway": "Approve anyway",
+			"commentHint": "Needed to approve over the limit.",
+			"commentMissing": "Add a comment to approve over the limit."
 		},
 		"fullDays": {
 			"tag": "Full",

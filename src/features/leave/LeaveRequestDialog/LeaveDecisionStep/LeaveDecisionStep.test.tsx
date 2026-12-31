@@ -6,7 +6,8 @@ import { authTestI18n } from "@/features/auth/testingI18n";
 import { LeaveDecisionStep } from "./LeaveDecisionStep";
 import * as stories from "./LeaveDecisionStep.stories";
 
-const { RejectMissingReason } = composeStories(stories);
+const { ApproveOverHeadcountLimit, RejectMissingReason } =
+	composeStories(stories);
 
 it("given_aMissingReason_when_shown_then_marksTheReasonRequiredAndDescribesItsError", () => {
 	render(<RejectMissingReason />);
@@ -38,4 +39,11 @@ it("given_anApproval_when_typedAndSubmitted_then_handsBackTheNoteAndTheSubmit", 
 
 	expect(onNoteChange).toHaveBeenCalledWith("Enjoy");
 	expect(onSubmit).toHaveBeenCalledOnce();
+});
+
+it("given_anApprovalOverAHeadcountLimit_when_shown_then_requiresACommentAndSaysWhy", () => {
+	render(<ApproveOverHeadcountLimit />);
+
+	expect(screen.getByRole("textbox", { name: "Comment" })).toBeRequired();
+	expect(screen.getByText("Needed to approve over the limit.")).toBeVisible();
 });

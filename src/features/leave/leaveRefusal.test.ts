@@ -35,6 +35,15 @@ describe("leaveDecisionRefusal", () => {
 			comment: "Enter a comment: this leave includes days before today.",
 		});
 	});
+
+	it("puts a missing comment on approving over a headcount limit on the comment field", () => {
+		expect(
+			leaveDecisionRefusal(
+				problem(400, "LEAVE_COMMENT_REQUIRED_OVER_HEADCOUNT_LIMIT"),
+				t
+			).fields
+		).toEqual({ comment: "Add a comment to approve over the limit." });
+	});
 });
 
 describe("applyRefusal", () => {

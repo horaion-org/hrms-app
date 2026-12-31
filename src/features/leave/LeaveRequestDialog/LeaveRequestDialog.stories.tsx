@@ -10,7 +10,10 @@ import {
 	LEAVE_FIXTURES,
 	LEAVE_TYPE_FIXTURES,
 	leaveAtStepFixture,
+	leaveFixture,
+	requestHeadcountLimitDayFixture,
 } from "@/features/leave/fixtures";
+import { requestHeadcountLimitDaysQuery } from "@/features/leave/leaveHeadcountLimitDays";
 import {
 	LeaveRequestDialog,
 	type LeaveApplyFormInput,
@@ -63,6 +66,36 @@ client.setQueryData(
 		atHr.membershipId
 	).queryKey,
 	[{ day: atHr.startDate, minutes: 480 }]
+);
+// Three days in February, two of them over the limit for the person's job title.
+const overLimit = leaveFixture({
+	leaveRequestId: "leave-over-limit",
+	startDate: "2027-02-12",
+	endDate: "2027-02-14",
+});
+client.setQueryData(
+	requestHeadcountLimitDaysQuery(
+		"c-1",
+		overLimit.membershipId,
+		overLimit.leaveRequestId
+	).queryKey,
+	[
+		requestHeadcountLimitDayFixture({
+			date: "2027-02-12",
+			peopleOnLeave: 1,
+			over: false,
+		}),
+		requestHeadcountLimitDayFixture({ date: "2027-02-13" }),
+		requestHeadcountLimitDayFixture({ date: "2027-02-14" }),
+	]
+);
+client.setQueryData(
+	rosteredDaysQuery(
+		"c-1",
+		{ start: overLimit.startDate, end: overLimit.endDate },
+		overLimit.membershipId
+	).queryKey,
+	[]
 );
 const reviewerLifecycle = {
 	companyId: "c-1",
@@ -117,6 +150,15 @@ export const ApprovalOverAShift: Story = {
 	args: {
 		mode: "approve",
 		lifecycle: { companyId: "c-1", own: false, onDone: (): void => {} },
+	},
+};
+/** Approving takes two days over a leave headcount limit: a comment is required. */
+export const ApprovalOverAHeadcountLimit: Story = {
+	args: {
+		mode: "approve",
+		request: overLimit,
+		lifecycle: reviewerLifecycle,
+		today: "2026-05-01",
 	},
 };
 export const Rejected: Story = { args: { request: LEAVE_FIXTURES[2] } };

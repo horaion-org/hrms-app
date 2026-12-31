@@ -157,6 +157,10 @@ const routes = (
 		body: envelope(LEAVE_TYPE_FIXTURES),
 	},
 	[`GET ${AISHA}/rostered-days`]: { status: 200, body: envelope([]) },
+	[`GET ${AISHA}/leave-aisha/headcount-limit-days`]: {
+		status: 200,
+		body: envelope([]),
+	},
 	[`GET ${OWN_LEAVE_OPTIONS_PATH}`]: {
 		status: 200,
 		body: envelope({ leaveTypes: LEAVE_TYPE_FIXTURES }),

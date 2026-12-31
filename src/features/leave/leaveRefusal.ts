@@ -32,6 +32,9 @@ export const LEAVE_REFUSAL_CODES = {
 	invalidComment: "400 INVALID_APPROVAL_COMMENT",
 	/** The leave reaches back before the member's today and no approval comment says why. */
 	commentRequiredForPastDays: "400 LEAVE_COMMENT_REQUIRED_FOR_PAST_DAYS",
+	/** Approving takes a day over a leave headcount limit and no approval comment says why. */
+	commentRequiredOverHeadcountLimit:
+		"400 LEAVE_COMMENT_REQUIRED_OVER_HEADCOUNT_LIMIT",
 	/** The remarks are over 1,000 characters or hold a control character. */
 	invalidNotes: "400 INVALID_LEAVE_NOTES",
 	/** The leave type asks for a reason and none was written. */
@@ -88,6 +91,10 @@ export const isRosterClash = (error: unknown): boolean =>
 /** Whether the API refused an application because some of its days are full. */
 export const isHeadcountLimitReached = (error: unknown): boolean =>
 	refusalCodeOf(error) === codes.headcountLimitReached;
+
+/** Whether the API refused an approval because it goes over a limit and no comment says why. */
+export const isHeadcountLimitCommentMissing = (error: unknown): boolean =>
+	refusalCodeOf(error) === codes.commentRequiredOverHeadcountLimit;
 
 const blockedDaysSchema = z.object({ blockedDays: fullDaysSchema });
 
@@ -214,6 +221,10 @@ export const leaveDecisionRefusal = (
 			[codes.commentRequiredForPastDays]: {
 				field: "comment",
 				message: t("leave.commentMissing"),
+			},
+			[codes.commentRequiredOverHeadcountLimit]: {
+				field: "comment",
+				message: t("leave.headcountLimit.commentMissing"),
 			},
 		},
 		alerts: {
