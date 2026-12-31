@@ -2,7 +2,7 @@ import { ApiClient, ApiResult, expectStatus } from "./api";
 import type { Seed } from "./seed-data";
 import { schedulePath } from "./schedules";
 
-export type Cell = { membershipId: string; day: string; kind: "WORK" | "OFF" | "LEAVE"; shiftId?: string };
+export type Cell = { membershipId: string; day: string; kind: "WORK" | "OFF" | "LEAVE"; shiftId?: string; dayType?: string };
 
 /** The seeded shift names (`seed.setup.ts`). */
 export type ShiftName = "Morning" | "Evening" | "Night" | "Support Day";

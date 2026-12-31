@@ -23,17 +23,21 @@ export type RouteDefinition = {
 	query: { name: string; required: boolean }[];
 };
 
-/** Where a grant applies: the whole company or one department. */
-export type GrantScope = { kind: "company" } | { kind: "department"; departmentId: string };
+/** Where a grant applies: the whole company, one branch (its departments with it) or one department. */
+export type GrantScope =
+	| { kind: "company" }
+	| { kind: "branch"; branchId: string; departmentIds: string[] }
+	| { kind: "department"; departmentId: string };
 export type Grants = Record<string, GrantScope[]>;
 
-/** What the binding of one call targets: the department in the path, else the department of the record named. */
+/** What one call targets: the unit in the path, else the department of the record named. */
 export type CallTarget = {
 	pathDepartmentId: string | null;
-	pathBranchOnly: boolean;
+	/** The branch in the path when no department follows it. */
+	pathBranchId: string | null;
 	recordDepartmentId: string | null;
-	/** True when the call names a record (a GET of one item, or a write on one). */
-	namesRecord: boolean;
+	/** The record is only open to a company-wide holder, whatever unit it touches. */
+	recordIsCompanyWide: boolean;
 };
 
 export type Expectation = "PASS" | "REFUSE" | "HIDE" | "EITHER";
@@ -55,12 +59,27 @@ function holdsAnywhere(grants: Grants, key: string): boolean {
 	return (grants[key] ?? []).length > 0;
 }
 
-function holdsAtCompany(grants: Grants, key: string): boolean {
+export function holdsAtCompany(grants: Grants, key: string): boolean {
 	return (grants[key] ?? []).some((scope) => scope.kind === "company");
 }
 
-function holdsAtDepartment(grants: Grants, key: string, departmentId: string): boolean {
-	return (grants[key] ?? []).some((scope) => scope.kind === "company" || scope.departmentId === departmentId);
+function holdsAtBranch(grants: Grants, key: string, branchId: string): boolean {
+	return (grants[key] ?? []).some((scope) => scope.kind === "company" || (scope.kind === "branch" && scope.branchId === branchId));
+}
+
+export function holdsAtDepartment(grants: Grants, key: string, departmentId: string): boolean {
+	return (grants[key] ?? []).some(
+		(scope) =>
+			scope.kind === "company" ||
+			(scope.kind === "branch" && scope.departmentIds.includes(departmentId)) ||
+			(scope.kind === "department" && scope.departmentId === departmentId)
+	);
+}
+
+/** Both sets of grants together. */
+export function mergeGrants(first: Grants, second: Grants): Grants {
+	const keys = [...new Set([...Object.keys(first), ...Object.keys(second)])];
+	return Object.fromEntries(keys.map((key) => [key, [...(first[key] ?? []), ...(second[key] ?? [])]]));
 }
 
 /** The expected answer for one call, from the route's guard, the caller's grants and what the call targets. */
@@ -80,14 +99,12 @@ export function expectedOutcome(route: RouteDefinition, grants: Grants, isMember
 			if (target.pathDepartmentId) {
 				return holdsAtDepartment(grants, key, target.pathDepartmentId) ? "PASS" : "REFUSE";
 			}
-			if (target.pathBranchOnly) {
-				if (holdsAtCompany(grants, key)) return "PASS";
-				// A department grant on a branch-level list: filtered or refused are both defensible.
-				return holdsAnywhere(grants, key) && mode === "SCOPED" ? "EITHER" : "REFUSE";
-			}
+			if (target.pathBranchId) return holdsAtBranch(grants, key, target.pathBranchId) ? "PASS" : "REFUSE";
 			if (mode === "PATH") return holdsAtCompany(grants, key) ? "PASS" : "REFUSE";
 			if (!holdsAnywhere(grants, key)) return "REFUSE";
-			if (!target.namesRecord || !target.recordDepartmentId) return holdsAtCompany(grants, key) || !target.namesRecord ? "PASS" : "EITHER";
+			if (target.recordIsCompanyWide) return holdsAtCompany(grants, key) ? "PASS" : "HIDE";
+			// A list, or a record the whole company shares: any holder is let in, and the rows are filtered.
+			if (!target.recordDepartmentId) return "PASS";
 			return holdsAtDepartment(grants, key, target.recordDepartmentId) ? "PASS" : "HIDE";
 		}
 		default:

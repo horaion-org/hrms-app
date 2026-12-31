@@ -4,23 +4,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 import { ApiClient, expectStatus, rowsOf } from "./support/api";
-import { queryRows } from "./support/database";
 import { COMPANY_A_ROLES, readAccounts, type Role, RUN_DIRECTORY } from "./support/environment";
-import {
-	bindingFor,
-	call,
-	hasUnfilledValue,
-	type MatrixRow,
-	meRecordExpectation,
-	mismatchExpectation,
-	requiredQuery,
-	roleGrants,
-	ROUTES_FILE,
-	variantsFor,
-	writeResults,
-} from "./support/matrix-calls";
-import { cleanFixtures, prepareFixtures } from "./support/matrix-fixtures";
-import { expectedOutcome, judge, type RouteDefinition } from "./support/permission-matrix";
+import { callEveryRoute, failuresOf, type MatrixRow, requiredQuery, roleGrants, ROUTES_FILE, variantsFor, withoutDeniedAudit, writeResults } from "./support/matrix-calls";
+import { cleanFixtures, type Fixtures, prepareFixtures } from "./support/matrix-fixtures";
+import { judge, type RouteDefinition } from "./support/permission-matrix";
 import { addDays, readSeed, WEEKS } from "./support/seed-data";
 import { actual } from "./support/ui";
 
@@ -36,94 +23,54 @@ import { actual } from "./support/ui";
 test.describe.configure({ mode: "serial" });
 test.setTimeout(1_800_000);
 
+const readRoutes = () => JSON.parse(readFileSync(ROUTES_FILE, "utf8")) as RouteDefinition[];
+const signIn = async (role: Role) => {
+	const accounts = readAccounts();
+	return (await ApiClient.signIn(accounts.emails[role], accounts.password)).withCompany(readSeed().companyId);
+};
+
+let fixtures: Fixtures;
+
+test.beforeAll(async () => {
+	test.setTimeout(900_000);
+	fixtures = await prepareFixtures(await signIn("admin"), readSeed());
+});
+
+test.afterAll(async () => {
+	if (fixtures) await cleanFixtures(await signIn("admin"), fixtures);
+});
+
 test("E2E-PM-001 every route × every user type answers as its guard says", async () => {
 	const seed = readSeed();
-	const accounts = readAccounts();
-	const routes = JSON.parse(readFileSync(ROUTES_FILE, "utf8")) as RouteDefinition[];
+	const routes = readRoutes();
 	const clients = {} as Record<Role, ApiClient>;
-	for (const role of [...COMPANY_A_ROLES, "ownerB" as Role]) {
-		clients[role] = await ApiClient.signIn(accounts.emails[role], accounts.password);
-	}
-	const subjects = Object.fromEntries(Object.entries(clients).map(([role, client]) => [role, client.subject()]));
-	const admin = clients.admin.withCompany(seed.companyId);
-	const fixtures = await prepareFixtures(admin, seed);
-	const grants = roleGrants(seed);
+	for (const role of [...COMPANY_A_ROLES, "ownerB" as Role]) clients[role] = await signIn(role);
 	const startedAt = new Date().toISOString();
-
-	const rows: MatrixRow[] = [];
-	const companyRoutes = routes.filter((route) => route.path.includes("{companyId}"));
-	for (const route of companyRoutes) {
-		for (const variant of variantsFor(route)) {
-			const binding = bindingFor(route, variant, seed, fixtures);
-			if (!binding || hasUnfilledValue(binding.url)) continue;
+	const rows: MatrixRow[] = await callEveryRoute(
+		{
+			seed,
+			fixtures,
+			clients,
+			grants: roleGrants(seed),
+			variants: variantsFor,
 			// Company B's owner also calls company A's own routes (every method): a non-member must be refused.
-			const callers: Role[] = variant === "company-b" ? ["ownerB", "admin"] : variant === "operations" ? [...COMPANY_A_ROLES, "ownerB"] : COMPANY_A_ROLES;
-			for (const role of callers) {
-				const isMember = variant === "company-b" ? role === "ownerB" : role !== "ownerB";
-				const expected =
-					variant === "company-b"
-						? role === "ownerB"
-							? binding.foreignIds
-								? "HIDE"
-								: "PASS"
-							: "REFUSE"
-						: !isMember
-							? "REFUSE"
-							: variant === "mismatch"
-							? mismatchExpectation(route)
-							: (meRecordExpectation(route, role, binding.department) ?? expectedOutcome(route, grants[role], isMember, binding.target));
-				const mustBeRefused = expected === "REFUSE" || expected === "HIDE";
-				const url = mustBeRefused ? binding.realRecordUrl : binding.url;
-				const recordExists = binding.recordExists && (mustBeRefused || url === binding.realRecordUrl);
-				const status = await call(clients[role], route, url);
-				const key = typeof route.guard === "object" ? route.guard.key : String(route.guard);
-				const heldElsewhere = typeof route.guard === "object" && (grants[role][route.guard.key] ?? []).length > 0;
-				rows.push({
-					route: route.path.replace("/api/v1/companies/{companyId}", "~"),
-					method: route.method,
-					key,
-					mode: typeof route.guard === "object" ? route.guard.target : String(route.guard),
-					variant,
-					role,
-					url,
-					expected,
-					status: status.status,
-					verdict: status.leak ? "LEAK" : judge(expected, status.status, route.method, heldElsewhere, recordExists),
-					note: status.leak ? `body names ${status.leak}` : undefined,
-				});
-			}
-		}
-	}
+			callers: (variant) => (variant === "company-b" ? ["ownerB", "admin"] : variant === "operations" ? [...COMPANY_A_ROLES, "ownerB"] : COMPANY_A_ROLES),
+		},
+		routes.filter((route) => route.path.includes("{companyId}"))
+	);
 
 	// Routes outside a company (/api/v1/me...): every signed-in user type is admitted.
 	for (const route of routes.filter((candidate) => candidate.path.startsWith("/api/v1/me") && candidate.method === "GET")) {
 		for (const role of COMPANY_A_ROLES) {
-			const status = await call(clients[role], route, route.path);
-			rows.push({ route: route.path, method: route.method, key: String(route.guard), mode: "SIGNED_IN", variant: "operations", role, url: route.path, expected: "PASS", status: status.status, verdict: judge("PASS", status.status, "GET", false, true) });
+			const { status } = await clients[role].get(route.path);
+			rows.push({ route: route.path, method: route.method, key: String(route.guard), mode: "SIGNED_IN", variant: "operations", role, url: route.path, expected: "PASS", status, verdict: judge("PASS", status, "GET", false, true) });
 		}
 	}
 
-	// Every 403 must have left a DENIED audit row naming the caller, the endpoint and the method.
-	const denied = queryRows(`SELECT actor_sub, detail FROM audit_events WHERE outcome = 'DENIED' AND occurred_at >= '${startedAt}'`);
-	// The audit trail caps each detail value at 255 characters (AuditDetailValues), so long endpoints match by prefix.
-	const deniedEntries = denied.map((row) => {
-		const detail = JSON.parse(row["detail"] || "{}") as { http_method?: string; endpoint?: string };
-		return { actor: row["actor_sub"], method: detail.http_method, endpoint: detail.endpoint ?? "" };
-	});
-	const unaudited = rows.filter(
-		(row) =>
-			row.status === 403 &&
-			!deniedEntries.some(
-				(entry) => entry.actor === subjects[row.role] && entry.method === row.method && (row.url.split("?")[0] ?? "").startsWith(entry.endpoint) && entry.endpoint.length > 0
-			)
-	);
-
-	writeResults(rows, unaudited, routes);
-	await cleanFixtures(admin, fixtures);
-
-	const failures = rows.filter((row) => !["OK", "INCONCLUSIVE", "NOT_TESTED"].includes(row.verdict));
+	const unaudited = withoutDeniedAudit(rows, clients, startedAt);
+	writeResults("matrix", rows, unaudited, routes);
 	expect.soft(unaudited.map((row) => `${row.role} ${row.method} ${row.url}`), "403s without a DENIED audit row").toEqual([]);
-	expect(failures.map((row) => `${row.verdict} ${row.role} ${row.method} ${row.route} [${row.variant}] expected ${row.expected} got ${row.status}`)).toEqual([]);
+	expect(failuresOf(rows)).toEqual([]);
 });
 
 /**
