@@ -62,6 +62,35 @@ describe("fullDaysText", () => {
 		);
 	});
 
+	const noLeave = { peopleOnLeave: 0, maxPeopleOnLeave: 0 };
+
+	it("says no leave when the limit is 0, its days together whatever their counts", () => {
+		expect(
+			inEnglish([
+				{ ...saturday, ...noLeave },
+				{ ...sunday, ...noLeave, peopleOnLeave: 1 },
+				{ ...monday, ...noLeave },
+			])
+		).toBe(
+			"No leave for Bell Attendant: Sat, Feb 13 and Sun, Feb 14. No leave: Mon, Feb 15."
+		);
+	});
+
+	it("says no leave in Spanish", () => {
+		expect(
+			fullDaysText(
+				[
+					{ ...saturday, ...noLeave },
+					{ ...monday, ...noLeave },
+				],
+				i18n.getFixedT("es"),
+				"es"
+			)
+		).toBe(
+			"Sin permisos para Bell Attendant: sáb, 13 feb. Sin permisos: lun, 15 feb."
+		);
+	});
+
 	it("says it in Spanish", () => {
 		expect(fullDaysText([saturday], i18n.getFixedT("es"), "es")).toBe(
 			"Completo para Bell Attendant (2 de 2): sáb, 13 feb."

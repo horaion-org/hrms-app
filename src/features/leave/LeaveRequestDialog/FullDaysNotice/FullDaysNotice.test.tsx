@@ -3,7 +3,8 @@ import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import * as stories from "./FullDaysNotice.stories";
 
-const { Blocked, Warned, ForSomeoneElse, NoneFull } = composeStories(stories);
+const { Blocked, Warned, ForSomeoneElse, NoLeaveAllowed, NoneFull } =
+	composeStories(stories);
 
 it("given_blockedDays_when_shown_then_namesThemAndAsksForOthers", () => {
 	render(<Blocked />);
@@ -23,6 +24,13 @@ it("given_someoneElsesFullDays_when_shown_then_statesOnlyTheFact", () => {
 	render(<ForSomeoneElse />);
 	expect(screen.getByRole("note")).toHaveTextContent(
 		/^Full for Bell Attendant \(2 of 2\): .*14[^.]*\.$/
+	);
+});
+
+it("given_noLeaveAllowed_when_shown_then_saysNoLeaveWithoutACount", () => {
+	render(<NoLeaveAllowed />);
+	expect(screen.getByRole("alert")).toHaveTextContent(
+		/^No leave: .*31.*\. Pick other days\.$/
 	);
 });
 

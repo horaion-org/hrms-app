@@ -38,5 +38,19 @@ export const Warned: Story = { args: { outcome: "WARNED" } };
 /** Two full days of leave applied for or recorded for someone else. */
 export const ForSomeoneElse: Story = { args: { outcome: "FOR_SOMEONE_ELSE" } };
 
+/** The company allows no leave that day. */
+export const NoLeaveAllowed: Story = {
+	args: {
+		days: [
+			dayOverHeadcountLimitFixture({
+				date: "2026-12-31",
+				peopleOnLeave: 0,
+				maxPeopleOnLeave: 0,
+				appliesTo: { kind: "WHOLE_COMPANY", names: [] },
+			}),
+		],
+	},
+};
+
 /** No chosen day is full: nothing shows. */
 export const NoneFull: Story = { args: { days: [] } };

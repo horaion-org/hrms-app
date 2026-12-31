@@ -69,6 +69,20 @@ describe("applyRefusal", () => {
 		).toBe("Full for Bell Attendant (2 of 2): Sat, Feb 13. Pick other days.");
 	});
 
+	it("says no leave on the dates when the limit of a refused application is 0", () => {
+		expect(
+			refusedForFullDays({
+				blockedDays: [
+					dayOverHeadcountLimitFixture({
+						date: "2027-02-13",
+						peopleOnLeave: 0,
+						maxPeopleOnLeave: 0,
+					}),
+				],
+			})
+		).toBe("No leave for Bell Attendant: Sat, Feb 13. Pick other days.");
+	});
+
 	it.each([undefined, { blockedDays: [] }, { blockedDays: [{ day: 1 }] }])(
 		"says only that some days are full when the answer names none it can read (%j)",
 		(body) => {

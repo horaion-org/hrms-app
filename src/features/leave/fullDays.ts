@@ -1,5 +1,5 @@
 import type { Dayjs } from "dayjs";
-import type { TFunction } from "i18next";
+import type { ParseKeys, TFunction } from "i18next";
 import { ISO_DATE_FORMAT } from "@/common/isoDate";
 import type { DateRange } from "@/components/forms/Calendar";
 import { shortDay } from "@/features/leave/dates";
@@ -43,7 +43,8 @@ const fullDayGroups = (days: ReadonlyArray<FullDay>): Array<FullDayGroup> => {
 		const key = JSON.stringify([
 			limit.appliesTo.kind,
 			limit.appliesTo.names,
-			limit.peopleOnLeave,
+			// Under a limit of 0 the count isn't said, so it doesn't set days apart.
+			limit.maxPeopleOnLeave === 0 ? 0 : limit.peopleOnLeave,
 			limit.maxPeopleOnLeave,
 		]);
 		const group = groups.get(key) ?? { ...limit, dates: [] };
@@ -53,6 +54,16 @@ const fullDayGroups = (days: ReadonlyArray<FullDay>): Array<FullDayGroup> => {
 	return [...groups.values()];
 };
 
+/** A limit of 0 allows no leave at all, so "0 of 0" would say nothing. */
+const wordsKey = ({ appliesTo, maxPeopleOnLeave }: FullDayGroup): ParseKeys => {
+	const forSome = appliesTo.names.length > 0;
+	if (maxPeopleOnLeave === 0)
+		return forSome
+			? "leave.fullDays.noLeaveForSome"
+			: "leave.fullDays.noLeaveForEveryone";
+	return forSome ? "leave.fullDays.forSome" : "leave.fullDays.forEveryone";
+};
+
 /** The full days in words: "Full for Bell Attendant (2 of 2): Sat, 13 Feb and Sun, 14 Feb." */
 export const fullDaysText = (
 	days: ReadonlyArray<FullDay>,
@@ -60,19 +71,14 @@ export const fullDaysText = (
 	language: string
 ): string =>
 	fullDayGroups(days)
-		.map(({ appliesTo, peopleOnLeave, maxPeopleOnLeave, dates }) =>
-			t(
-				appliesTo.names.length > 0
-					? "leave.fullDays.forSome"
-					: "leave.fullDays.forEveryone",
-				{
-					who: appliesTo.names.join(", "),
-					people: peopleOnLeave,
-					max: maxPeopleOnLeave,
-					days: new Intl.ListFormat(language).format(
-						dates.map((date) => shortDay(date, language))
-					),
-				}
-			)
+		.map((group) =>
+			t(wordsKey(group), {
+				who: group.appliesTo.names.join(", "),
+				people: group.peopleOnLeave,
+				max: group.maxPeopleOnLeave,
+				days: new Intl.ListFormat(language).format(
+					group.dates.map((date) => shortDay(date, language))
+				),
+			})
 		)
 		.join(" ");

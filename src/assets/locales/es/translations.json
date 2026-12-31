@@ -327,6 +327,8 @@
 			"tag": "Lleno",
 			"forSome": "Completo para {{who}} ({{people}} de {{max}}): {{days}}.",
 			"forEveryone": "Completo ({{people}} de {{max}}): {{days}}.",
+			"noLeaveForSome": "Sin permisos para {{who}}: {{days}}.",
+			"noLeaveForEveryone": "Sin permisos: {{days}}.",
 			"pickOthers": "Elige otros días.",
 			"canStillApply": "Aún puedes solicitarlo. Tu responsable debe aprobarlo.",
 			"refusedUnread": "Algunos de estos días están completos. Elige otros días."
