@@ -108,10 +108,11 @@ setup("seed the e2e companies", async () => {
 	}
 	const memberOf = (role: Role) => members.find((member) => member.role === role)!;
 
-	// 6. Roles: department managers and editor at their department, approver at Operations, HR company-wide.
+	// 6. Roles: department managers and editor at their department, approver at Operations, HR company-wide. A role
+	// assigned inside a department is LOCAL, the company-wide one COMPANY (role kinds, ADR-0049).
 	const accessRoles = {} as Record<RoleWithGrant, string>;
 	for (const role of Object.keys(ROLE_KEYS) as RoleWithGrant[]) {
-		accessRoles[role] = expectStatus(await admin.post("~/access-roles", { name: ROLE_NAMES[role], permissions: ROLE_KEYS[role] }), 201, `${role} role`).accessRoleId;
+		accessRoles[role] = expectStatus(await admin.post("~/access-roles", { name: ROLE_NAMES[role], kind: role === "hr" ? "COMPANY" : "LOCAL", permissions: ROLE_KEYS[role] }), 201, `${role} role`).accessRoleId;
 		const scopePath = role === "hr" ? "~" : departmentPath(base, role === "manager2" ? departments.support : departments.operations);
 		expectStatus(
 			await admin.post(`${scopePath}/access-role-assignments`, { companyMembershipId: memberOf(role).membershipId, accessRoleId: accessRoles[role] }),
