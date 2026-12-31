@@ -309,6 +309,16 @@
 				"noPeople": "Sin permisos.",
 				"jobTitles": "{{names}}: como máximo {{count}} de permiso el mismo día.",
 				"noJobTitles": "{{names}}: sin permisos."
+			},
+			"requestDays": {
+				"label": "Días frente al límite",
+				"over_one": "Por encima del límite en {{over}} de {{count}} día",
+				"over_other": "Por encima del límite en {{over}} de {{count}} días",
+				"day": "Día",
+				"alreadyOff": "Ya de permiso",
+				"withPerson": "Con {{name}}",
+				"overBadge": "{{people}} de {{max}} · excede",
+				"fitsBadge": "{{people}} de {{max}} · cabe"
 			}
 		},
 		"fullDays": {

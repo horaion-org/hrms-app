@@ -309,6 +309,16 @@
 				"noPeople": "No leave.",
 				"jobTitles": "{{names}}: at most {{count}} on leave on the same day.",
 				"noJobTitles": "{{names}}: no leave."
+			},
+			"requestDays": {
+				"label": "Days against the limit",
+				"over_one": "Over the limit on {{over}} of {{count}} day",
+				"over_other": "Over the limit on {{over}} of {{count}} days",
+				"day": "Day",
+				"alreadyOff": "Already off",
+				"withPerson": "With {{name}}",
+				"overBadge": "{{people}} of {{max}} · over",
+				"fitsBadge": "{{people}} of {{max}} · fits"
 			}
 		},
 		"fullDays": {
