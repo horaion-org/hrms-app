@@ -581,3 +581,75 @@ test("E2E-PM-003 a write key cannot be granted without its read key (ADR-0048), 
 	expect(dropped.errorCode).toBe(PREREQUISITE_MISSING);
 	expect(failures).toEqual([]);
 });
+
+/**
+ * E2E-PM-004: leave headcount limits follow the coverage rule (ADR-0164). A department manager edits the limits of their
+ * department only: the whole company's is shown but refused (403), another department's is hidden (404).
+ */
+test("E2E-PM-004 a department manager edits only the leave headcount limits their department covers", async ({}, testInfo) => {
+	const seed = readSeed();
+	const accounts = readAccounts();
+	const signIn = async (role: Role) => (await ApiClient.signIn(accounts.emails[role], accounts.password)).withCompany(seed.companyId);
+	const [admin, manager, worker] = [await signIn("admin"), await signIn("manager"), await signIn("worker")];
+	const { operations, support } = seed.departments;
+	const annual = rowsOf((await admin.get("~/leave-types")).data).find((type: any) => type.code === "ANNUAL");
+	const limitOn = (departmentIds: string[], maxPeopleOnLeave = 5) => ({
+		maxPeopleOnLeave,
+		appliesToDepartmentIds: departmentIds,
+		countedLeaveTypeIds: [annual.leaveTypeId],
+		actionWhenLimitReached: "ALLOW_WITH_WARNING",
+	});
+	const create = async (departmentIds: string[], label: string): Promise<string> =>
+		expectStatus(await admin.post("~/leave-headcount-limits", limitOn(departmentIds)), 201, label).leaveHeadcountLimitId;
+	const companyLimit = await create([], "whole-company limit");
+	const operationsLimit = await create([operations], "Operations limit");
+	const supportLimit = await create([support], "Support limit");
+	const role = expectStatus(
+		await admin.post("~/access-roles", { name: `Leave limits ${randomUUID().slice(0, 8)}`, kind: "LOCAL", permissions: ["leave_headcount_limit:read", "leave_headcount_limit:update"] }),
+		201,
+		"leave limits role"
+	);
+	const assignment = expectStatus(
+		await admin.post(`~/branches/${seed.branchId}/departments/${operations}/access-role-assignments`, { companyMembershipId: seed.membershipIds.manager, accessRoleId: role.accessRoleId }),
+		201,
+		"assign leave limits role"
+	);
+	try {
+		const canEdit = new Map((await manager.get("~/leave-headcount-limits")).data.limits.map((limit: any) => [limit.leaveHeadcountLimitId, limit.canEdit]));
+		const path = (limitId: string) => `~/leave-headcount-limits/${limitId}`;
+		const days = `startDate=${WEEKS.published}&endDate=${addDays(WEEKS.published, 6)}`;
+		const answers: Record<string, string> = {};
+		const record = async (label: string, request: Promise<{ status: number; errorCode: string | undefined }>) => {
+			const { status, errorCode } = await request;
+			answers[label] = [status, errorCode].filter(Boolean).join(" ");
+		};
+		await record("edit Operations", manager.put(path(operationsLimit), limitOn([operations], 4)));
+		await record("widen Operations to Support", manager.put(path(operationsLimit), limitOn([operations, support])));
+		await record("edit whole company", manager.put(path(companyLimit), limitOn([], 4)));
+		await record("delete whole company", manager.delete(path(companyLimit)));
+		await record("edit Support", manager.put(path(supportLimit), limitOn([support], 4)));
+		await record("delete Support", manager.delete(path(supportLimit)));
+		await record("worker lists", worker.get("~/leave-headcount-limits"));
+		await record("worker's own days over", worker.get(`~/me/leave-requests/days-over-headcount-limits?leaveType=ANNUAL&${days}`));
+		const kept = new Map((await admin.get("~/leave-headcount-limits")).data.limits.map((limit: any) => [limit.leaveHeadcountLimitId, limit.maxPeopleOnLeave]));
+		actual(testInfo, `canEdit: Operations ${canEdit.get(operationsLimit)}, whole company ${canEdit.get(companyLimit)}, Support ${canEdit.has(supportLimit) ? "SHOWN" : "not listed"}; ${JSON.stringify(answers)}`);
+		expect(canEdit.get(operationsLimit)).toBe(true);
+		expect(canEdit.get(companyLimit)).toBe(false);
+		expect(canEdit.has(supportLimit)).toBe(false);
+		expect(answers).toEqual({
+			"edit Operations": "200",
+			"widen Operations to Support": "403 LEAVE_HEADCOUNT_LIMIT_NOT_COVERED",
+			"edit whole company": "403 LEAVE_HEADCOUNT_LIMIT_NOT_COVERED",
+			"delete whole company": "403 LEAVE_HEADCOUNT_LIMIT_NOT_COVERED",
+			"edit Support": "404 LEAVE_HEADCOUNT_LIMIT_NOT_FOUND",
+			"delete Support": "404 LEAVE_HEADCOUNT_LIMIT_NOT_FOUND",
+			"worker lists": expect.stringMatching(/^403/),
+			"worker's own days over": "200",
+		});
+		expect([kept.get(companyLimit), kept.get(operationsLimit), kept.get(supportLimit)]).toEqual([5, 4, 5]);
+	} finally {
+		await admin.delete(`~/access-role-assignments/${assignment.accessRoleAssignmentId}`);
+		await admin.delete(`~/access-roles/${role.accessRoleId}`);
+		for (const limitId of [companyLimit, operationsLimit, supportLimit]) await admin.delete(`~/leave-headcount-limits/${limitId}`);
+	}
+});
