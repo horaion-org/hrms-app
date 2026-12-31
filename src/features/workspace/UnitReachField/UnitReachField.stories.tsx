@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 import "@/common/i18n";
 import type { FunctionComponent } from "@/common/types";
 import {
@@ -71,6 +71,37 @@ const UnitReachFieldInForm = ({
 	);
 };
 
+/** The field with one more choice, both held here as the dialog's form does. */
+const WithOneMoreChoiceInForm = ({
+	initial,
+	...props
+}: UnitReachFieldInFormProps): FunctionComponent => {
+	const [checked, setChecked] = useState(true);
+	const [value, setValue] = useState(initial);
+	return (
+		<div className="flex max-w-140 flex-col gap-4">
+			<UnitReachField
+				{...props}
+				idPrefix="story"
+				value={value}
+				extraChoice={{
+					label: "Chosen job titles",
+					description: "Only the job titles you choose.",
+					checked,
+					onChoose: () => {
+						setChecked(true);
+					},
+					control: <p>Cook, Bartender</p>,
+				}}
+				onChange={(next) => {
+					setChecked(false);
+					setValue(next);
+				}}
+			/>
+		</div>
+	);
+};
+
 const meta = {
 	title: "Features/Workspace/UnitReachField",
 	component: UnitReachFieldInForm,
@@ -125,4 +156,9 @@ export const DepartmentsOnly: Story = {
 			departmentIds: ["d-1"],
 		},
 	},
+};
+
+/** One more choice after the units, checked: its own control shows in their place. */
+export const WithOneMoreChoice: Story = {
+	render: (args): ReactElement => <WithOneMoreChoiceInForm {...args} />,
 };
