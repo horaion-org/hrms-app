@@ -1,7 +1,10 @@
 import type { TFunction } from "i18next";
+import { z } from "zod";
 import { ApiProblemError } from "@/common/problem";
 import { mapRefusal, refusalCodeOf, type Refusal } from "@/common/refusal";
 import { APPROVAL_REFUSAL_CODES } from "@/features/approvals/approvalRefusal";
+import { fullDaysText } from "@/features/leave/fullDays";
+import { fullDaysSchema } from "@/features/leave/leaveHeadcountLimitDays";
 
 /** The fields an application's refusal can land on. */
 export type ApplyField = "employee" | "type" | "endDate" | "notes" | "duration";
@@ -56,6 +59,8 @@ export const LEAVE_REFUSAL_CODES = {
 	invalidDuration: "400 INVALID_LEAVE_DURATION",
 	/** The leave duration no longer applies to the person, or is switched off. */
 	durationNotAvailable: "400 LEAVE_DURATION_NOT_AVAILABLE",
+	/** One's own application holds a day that is full under a limit that blocks; the body names those days. */
+	headcountLimitReached: "409 LEAVE_HEADCOUNT_LIMIT_REACHED",
 } as const;
 
 const codes = LEAVE_REFUSAL_CODES;
@@ -80,6 +85,26 @@ export const isStaleDecision = (error: unknown): boolean => {
 export const isRosterClash = (error: unknown): boolean =>
 	refusalCodeOf(error) === codes.rosterClash;
 
+/** Whether the API refused an application because some of its days are full. */
+export const isHeadcountLimitReached = (error: unknown): boolean =>
+	refusalCodeOf(error) === codes.headcountLimitReached;
+
+const blockedDaysSchema = z.object({ blockedDays: fullDaysSchema });
+
+/** Which days were full, or only that some were when the answer can't be read. */
+const fullDaysRefusal = (
+	error: unknown,
+	t: TFunction,
+	language: string
+): string => {
+	const parsed = blockedDaysSchema.safeParse(
+		error instanceof ApiProblemError ? error.body : undefined
+	);
+	if (!parsed.success || parsed.data.blockedDays.length === 0)
+		return t("leave.fullDays.refusedUnread");
+	return `${fullDaysText(parsed.data.blockedDays, t, language)} ${t("leave.fullDays.pickOthers")}`;
+};
+
 /** A broken part-day rule lands on the dates when the API names `endDate`, otherwise on the part of the day. */
 const partDayRefusal = (error: unknown, t: TFunction): Refusal<ApplyField> => {
 	const onEndDate =
@@ -96,11 +121,13 @@ const partDayRefusal = (error: unknown, t: TFunction): Refusal<ApplyField> => {
 /**
  * Why applying on a person's behalf was refused: on the type, the dates, the
  * remarks or the employee, or as the dialog's alert. Server codes select frontend-owned
- * copy; untrusted server prose is never displayed.
+ * copy; untrusted server prose is never displayed. `language` is what full
+ * days are written in.
  */
 export const applyRefusal = (
 	error: unknown,
-	t: TFunction
+	t: TFunction,
+	language: string
 ): Refusal<ApplyField> => {
 	const key = "leave.refusal";
 	if (refusalCodeOf(error) === codes.invalidDuration)
@@ -132,6 +159,7 @@ export const applyRefusal = (
 			},
 			[codes.invalidRemark]: notes,
 			[codes.rosterClash]: dates(t(`${key}.rosterClash`)),
+			[codes.headcountLimitReached]: dates(fullDaysRefusal(error, t, language)),
 			[codes.ownReview]: {
 				field: "employee",
 				message: t(`${key}.ownReview`),

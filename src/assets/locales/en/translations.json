@@ -316,7 +316,8 @@
 			"forSome": "Full for {{who}} ({{people}} of {{max}}): {{days}}.",
 			"forEveryone": "Full ({{people}} of {{max}}): {{days}}.",
 			"pickOthers": "Pick other days.",
-			"canStillApply": "You can still apply. Your manager must approve."
+			"canStillApply": "You can still apply. Your manager must approve.",
+			"refusedUnread": "Some of these days are full. Pick other days."
 		}
 	},
 	"approvals": {

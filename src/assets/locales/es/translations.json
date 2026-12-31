@@ -316,7 +316,8 @@
 			"forSome": "Completo para {{who}} ({{people}} de {{max}}): {{days}}.",
 			"forEveryone": "Completo ({{people}} de {{max}}): {{days}}.",
 			"pickOthers": "Elige otros días.",
-			"canStillApply": "Aún puedes solicitarlo. Tu responsable debe aprobarlo."
+			"canStillApply": "Aún puedes solicitarlo. Tu responsable debe aprobarlo.",
+			"refusedUnread": "Algunos de estos días están completos. Elige otros días."
 		}
 	},
 	"approvals": {

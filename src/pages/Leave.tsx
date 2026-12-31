@@ -4,6 +4,7 @@ import dayjs from "dayjs";
 import { ISO_DATE_FORMAT } from "@/common/isoDate";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { formattingLocale } from "@/common/formattingLocale";
 import type { Refusal } from "@/common/refusal";
 import type { DateRange } from "@/components/forms/Calendar";
 import { dayParameter, shownDayOf } from "@/common/dayView";
@@ -81,7 +82,7 @@ type LeaveDialogState = {
  */
 export const Leave = (): FunctionComponent => {
 	const companyId = useCurrentCompanyId();
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const search = route.useSearch();
 	const navigate = route.useNavigate();
 	const ownMembershipId = useCurrentMembershipId();
@@ -246,7 +247,7 @@ export const Leave = (): FunctionComponent => {
 				);
 			},
 			onError: (error: Error): void => {
-				const next = applyRefusal(error, t);
+				const next = applyRefusal(error, t, formattingLocale(i18n));
 				setRefusal(next);
 				if (next.refreshMembers) employees.refresh();
 			},

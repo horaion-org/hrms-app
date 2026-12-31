@@ -20,7 +20,12 @@ import {
 	type LeaveRequestBody,
 	type RecordLeaveBody,
 } from "@/features/leave/api";
-import { isRosterClash, isStaleDecision } from "@/features/leave/leaveRefusal";
+import { daysOverHeadcountLimitsKey } from "@/features/leave/leaveHeadcountLimitDays";
+import {
+	isHeadcountLimitReached,
+	isRosterClash,
+	isStaleDecision,
+} from "@/features/leave/leaveRefusal";
 
 /**
  * Reloads every list and window of the company's requests, the
@@ -178,6 +183,13 @@ export const useLeaveApplyActions = (companyId: string): LeaveApplyActions => {
 			mutationFn: (body: LeaveRequestBody) =>
 				createMyLeaveRequest(companyId, body),
 			onSuccess: reload,
+			// Days that filled up since the form read them: read them again, so the calendar marks them.
+			onError: (error) => {
+				if (isHeadcountLimitReached(error))
+					void client.invalidateQueries({
+						queryKey: daysOverHeadcountLimitsKey(companyId),
+					});
+			},
 		}),
 		record: useMutation({
 			mutationFn: ({
