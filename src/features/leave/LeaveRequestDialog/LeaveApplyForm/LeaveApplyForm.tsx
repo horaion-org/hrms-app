@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Refusal } from "@/common/refusal";
 import type { FunctionComponent } from "@/common/types";
+import type { CalendarDayTag } from "@/components/forms/Calendar";
 import { DatePicker } from "@/components/forms/DatePicker";
 import { FormRow, formRowIds } from "@/components/forms/FormRow";
 import { Select } from "@/components/forms/Select";
@@ -29,6 +30,7 @@ import {
 import { durationText, minutesBetween } from "@/features/leave/leaveLength";
 import type { ApplyField } from "@/features/leave/leaveRefusal";
 import { daysWithin } from "@/features/leave/fullDays";
+import type { DayOverHeadcountLimit } from "@/features/leave/leaveHeadcountLimitDays";
 import { leaveTypeOptions } from "@/features/leave/leaveTypeOptions";
 import { durationShort } from "@/features/employmentTerms/hours";
 import {
@@ -193,13 +195,22 @@ export const LeaveApplyForm = ({
 		chosen?.membershipId,
 		optionsReadable
 	);
-	// Only one's own application is ever refused for a full day.
-	const blockedDays = fullDays.filter(
-		(day) => own && day.action === "BLOCK_REQUEST"
-	);
-	const isBlocked = (date: string): boolean =>
-		blockedDays.some((day) => day.date === date);
-	const chosenBlockedDays = daysWithin(blockedDays, dates);
+	// Only one's own application is ever refused for a full day; for someone else every full day is a warning.
+	const isBlocked = (day: DayOverHeadcountLimit): boolean =>
+		own && day.action === "BLOCK_REQUEST";
+	const fullDayOn = (date: string): DayOverHeadcountLimit | undefined =>
+		fullDays.find((day) => day.date === date);
+	const dayTag = (date: string): CalendarDayTag | undefined => {
+		const day = fullDayOn(date);
+		return (
+			day && {
+				text: t("leave.fullDays.tag"),
+				tone: isBlocked(day) ? "neutral" : "warning",
+			}
+		);
+	};
+	const chosenFullDays = daysWithin(fullDays, dates);
+	const chosenBlockedDays = chosenFullDays.filter(isBlocked);
 	const incomplete =
 		(!own && !chosen) ||
 		typeCode === "" ||
@@ -328,17 +339,23 @@ export const LeaveApplyForm = ({
 				<div className="space-y-2">
 					<p className="text-sm font-medium">{t("leave.applyPeriod")}</p>
 					<DatePicker
-						isDateDisabled={isBlocked}
+						dayTag={dayTag}
 						label={t("leave.applyPeriod")}
 						value={dates}
-						dayTag={(date) =>
-							isBlocked(date)
-								? { text: t("leave.fullDays.tag"), tone: "neutral" }
-								: undefined
-						}
+						isDateDisabled={(date) => {
+							const day = fullDayOn(date);
+							return day !== undefined && isBlocked(day);
+						}}
 						onChange={setDates}
 					/>
-					<FullDaysNotice days={chosenBlockedDays} />
+					{chosenBlockedDays.length > 0 ? (
+						<FullDaysNotice days={chosenBlockedDays} outcome="REFUSED" />
+					) : (
+						<FullDaysNotice
+							days={chosenFullDays}
+							outcome={own ? "WARNED" : "FOR_SOMEONE_ELSE"}
+						/>
+					)}
 					{!oneDate && typeAllowsPartDays && (
 						<p className="text-sm text-neutral-700">
 							{t("leave.portion.severalDays")}

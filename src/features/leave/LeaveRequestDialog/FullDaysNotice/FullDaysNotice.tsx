@@ -8,18 +8,31 @@ import type { FullDay } from "@/features/leave/leaveHeadcountLimitDays";
 export type FullDaysNoticeProps = {
 	/** The full days among the chosen ones. */
 	days: ReadonlyArray<FullDay>;
+	/**
+	 * What applying for them does: it would be refused, it goes to the manager
+	 * to approve, or, for someone else, nothing the reader must be told.
+	 */
+	outcome: "REFUSED" | "WARNED" | "FOR_SOMEONE_ELSE";
 };
 
-/** Which chosen days are full, and that others must be picked; nothing at all when none is. */
+/** Which chosen days are full, and what the reader can do; nothing at all when none is. */
 export const FullDaysNotice = ({
 	days,
+	outcome,
 }: FullDaysNoticeProps): FunctionComponent => {
 	const { t, i18n } = useTranslation();
 	if (days.length === 0) return null;
+	const fullDays = fullDaysText(days, t, formattingLocale(i18n));
+	if (outcome === "REFUSED")
+		return (
+			<Callout role="alert" tone="error">
+				{fullDays} {t("leave.fullDays.pickOthers")}
+			</Callout>
+		);
 	return (
-		<Callout role="alert" tone="error">
-			{fullDaysText(days, t, formattingLocale(i18n))}{" "}
-			{t("leave.fullDays.pickOthers")}
+		<Callout tone="warning">
+			{fullDays}
+			{outcome === "WARNED" && ` ${t("leave.fullDays.canStillApply")}`}
 		</Callout>
 	);
 };

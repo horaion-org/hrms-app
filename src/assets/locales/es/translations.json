@@ -315,7 +315,8 @@
 			"tag": "Lleno",
 			"forSome": "Completo para {{who}} ({{people}} de {{max}}): {{days}}.",
 			"forEveryone": "Completo ({{people}} de {{max}}): {{days}}.",
-			"pickOthers": "Elige otros días."
+			"pickOthers": "Elige otros días.",
+			"canStillApply": "Aún puedes solicitarlo. Tu responsable debe aprobarlo."
 		}
 	},
 	"approvals": {

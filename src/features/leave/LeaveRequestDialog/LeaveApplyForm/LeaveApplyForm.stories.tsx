@@ -3,13 +3,21 @@ import type { ReactElement } from "react";
 import { I18nextProvider } from "react-i18next";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
+import dayjs from "dayjs";
+import { ISO_DATE_FORMAT } from "@/common/isoDate";
 import { authTestI18n } from "@/features/auth/testingI18n";
 import { leaveOptionsQuery } from "@/features/leave/api";
 import {
+	dayOverHeadcountLimitFixture,
 	LEAVE_DURATION_OPTION_FIXTURES,
 	LEAVE_FIXTURES,
 	LEAVE_TYPE_FIXTURES,
 } from "@/features/leave/fixtures";
+import { fullDaysWindow } from "@/features/leave/fullDays";
+import {
+	daysOverHeadcountLimitsQuery,
+	type DayOverHeadcountLimit,
+} from "@/features/leave/leaveHeadcountLimitDays";
 import { LeaveApplyForm } from "./LeaveApplyForm";
 
 const COMPANY = "c-1";
@@ -26,6 +34,27 @@ const clientWithOptions = (leaveTypes = LEAVE_TYPE_FIXTURES): QueryClient => {
 			durations: LEAVE_DURATION_OPTION_FIXTURES,
 		});
 	}
+	return client;
+};
+
+/** A cache in which today is a full day for the caller's annual leave. */
+const clientWithTodayFull = (
+	action: DayOverHeadcountLimit["action"]
+): QueryClient => {
+	const client = clientWithOptions();
+	const today = dayjs();
+	client.setQueryData(
+		daysOverHeadcountLimitsQuery(COMPANY, {
+			leaveType: "ANNUAL",
+			...fullDaysWindow(today),
+		}).queryKey,
+		[
+			dayOverHeadcountLimitFixture({
+				date: today.format(ISO_DATE_FORMAT),
+				action,
+			}),
+		]
+	);
 	return client;
 };
 
@@ -84,6 +113,30 @@ export const NoTypesApply: Story = {
 	decorators: [
 		(Story: () => ReactElement): ReactElement => (
 			<QueryClientProvider client={clientWithOptions([])}>
+				<Story />
+			</QueryClientProvider>
+		),
+	],
+};
+
+/** Today is full and cannot be applied for: Submit waits for other days. */
+export const FullDayBlocked: Story = {
+	args: { employees: undefined },
+	decorators: [
+		(Story: () => ReactElement): ReactElement => (
+			<QueryClientProvider client={clientWithTodayFull("BLOCK_REQUEST")}>
+				<Story />
+			</QueryClientProvider>
+		),
+	],
+};
+
+/** Today is full but can still be applied for. */
+export const FullDayWarned: Story = {
+	args: { employees: undefined },
+	decorators: [
+		(Story: () => ReactElement): ReactElement => (
+			<QueryClientProvider client={clientWithTodayFull("ALLOW_WITH_WARNING")}>
 				<Story />
 			</QueryClientProvider>
 		),

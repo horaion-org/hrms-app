@@ -22,6 +22,7 @@ const meta = {
 			dayOverHeadcountLimitFixture({ date: "2027-02-13" }),
 			dayOverHeadcountLimitFixture({ date: "2027-02-14" }),
 		],
+		outcome: "REFUSED",
 	},
 } satisfies Meta<typeof FullDaysNotice>;
 
@@ -30,6 +31,12 @@ type Story = StoryObj<typeof meta>;
 
 /** Two full days that cannot be applied for. */
 export const Blocked: Story = {};
+
+/** Two full days that can still be applied for. */
+export const Warned: Story = { args: { outcome: "WARNED" } };
+
+/** Two full days of leave applied for or recorded for someone else. */
+export const ForSomeoneElse: Story = { args: { outcome: "FOR_SOMEONE_ELSE" } };
 
 /** No chosen day is full: nothing shows. */
 export const NoneFull: Story = { args: { days: [] } };

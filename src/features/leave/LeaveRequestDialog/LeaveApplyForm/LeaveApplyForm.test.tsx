@@ -47,6 +47,8 @@ const OWN_LEAVE_OPTIONS =
 	"GET /api/v1/companies/c-1/me/leave-requests/leave-options";
 const OWN_FULL_DAYS =
 	"GET /api/v1/companies/c-1/me/leave-requests/days-over-headcount-limits";
+const MEMBER_FULL_DAYS =
+	"GET /api/v1/companies/c-1/member-profiles/m-aisha/leave-requests/days-over-headcount-limits";
 const optionsReply = (
 	leaveTypes = LEAVE_TYPE_FIXTURES,
 	durations = LEAVE_DURATION_OPTION_FIXTURES
@@ -746,3 +748,93 @@ it("given_anotherLeaveType_when_chosen_then_itsFullDaysAreAskedFor", async () =>
 		).toEqual(["ANNUAL", "SICK"]);
 	});
 });
+
+it.each(["ALLOW_WITH_WARNING", "UNKNOWN"] as const)(
+	"given_aFullDayWithAction%s_when_chosen_then_warnsAndCanBeSent",
+	async (action) => {
+		const user = userEvent.setup();
+		const onCreate = vi.fn();
+		const date = between.format("YYYY-MM-DD");
+		await openOwnForm(
+			envelope({ days: [dayOverHeadcountLimitFixture({ date, action })] }),
+			onCreate
+		);
+
+		await pickDates(user, between, between);
+
+		expect(
+			await screen.findByText(
+				/^Full for Bell Attendant .* You can still apply\. Your manager must approve\.$/
+			)
+		).toBeVisible();
+		await user.click(submitButton());
+		expect(onCreate).toHaveBeenCalledWith(
+			null,
+			expect.objectContaining({ startDate: date, endDate: date })
+		);
+	}
+);
+
+it("given_aBlockedAndAWarnedDay_when_bothChosen_then_saysOnlyWhatHoldsSubmit", async () => {
+	const user = userEvent.setup();
+	await openOwnForm(
+		envelope({
+			days: [
+				dayOverHeadcountLimitFixture({ date: between.format("YYYY-MM-DD") }),
+				dayOverHeadcountLimitFixture({
+					date: later.format("YYYY-MM-DD"),
+					action: "ALLOW_WITH_WARNING",
+				}),
+			],
+		})
+	);
+
+	await pickDates(user, earlier, later);
+
+	expect(await screen.findByText(/Pick other days/)).toBeVisible();
+	expect(screen.queryByText(/You can still apply/)).toBeNull();
+	expect(submitButton()).toBeDisabled();
+});
+
+it.each([
+	[false, "Submit request"],
+	[true, "Record approved leave"],
+])(
+	"given_someoneElsesBlockedDay_when_recordingIs%s_then_itOnlyWarns",
+	async (recording, submitLabel) => {
+		const user = userEvent.setup();
+		const date = between.format("YYYY-MM-DD");
+		stubApi({
+			[MEMBER_ROSTERED_DAYS]: { status: 200, body: envelope([]) },
+			[MEMBER_LEAVE_OPTIONS]: optionsReply(),
+			[MEMBER_FULL_DAYS]: {
+				status: 200,
+				body: envelope({ days: [dayOverHeadcountLimitFixture({ date })] }),
+			},
+		});
+		render(
+			<I18nextProvider i18n={authTestI18n}>
+				<LeaveApplyForm
+					busy={false}
+					companyId="c-1"
+					employees={{ search: "", onSearch: vi.fn(), options: [aisha] }}
+					recording={recording}
+					onClose={vi.fn()}
+					onCreate={vi.fn()}
+				/>
+			</I18nextProvider>
+		);
+		await user.click(screen.getByRole("button", { name: "Employee" }));
+		await user.click(
+			await screen.findByRole("option", { name: /Aisha Rahman/ })
+		);
+
+		await pickDates(user, between, between);
+
+		expect(await screen.findByText(/^Full for Bell Attendant/)).toBeVisible();
+		expect(screen.queryByText(/Your manager must approve/)).toBeNull();
+		await waitFor(() => {
+			expect(screen.getByRole("button", { name: submitLabel })).toBeEnabled();
+		});
+	}
+);
