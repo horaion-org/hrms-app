@@ -13,17 +13,25 @@ import { actual, openAs, screen, settle } from "./support/ui";
 
 const seed = readSeed();
 const accounts = readAccounts();
-const NAV = ["Dashboard", "My roster", "Scheduling", "People", "Organisation", "Leave", "Shift preferences", "Availability"];
+const NAV = ["Dashboard", "My roster", "Scheduling", "People", "Organisation", "Leave", "Shift preferences", "Availability", "Reports", "Advisories"];
 
 /** Navigation each user type should get from its keys (My roster, Leave, Shift preferences and Dashboard are every member's own). */
+const KEYED_ONLY_FOR_ADMIN = ["People", "Organisation", "Availability", "Reports", "Advisories"];
 const EXPECTED_NAV: Record<Exclude<Role, "ownerB">, { shows: string[]; hides: string[] }> = {
 	admin: { shows: NAV, hides: [] },
-	manager: { shows: ["Scheduling", "Leave"], hides: ["People", "Organisation"] },
-	manager2: { shows: ["Scheduling", "Leave"], hides: ["People", "Organisation"] },
-	editor: { shows: ["Scheduling"], hides: ["People", "Organisation"] },
-	hr: { shows: ["Leave"], hides: ["Scheduling", "People", "Organisation"] },
-	approver: { shows: ["Scheduling"], hides: ["People", "Organisation"] },
-	worker: { shows: ["My roster", "Leave", "Shift preferences"], hides: ["Scheduling", "People", "Organisation"] },
+	manager: { shows: ["Scheduling", "Leave"], hides: KEYED_ONLY_FOR_ADMIN },
+	manager2: { shows: ["Scheduling", "Leave"], hides: KEYED_ONLY_FOR_ADMIN },
+	editor: { shows: ["Scheduling"], hides: KEYED_ONLY_FOR_ADMIN },
+	hr: { shows: ["Leave"], hides: ["Scheduling", ...KEYED_ONLY_FOR_ADMIN] },
+	approver: { shows: ["Scheduling"], hides: KEYED_ONLY_FOR_ADMIN },
+	worker: { shows: ["My roster", "Leave", "Shift preferences"], hides: ["Scheduling", ...KEYED_ONLY_FOR_ADMIN] },
+};
+
+/** Settings sections each user type should get: General, Notifications and Plan are everyone's, the rest need a read key. */
+const EXPECTED_SETTINGS: Partial<Record<Role, string[]>> = {
+	admin: ["General", "Company profile", "Notifications", "Employment terms", "Work policy", "Roster approvals", "Leave types", "Leave durations", "Leave approvals", "Leave headcount limits", "Access roles", "Import and export", "Plan and billing"],
+	manager: ["General", "Notifications", "Plan and billing"],
+	hr: ["General", "Notifications", "Employment terms", "Leave types", "Plan and billing"],
 };
 
 test("E2E-120 each user type's navigation offers only what its keys open", async ({ browser }, testInfo) => {
@@ -36,7 +44,7 @@ test("E2E-120 each user type's navigation offers only what its keys open", async
 		await screen(page, testInfo, "E2E-120", role);
 		const navigation = page.getByRole("navigation", { name: "Main navigation" });
 		const shown: string[] = [];
-		for (const item of NAV) if (await navigation.getByRole("link", { name: item }).count()) shown.push(item);
+		for (const item of NAV) if (await navigation.getByRole("link", { name: item, exact: true }).count()) shown.push(item);
 		seen.push(`${role}: ${shown.join(", ")}`);
 		const expected = EXPECTED_NAV[role as Exclude<Role, "ownerB">];
 		const missing = expected.shows.filter((item) => !shown.includes(item));
@@ -84,12 +92,11 @@ test("E2E-121 screens behind keys: the other department's roster, settings tabs,
 		const page = await openAs(browser, role);
 		await page.goto("/settings");
 		await settle(page);
-		const tabs = await page.getByRole("tablist", { name: "Settings sections" }).getByRole("tab").allInnerTexts();
-		lines.push(`${role} settings tabs: ${tabs.map((tab) => tab.split("\n")[0]).join(", ")}`);
+		const sections = await page.getByRole("navigation", { name: "Settings sections" }).getByRole("link").allInnerTexts();
+		lines.push(`${role} settings sections: ${sections.join(", ")}`);
 		await screen(page, testInfo, "E2E-121", `${role}-settings`);
-		const has = (name: string) => tabs.some((tab) => tab.startsWith(name));
-		if (role === "manager" && (has("Scheduling") || has("Leave") || has("Employment"))) failures.push("manager sees company settings tabs it holds no key for");
-		if (role === "hr" && (!has("Leave") || !has("Employment") || has("Scheduling"))) failures.push("HR settings tabs do not match leave/terms keys");
+		const expected = EXPECTED_SETTINGS[role];
+		if (expected?.join() !== sections.join()) failures.push(`${role} settings sections are not [${expected?.join(", ")}]`);
 		await page.context().close();
 	}
 	actual(testInfo, `${lines.join(" | ")}${failures.length ? ` — failures: ${failures.join("; ")}` : ""}`);
