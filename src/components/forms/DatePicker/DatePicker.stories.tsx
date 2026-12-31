@@ -63,6 +63,22 @@ export const Default: Story = {
 	},
 };
 
+/** A range with a full day that cannot be picked and one that can, with a warning. */
+export const RangeWithFullDays: Story = {
+	args: {
+		label: "Leave dates",
+		value: { start: "2026-06-08", end: "2026-06-09" },
+		isDateDisabled: (date) => date === "2026-06-11",
+		dayTag: (date) =>
+			date === "2026-06-11"
+				? { text: "Full", tone: "neutral" }
+				: date === "2026-06-12"
+					? { text: "Full", tone: "warning" }
+					: undefined,
+		onChange: (): void => {},
+	},
+};
+
 const single = {
 	mode: "single",
 	label: "Date of birth",

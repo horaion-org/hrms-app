@@ -60,4 +60,21 @@ describe("CalendarCell", () => {
 		await userEvent.click(cell);
 		expect(onClick).not.toHaveBeenCalled();
 	});
+
+	it("shows a tag under the number, in its tone until the day is chosen", () => {
+		const tag = { text: "Full", tone: "warning" } as const;
+		const { rerender } = render(<CalendarCell tag={tag}>10</CalendarCell>);
+		const cell = screen.getByRole("gridcell");
+		expect(cell).toHaveTextContent("10Full");
+		expect(cell).toHaveClass("bg-warning-50");
+
+		rerender(
+			<CalendarCell selected tag={tag}>
+				10
+			</CalendarCell>
+		);
+		expect(cell).toHaveTextContent("10Full");
+		expect(cell).toHaveClass("bg-ink-blue-900");
+		expect(cell).not.toHaveClass("bg-warning-50");
+	});
 });

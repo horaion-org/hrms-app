@@ -1,5 +1,6 @@
 export { Calendar } from "@/components/forms/Calendar/Calendar";
 export type {
+	CalendarDayTag,
 	CalendarProps,
 	IsoDate,
 	DateRange,

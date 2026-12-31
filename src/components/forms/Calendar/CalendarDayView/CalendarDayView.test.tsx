@@ -31,3 +31,17 @@ it("renders the named grid and selection supplied by its parent", () => {
 		screen.getByRole("columnheader", { name: "Monday" })
 	).toHaveTextContent("Mon");
 });
+
+it("names a tagged day with its word, and leaves the other days as they were", () => {
+	const { FullDays } = composeStories(stories);
+	render(<FullDays />);
+	expect(
+		screen.getByRole("gridcell", { name: "Thursday, 11 June 2026, Full" })
+	).toHaveAttribute("aria-disabled", "true");
+	expect(
+		screen.getByRole("gridcell", { name: "Friday, 12 June 2026, Full" })
+	).not.toHaveAttribute("aria-disabled");
+	expect(
+		screen.getByRole("gridcell", { name: "Saturday, 13 June 2026" })
+	).toHaveTextContent("13");
+});

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { FunctionComponent } from "@/common/types";
 import { joinClassNames } from "@/common/joinClassNames";
 import type {
+	CalendarDayTag,
 	CalendarGridFocusProps,
 	DateRange,
 	IsoDate,
@@ -21,6 +22,7 @@ export type CalendarDayViewProps = CalendarGridFocusProps & {
 	range?: DateRange | null;
 	draftStart?: IsoDate | null;
 	isDateDisabled?: (date: IsoDate) => boolean;
+	dayTag?: (date: IsoDate) => CalendarDayTag | undefined;
 	onPreview?: (date: IsoDate | null) => void;
 	onSelect?: (date: IsoDate) => void;
 	"aria-label"?: string;
@@ -35,6 +37,7 @@ export const CalendarDayView = ({
 	range,
 	draftStart,
 	isDateDisabled,
+	dayTag,
 	focusedDate,
 	focusedCellRef,
 	onCellFocus,
@@ -86,15 +89,17 @@ export const CalendarDayView = ({
 									: (`calendar.range.preview.${position}` as const)
 								: (`calendar.range.${position}` as const)
 							: undefined;
+						const tag = dayTag?.(day.date);
 						return (
 							<CalendarCell
 								key={day.date}
 								ref={day.date === focusedDate ? focusedCellRef : undefined}
-								aria-label={day.label}
+								aria-label={tag ? `${day.label}, ${tag.text}` : day.label}
 								disabled={isDateDisabled?.(day.date)}
 								outsideMonth={day.outsideMonth}
 								rangePosition={draftOnly && position ? "start" : position}
 								rangePreview={Boolean(draftStart && position)}
+								tag={tag}
 								tabIndex={day.date === focusedDate ? 0 : -1}
 								today={day.date === today}
 								weekend={day.weekend}
